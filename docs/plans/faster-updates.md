@@ -1,7 +1,7 @@
 # Plan: faster updates
 
 Status: **draft, under discussion.** Decided so far: the cache is a self-hosted Attic on
-S3-compatible storage (2026-12-02); the machine that hits this runs the CachyOS kernel on an
+S3-compatible storage, running as a Proxmox VM installed from its own ISO (2026-12-02); the machine that hits this runs the CachyOS kernel on an
 AMD RX 7600 (in-tree `amdgpu`, so no out-of-tree GPU module to build); lantian's cache is used
 by CI only (see below). Update this file by PR as decisions are made.
 
@@ -154,15 +154,74 @@ kernel + modules, config) are a few hundred MB per update before deduplication. 
 retention (`attic cache configure cakeos --retention-period 30d`, with `atticd`'s garbage
 collection on) should keep it well under 10 GB.
 
-### Where `atticd` runs
+### Where `atticd` runs: a Proxmox VM from its own ISO
 
-- **A small VPS running NixOS** (recommended): the smallest tier of any provider is enough
-  for `atticd` + SQLite; choose on bandwidth and location. Its config can live in this repo
-  as a new `nixosConfigurations` entry, deployed with `nixos-rebuild --target-host`.
-- **A machine at home** behind a tunnel (e.g. Cloudflare Tunnel): free, but updates and
-  installs then depend on that machine being up and on its upload speed.
-- **A container platform** (Fly.io and the like): possible, but SQLite needs a persistent
-  volume, so Postgres becomes the simpler choice there.
+Decided 2026-12-02: `atticd` runs as a VM on David's Proxmox host, installed from a
+separate cache-server ISO that this repo builds, by hand and in GitHub Actions.
+
+**Flake outputs** (new, beside `installer`; nothing in `modules/desktops/` changes, so the
+desktop installer's menu is unaffected):
+
+- `nixosConfigurations.cache-server`: headless NixOS with `services.atticd`, a reverse proxy
+  and SSH. No desktop, no `gen/`: everything machine-specific is either in this repo or a
+  secret on the VM's disk (below), so it evaluates from a fresh clone and CI can check it.
+  It reuses `modules/system/core/vm-guest.nix` with `cakeos.virtualMachine = "qemu"`
+  (qemu-guest-agent).
+- `nixosConfigurations.cache-server-installer`: a minimal ISO
+  (`installation-cd-minimal.nix`) whose tty1 runs a short install script: confirm, partition
+  the one disk with a small disko layout, `nixos-install --flake /etc/cakeos#cache-server`
+  (the flake is embedded like the desktop ISO's), reboot. No TUI, no questions beyond the
+  confirmation.
+- Built with `nix build .#nixosConfigurations.cache-server-installer.config.system.build.isoImage`;
+  `build-installer.sh` and `build-vm.sh` get a `cache-server` target for a local QEMU test.
+
+**Actions**: `release.yml` builds both ISOs and attaches both to the release
+(`cakeos-*.iso` and `cakeos-cache-server-*.iso`). `flake-update`'s evaluation step also
+evaluates `cache-server`, so a lock bump that breaks it isn't committed.
+
+**The ISO is public, so it carries no secrets.** After the first boot, over SSH (David's
+public key is in the config; public keys are fine in the repo):
+
+| Secret | Where | How it gets there |
+| --- | --- | --- |
+| S3 access key + secret | `/var/lib/atticd/env` (root-only), `EnvironmentFile` of atticd | pasted once over SSH |
+| atticd JWT secret (`ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64`) | same file | generated on first boot by a oneshot unit if missing |
+| Cache signing key | atticd's SQLite DB | created by `attic cache create`; backed up with the DB |
+| CI push token | GitHub repo secret `ATTIC_TOKEN` | made once with `atticd-atticadm make-token` |
+
+Everything that must survive is under `/var/lib/atticd`: the env file and the SQLite DB.
+Losing the DB loses the signing key (machines would need a new public key) and makes the
+bucket's chunks unreadable, so it is backed up twice:
+
+- **Litestream** replicates the SQLite DB continuously to a prefix of the same bucket; restore
+  is `litestream restore` on a fresh VM.
+- **Proxmox's own backups** (`vzdump`, scheduled in the Proxmox UI) of the whole VM.
+
+**Proxmox VM settings** (written into the plan so the install is repeatable):
+
+- OVMF (UEFI) or SeaBIOS both work; q35 machine type.
+- 2 vCPU, 2 GiB RAM, one 20 GiB disk on VirtIO SCSI (`discard=on`). SQLite and the env file
+  are small; NAR chunks live in the bucket, not on this disk.
+- VirtIO network; QEMU Guest Agent enabled in the VM's Options (the config runs the agent),
+  so Proxmox can show the IP and shut it down cleanly.
+- Boot the cache-server ISO once, let it install, remove the ISO.
+
+**Getting HTTPS to it from the internet**: machines anywhere must reach the cache. Two ways,
+to pick when building it:
+
+- **Cloudflare Tunnel** (`cloudflared` on the VM): no open ports at home, TLS at Cloudflare.
+  Fits R2 well. Large NAR downloads through a tunnel are subject to Cloudflare's terms for
+  non-web content; fine at this scale but worth knowing.
+- **Port forward 443 + Caddy with ACME** on the VM: direct, needs a stable public IP or
+  dynamic DNS.
+
+Either way, downloads come out of the home connection's upload bandwidth, since atticd
+streams NARs through itself. That's the trade-off of hosting at home; a cheap VPS running the
+same `cache-server` config is the escape hatch if it turns out too slow.
+
+**Updates**: `system.autoUpgrade` pointed at `github:Kex1016/cakeos#cache-server`, weekly,
+`allowReboot` at night. It builds little (atticd, Litestream and the proxy are on
+cache.nixos.org).
 
 ### How CI pushes
 
@@ -242,15 +301,19 @@ again, removing it from the workflow is a one-line change.
 
 ## Open questions
 
-- Where should `atticd` run: a VPS (which provider), or a machine at home?
 - R2, B2 or a self-hosted Garage pool for the bucket?
 - Hostname for the cache (`cache.haiiro.moe` is a placeholder).
+- Cloudflare Tunnel or a port forward?
 
 ## Checklist
 
 - [ ] Kernel narinfo gate in `update.sh`
 - [ ] Pick the bucket provider and create the bucket + access keys
-- [ ] Host for `atticd` (NixOS config in this repo), HTTPS name, DB backup
+- [ ] `cache-server` NixOS config (atticd, proxy, Litestream, first-boot JWT secret)
+- [ ] `cache-server-installer` ISO + `build-installer.sh`/`build-vm.sh` targets
+- [ ] Both ISOs in `release.yml`; `cache-server` in flake-update's evaluation
+- [ ] Install the VM on Proxmox, add the S3 env file, set up vzdump
+- [ ] Tunnel or port forward + hostname
 - [ ] Create the `cakeos` cache (public, 30-day retention) and a CI push token
 - [ ] Build + push step in `flake-update.yml`, with the unfree filter
 - [ ] Add the cache to `modules/cakeos/substituters.nix`
