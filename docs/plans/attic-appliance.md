@@ -257,8 +257,8 @@ picks. In between: the spike reports which measure, and David decides whether it
 
 ## Checklist
 
-- [ ] A0 gpui-in-VM spike, gpui source chosen
-- [ ] A1 settings schema
+- [x] A0 gpui-in-VM spike, gpui source chosen (Zed gpui, git tag v1.30.2)
+- [x] A1 settings schema
 - [ ] A2 haiiro-gpui kit
 - [ ] A3 appliance NixOS system
 - [ ] A4 ctl daemon
