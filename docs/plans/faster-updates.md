@@ -1,6 +1,7 @@
 # Plan: faster updates
 
-Status: **draft, under discussion.** Update this file by PR as decisions are made.
+Status: **draft, under discussion.** Decided so far: the cache is a self-hosted Attic on
+S3-compatible storage (2026-12-02); the machine that hits this runs the CachyOS kernel. Update this file by PR as decisions are made.
 
 Updates that touch Steam or the kernel take from 30 minutes to several hours on a CakeOS
 machine. This plan records why, and what we intend to do about it.
@@ -63,7 +64,8 @@ nixpkgs that keeps invalidating it.
    - Cachix: free for public caches (5 GiB, LRU), a `cachix/cachix-action` step and one
      secret. Only our own builds need pushing (paths already on cache.nixos.org can be
      filtered out), so the quota should hold.
-   - Attic (self-hosted) or a plain S3/R2 bucket: no quota, but a server to run.
+   - Attic (self-hosted) on an S3-compatible bucket: no quota, deduplicated, but a server to
+     run. **Chosen** (see Attic design).
    - garnix: builds flake outputs automatically, but `nixosConfigurations.cakeos` can't
      evaluate without `gen/`, so it would need a dedicated output; less control.
    - hecate's own CI already builds hecate on every master push, but against hecate's
@@ -94,35 +96,130 @@ nixpkgs that keeps invalidating it.
 
 ## Recommendation
 
-Do 2, then 1 + 5, in that order:
-
 1. **Kernel gate in `flake-update`** (option 2). Small change to `.github/flake-update/update.sh`;
-   ends the multi-hour kernel builds on its own.
-2. **CakeOS Cachix cache** (option 1), filled by `flake-update` for every `gen-presets/`
-   desktop with all groups on, and the `cachyos` kernel variant. Add it to `substituters.nix`
-   (installer and installed systems; `update-cakeos` already passes the target config's
-   caches to `nixos-rebuild`).
+   ends the multi-hour kernel builds on its own, before any infrastructure exists.
+2. **A CakeOS Attic cache on S3-compatible storage** (option 1, design below), filled by
+   `flake-update` for every `gen-presets/` desktop with all groups on, with both the `latest`
+   and `cachyos` kernels. Once the CachyOS kernel is in our own cache, machines no longer need
+   the slow xinux mirror at all: only CI talks to the upstream kernel caches.
 3. **Commit only after the push** (option 5), so a machine never sees an uncached update.
-4. Decide on lantian's cache (option 3) separately.
+4. Decide on lantian's cache (option 3) separately. With 2 in place it only matters to CI.
 
 Expected result: a normal update downloads instead of compiling. Remaining local builds are
 per-machine config files and anything a machine's own `gen/` adds (e.g. NVIDIA modules for a
 CachyOS kernel).
 
+## Attic design
+
+[Attic](https://github.com/zhaofengli/attic) is a self-hosted Nix binary cache server
+(`atticd`) with a client (`attic`). It splits NARs into content-defined chunks, deduplicates
+them across store paths and compresses them with zstd, so consecutive builds of the same
+package (each nixpkgs bump's Millennium, each kernel's modules tree) mostly share chunks and
+cost little extra storage. It signs paths with a per-cache key held by the server.
+
+### Pieces
+
+```
+GitHub Actions (flake-update)          atticd (small NixOS host)          S3-compatible bucket
+  build presets + kernels  ── push ──▶  metadata DB (SQLite/Postgres) ──▶  NAR chunks
+                                        signing key per cache
+CakeOS machines / installer ISO  ◀── pull (public, signed narinfo + NARs) ──
+```
+
+- **Storage**: the `[storage]` section of `atticd`'s config with `type = "s3"`, `bucket`,
+  `region` and `endpoint`; credentials come from `AWS_ACCESS_KEY_ID` /
+  `AWS_SECRET_ACCESS_KEY` in the service's environment file, never from Nix.
+- **Database**: holds which chunks make up which NAR, plus each cache's signing key. Without
+  it the bucket is unusable, so it needs a backup. SQLite on the host is enough at this size,
+  replicated to the same bucket (e.g. Litestream) or snapshotted daily; Postgres only if the
+  host is meant to be disposable.
+- **Server**: nixpkgs has a `services.atticd` NixOS module. The host needs a public HTTPS
+  name (e.g. `cache.haiiro.moe`) behind a reverse proxy, and the server's JWT secret
+  (`ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64`) in its environment file. Downloads go through
+  `atticd` (it reassembles chunks), so the host's bandwidth is what machines see.
+
+### Where the bucket lives
+
+| Option | Fit | Notes |
+| --- | --- | --- |
+| Cloudflare R2 | **recommended** | No egress fees, which matters because every machine update reads from it; 10 GB free, then cheap per GB. Endpoint `https://<account>.r2.cloudflarestorage.com`, region `auto`. |
+| Backblaze B2 | good | 10 GB free, cheapest per GB; free egress up to a multiple of what's stored. Endpoint `https://s3.<region>.backblazeb2.com`. |
+| Garage (self-hosted) | good if there are spare disks | Lightweight S3-compatible store built for a few nodes in different places; a real "pool" across your own machines, no third party. More to run. |
+| MinIO (self-hosted) | not recommended | Works with Attic, but its community edition has been scaled back; Garage is the lighter self-hosted choice. |
+
+Expected size: the paths that are ours to cache (Millennium, hecate, greetd, XIVLauncher,
+kernel + modules, config) are a few hundred MB per update before deduplication. A 30-day
+retention (`attic cache configure cakeos --retention-period 30d`, with `atticd`'s garbage
+collection on) should keep it well under 10 GB.
+
+### Where `atticd` runs
+
+- **A small VPS running NixOS** (recommended): the smallest tier of any provider is enough
+  for `atticd` + SQLite; choose on bandwidth and location. Its config can live in this repo
+  as a new `nixosConfigurations` entry, deployed with `nixos-rebuild --target-host`.
+- **A machine at home** behind a tunnel (e.g. Cloudflare Tunnel): free, but updates and
+  installs then depend on that machine being up and on its upload speed.
+- **A container platform** (Fly.io and the like): possible, but SQLite needs a persistent
+  volume, so Postgres becomes the simpler choice there.
+
+### How CI pushes
+
+In `flake-update.yml`, after `update.sh` has updated the lock and evaluated the presets:
+
+1. Build each `gen-presets/` desktop's `config.system.build.toplevel`, plus
+   `boot.kernelPackages.kernel` for `latest` and `cachyos`. The CachyOS kernel is fetched from
+   upstream's caches when they have it; if none has it, the kernel gate keeps the old revision.
+2. `attic login cakeos https://cache.haiiro.moe "$ATTIC_TOKEN"` and
+   `attic push cakeos <result paths>`. Attic skips paths an upstream cache already has
+   (cache.nixos.org by default), so only our own builds are uploaded.
+3. Commit `flake.lock` only after the push has succeeded.
+
+`ATTIC_TOKEN` is a repository secret: a token from `atticd-atticadm make-token` scoped to
+push and pull on the `cakeos` cache only, with an expiry (a year, say) noted in this file.
+Disk on the GitHub runner is tight with all presets built; the job frees space the way
+hecate's CI does, and can build presets one at a time and push in between.
+
+**Licensing**: the cache is public, so it must not redistribute unfree packages whose
+licences forbid it (IntelliJ IDEA, GitKraken, Plexamp, Synology Drive). They are
+downloads, not compiles, so excluding them from the push costs machines nothing.
+The push step filters out paths whose package isn't redistributable.
+
+### How machines pull and verify
+
+- The cache is created public (`attic cache create cakeos --public`), so machines pull
+  without a token. `attic cache info cakeos` prints its substituter URL and public key.
+- `modules/cakeos/substituters.nix` adds `https://cache.haiiro.moe/cakeos` and its key
+  (`cakeos:...`) to `substituters`, `trusted-substituters` and `trusted-public-keys`. That
+  file is shared with the installer ISO, so installs use it too, and `update-cakeos` already
+  passes the target config's caches to `nixos-rebuild`, so the first update after the change
+  pulls from it.
+- Nix only accepts a path from the cache if its narinfo is signed by a key in
+  `trusted-public-keys`; an unsigned or wrongly signed path is refused. The private key never
+  leaves `atticd`'s database.
+- Once the CachyOS kernel is served from our cache, the `cache.xinux.uz` entries in
+  `systems/cakeos/configuration.nix` and `backend.sh` can go (machines keep a fallback in
+  cache.nixos.org for everything else).
+- If the cache is down, Nix falls back to building (the existing short
+  `connect-timeout` keeps that from hanging).
+
 ## Open questions
 
-- Which kernel and GPU does the machine that hits this run? If it is `cachyos` with NVIDIA,
-  the NVIDIA module is a local build on every kernel bump even with all of the above; CI could
-  build it too if a preset carries that hardware.
-- Cachix (needs a `CACHIX_AUTH_TOKEN` repo secret and a cache name) or self-hosted Attic?
-- Trust `cache.lantian.pub` again, or stay on the xinux mirror behind the gate?
+- Which GPU? If it is NVIDIA, the NVIDIA module for the CachyOS kernel is still a local build
+  on every kernel bump; CI can build and push it if a preset carries that hardware.
+- Where should `atticd` run: a VPS (which provider), or a machine at home?
+- R2, B2 or a self-hosted Garage pool for the bucket?
+- Hostname for the cache (`cache.haiiro.moe` is a placeholder).
+- Trust `cache.lantian.pub` again, for CI only? (The xinux mirror stays the fallback.)
 
 ## Checklist
 
 - [ ] Kernel narinfo gate in `update.sh`
-- [ ] Create the cache and add its secret
-- [ ] Build + push step in `flake-update.yml`
+- [ ] Pick the bucket provider and create the bucket + access keys
+- [ ] Host for `atticd` (NixOS config in this repo), HTTPS name, DB backup
+- [ ] Create the `cakeos` cache (public, 30-day retention) and a CI push token
+- [ ] Build + push step in `flake-update.yml`, with the unfree filter
 - [ ] Add the cache to `modules/cakeos/substituters.nix`
 - [ ] Commit the lock only after the push
+- [ ] Drop `cache.xinux.uz` from machines once the kernel comes from our cache
 - [ ] Decide on lantian's cache
 - [ ] Measure an update with Steam + kernel changes before/after
