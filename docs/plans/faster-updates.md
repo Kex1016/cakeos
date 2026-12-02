@@ -135,19 +135,34 @@ CakeOS machines / installer ISO  ◀── pull (public, signed narinfo + NARs) 
   it the bucket is unusable, so it needs a backup. SQLite on the host is enough at this size,
   replicated to the same bucket (e.g. Litestream) or snapshotted daily; Postgres only if the
   host is meant to be disposable.
-- **Server**: nixpkgs has a `services.atticd` NixOS module. The host needs a public HTTPS
-  name (e.g. `cache.haiiro.moe`) behind a reverse proxy, and the server's JWT secret
+- **Server**: nixpkgs has a `services.atticd` NixOS module. It is reachable as
+  `https://attic.haiiro.moe` through David's existing VPS reverse proxy, and it needs the server's JWT secret
   (`ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64`) in its environment file. Downloads go through
   `atticd` (it reassembles chunks), so the host's bandwidth is what machines see.
 
 ### Where the bucket lives
 
-| Option | Fit | Notes |
-| --- | --- | --- |
-| Cloudflare R2 | **recommended** | No egress fees, which matters because every machine update reads from it; 10 GB free, then cheap per GB. Endpoint `https://<account>.r2.cloudflarestorage.com`, region `auto`. |
-| Backblaze B2 | good | 10 GB free, cheapest per GB; free egress up to a multiple of what's stored. Endpoint `https://s3.<region>.backblazeb2.com`. |
-| Garage (self-hosted) | good if there are spare disks | Lightweight S3-compatible store built for a few nodes in different places; a real "pool" across your own machines, no third party. More to run. |
-| MinIO (self-hosted) | not recommended | Works with Attic, but its community edition has been scaled back; Garage is the lighter self-hosted choice. |
+Decided 2026-12-02: **Hetzner Object Storage**.
+
+`atticd`'s storage section:
+
+```toml
+[storage]
+type = "s3"
+region = "fsn1"                                   # or nbg1 / hel1: the bucket's location
+bucket = "cakeos-attic"                           # name to pick when creating it
+endpoint = "https://fsn1.your-objectstorage.com"  # matches the region
+```
+
+The access key and secret come from the Hetzner Cloud console (Object Storage → S3
+credentials) and go into the VM's env file as `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`.
+Pick the bucket's location close to the VPS and the Proxmox host. Hetzner bills a flat monthly
+base that includes a storage and traffic allowance well above what this cache needs (check
+current pricing when creating it). Litestream's DB replica goes to a `litestream/` prefix of
+the same bucket with the same credentials.
+
+Considered and not chosen: Cloudflare R2 (no egress fees), Backblaze B2, a self-hosted
+Garage pool, MinIO.
 
 Expected size: the paths that are ours to cache (Millennium, hecate, greetd, XIVLauncher,
 kernel + modules, config) are a few hundred MB per update before deduplication. A 30-day
@@ -162,8 +177,8 @@ separate cache-server ISO that this repo builds, by hand and in GitHub Actions.
 **Flake outputs** (new, beside `installer`; nothing in `modules/desktops/` changes, so the
 desktop installer's menu is unaffected):
 
-- `nixosConfigurations.cache-server`: headless NixOS with `services.atticd`, a reverse proxy
-  and SSH. No desktop, no `gen/`: everything machine-specific is either in this repo or a
+- `nixosConfigurations.cache-server`: headless NixOS with `services.atticd` and SSH. No
+  reverse proxy of its own: TLS and the public name are handled by David's VPS. No desktop, no `gen/`: everything machine-specific is either in this repo or a
   secret on the VM's disk (below), so it evaluates from a fresh clone and CI can check it.
   It reuses `modules/system/core/vm-guest.nix` with `cakeos.virtualMachine = "qemu"`
   (qemu-guest-agent).
@@ -206,22 +221,22 @@ bucket's chunks unreadable, so it is backed up twice:
   so Proxmox can show the IP and shut it down cleanly.
 - Boot the cache-server ISO once, let it install, remove the ISO.
 
-**Getting HTTPS to it from the internet**: machines anywhere must reach the cache. Two ways,
-to pick when building it:
+**Getting to it from the internet**: `attic.haiiro.moe` points at David's VPS, whose
+existing reverse proxy terminates TLS and forwards to `atticd` on the VM (port 8080, plain
+HTTP over a private link). atticd's `api-endpoint` is set to `https://attic.haiiro.moe/` so
+the URLs it hands out are the public ones, and its firewall only accepts 8080 from that link.
 
-- **Cloudflare Tunnel** (`cloudflared` on the VM): no open ports at home, TLS at Cloudflare.
-  Fits R2 well. Large NAR downloads through a tunnel are subject to Cloudflare's terms for
-  non-web content; fine at this scale but worth knowing.
-- **Port forward 443 + Caddy with ACME** on the VM: direct, needs a stable public IP or
-  dynamic DNS.
+Open detail: how the VPS reaches the VM at home. Whatever link David already has between them
+works; if there is none, Tailscale (CakeOS already has `modules/system/apps/tailscale.nix`) or a
+plain WireGuard tunnel from the VM to the VPS are the easy options, and neither opens a port at
+home.
 
-Either way, downloads come out of the home connection's upload bandwidth, since atticd
-streams NARs through itself. That's the trade-off of hosting at home; a cheap VPS running the
-same `cache-server` config is the escape hatch if it turns out too slow.
+Downloads go client → VPS proxy → VM at home → Hetzner bucket and back, so they are limited by
+the home connection's upload speed. If that is too slow, the same `cache-server` config can run
+on a VPS next to the bucket instead.
 
 **Updates**: `system.autoUpgrade` pointed at `github:Kex1016/cakeos#cache-server`, weekly,
-`allowReboot` at night. It builds little (atticd, Litestream and the proxy are on
-cache.nixos.org).
+`allowReboot` at night. It builds little (atticd and Litestream are on cache.nixos.org).
 
 ### How CI pushes
 
@@ -230,7 +245,7 @@ In `flake-update.yml`, after `update.sh` has updated the lock and evaluated the 
 1. Build each `gen-presets/` desktop's `config.system.build.toplevel`, plus
    `boot.kernelPackages.kernel` for `latest` and `cachyos`. The CachyOS kernel is fetched from
    upstream's caches when they have it; if none has it, the kernel gate keeps the old revision.
-2. `attic login cakeos https://cache.haiiro.moe "$ATTIC_TOKEN"` and
+2. `attic login cakeos https://attic.haiiro.moe "$ATTIC_TOKEN"` and
    `attic push cakeos <result paths>`. Attic skips paths an upstream cache already has
    (cache.nixos.org by default), so only our own builds are uploaded.
 3. Commit `flake.lock` only after the push has succeeded.
@@ -285,7 +300,7 @@ again, removing it from the workflow is a one-line change.
 
 - The cache is created public (`attic cache create cakeos --public`), so machines pull
   without a token. `attic cache info cakeos` prints its substituter URL and public key.
-- `modules/cakeos/substituters.nix` adds `https://cache.haiiro.moe/cakeos` and its key
+- `modules/cakeos/substituters.nix` adds `https://attic.haiiro.moe/cakeos` and its key
   (`cakeos:...`) to `substituters`, `trusted-substituters` and `trusted-public-keys`. That
   file is shared with the installer ISO, so installs use it too, and `update-cakeos` already
   passes the target config's caches to `nixos-rebuild`, so the first update after the change
@@ -301,19 +316,23 @@ again, removing it from the workflow is a one-line change.
 
 ## Open questions
 
-- R2, B2 or a self-hosted Garage pool for the bucket?
-- Hostname for the cache (`cache.haiiro.moe` is a placeholder).
-- Cloudflare Tunnel or a port forward?
+All resolved on 2026-12-02: CachyOS kernel on an AMD RX 7600; Attic on Hetzner Object Storage;
+`atticd` in a Proxmox VM from its own ISO, public as `attic.haiiro.moe` behind the VPS's reverse
+proxy; lantian's cache in CI only.
+
+Left for implementation: how the VPS reaches the VM (existing link, Tailscale or WireGuard), and
+the bucket's location and name.
 
 ## Checklist
 
 - [ ] Kernel narinfo gate in `update.sh`
-- [ ] Pick the bucket provider and create the bucket + access keys
-- [ ] `cache-server` NixOS config (atticd, proxy, Litestream, first-boot JWT secret)
+- [x] Pick the bucket provider: Hetzner Object Storage
+- [ ] Create the bucket and its S3 credentials
+- [ ] `cache-server` NixOS config (atticd, Litestream, first-boot JWT secret, firewall)
 - [ ] `cache-server-installer` ISO + `build-installer.sh`/`build-vm.sh` targets
 - [ ] Both ISOs in `release.yml`; `cache-server` in flake-update's evaluation
 - [ ] Install the VM on Proxmox, add the S3 env file, set up vzdump
-- [ ] Tunnel or port forward + hostname
+- [ ] Link from the VPS to the VM, and a proxy entry for `attic.haiiro.moe` on the VPS
 - [ ] Create the `cakeos` cache (public, 30-day retention) and a CI push token
 - [ ] Build + push step in `flake-update.yml`, with the unfree filter
 - [ ] Add the cache to `modules/cakeos/substituters.nix`
