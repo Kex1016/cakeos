@@ -1,6 +1,7 @@
 # Plan: the CakeOS Attic appliance
 
-Status: **draft, under discussion** (2026-12-02). Part of [faster updates](faster-updates.md):
+Status: **draft, under discussion** (2026-12-02). Decided: no GPU on the Proxmox host (the UI
+renders on the CPU), a dashboard PIN set during setup. Part of [faster updates](faster-updates.md):
 that plan says *why* CakeOS needs its own binary cache. This one says how the machine that
 serves it is built, installed and kept up to date, as a set of tasks for agents.
 
@@ -54,8 +55,10 @@ frames per second while something changes is acceptable, *if* the apps only redr
 GUI installer). Proxmox's **VirGL** display (`virtio-gl`) gives the guest a GL GPU and makes it
 smooth; Proxmox is reviewing Vulkan (Venus) support on top of it
 ([pve-devel patches](https://lore.proxmox.com/all/20260831094605.114396-2-m.frank@proxmox.com/t/)).
-VirGL needs a GPU and its libraries on the Proxmox host; the default display works too, on
-lavapipe.
+VirGL needs a GPU on the Proxmox host, and **David's host has none**, so the appliance renders on
+the CPU through lavapipe, always. The host CPU is decent, so the VM gets 4 vCPUs (lavapipe
+rasterises in parallel) and a fixed, modest resolution. If the upstream `gpui_software`
+renderer lands, it is a drop-in improvement worth taking.
 
 Alternatives considered, both pure Rust with a built-in CPU renderer, which a GPU-less VM
 would suit better: **Slint** (software renderer, and a LinuxKMS backend that needs no
@@ -68,6 +71,7 @@ its bar, the fallback is iced (closest programming model, same wgpu stack), deci
 
 **cage** (wlroots kiosk: one fullscreen app, no shell). The GUI installer already runs in it,
 including the pixman software-renderer fallback (`WLR_RENDERER=pixman`) for VMs without virgl.
+On the appliance there is never a GPU, so cage always runs with `WLR_RENDERER=pixman`.
 It restarts nothing by itself, so a systemd unit restarts it with the app. Alternatives:
 hecate (ours, but a full desktop compositor, far heavier than needed), sway in kiosk mode
 (needs config to hide everything), Slint's LinuxKMS (only with Slint).
@@ -139,7 +143,7 @@ Welcome → **Disk** (the one virtual disk, confirm wipe) → **Network** (DHCP/
 → **Storage** (Hetzner region preset fills the endpoint; bucket; key/secret; *Test* lists the
 bucket) → **Restore or new** (Litestream replicas found in the bucket / start fresh) →
 **Attic** (public URL, cache name, retention, VPS address allowed to reach 8080) → **Updates**
-(Discord webhook, *Send test*) → **Access** (SSH public keys, optional dashboard PIN) →
+(Discord webhook, *Send test*) → **Access** (SSH public keys, dashboard PIN: required, 6+ digits, entered twice) →
 **Review** → **Install** (progress) → **Done**: shows the cache's public key and a CI push token
 (copyable, and as text on the console for Proxmox's noVNC clipboard), then reboot.
 
@@ -154,7 +158,12 @@ changed), **Tokens** (make/revoke push and pull tokens), **Backups** (replica st
 guarded by typing the cache name), **Updates** (current vs available version, what changed,
 *Apply* / *Apply at next reboot* / *Roll back*), **Power** (reboot, shut down). Runs as an
 unprivileged auto-logged-in user in cage on tty1; everything privileged goes through
-`cakeos-attic-ctl`. The Proxmox console is therefore admin access; the optional PIN gates it.
+`cakeos-attic-ctl`. The Proxmox console would otherwise be admin access, so the dashboard opens on a
+**PIN lock screen** and locks again after 5 idle minutes and on every boot. The PIN is stored
+as an argon2id hash only `cakeos-attic-ctl` can read (`/var/lib/cakeos-attic/pin.hash`, 0600
+root); the dashboard sends the attempt to ctl, which rate-limits (growing delay after 3
+misses). Changing it in Settings needs the current PIN; resetting a forgotten one is
+`cakeos-attic-ctl pin reset` over SSH.
 
 ### Updates
 
@@ -175,9 +184,10 @@ unprivileged auto-logged-in user in cage on tty1; everything privileged goes thr
 
 ### Proxmox VM settings
 
-q35, OVMF, 2 vCPU, **3 GiB** RAM (the UI on lavapipe needs headroom), one 20 GiB VirtIO SCSI
-disk (`discard=on`), VirtIO NIC, QEMU Guest Agent on. Display: **VirGL GPU** if the host has a
-GPU, otherwise the default (lavapipe). Boot the ISO, finish setup, detach the ISO.
+q35, OVMF, **4 vCPU** (type `host`, so lavapipe can use AVX2), **3 GiB** RAM, one 20 GiB VirtIO
+SCSI disk (`discard=on`), VirtIO NIC, QEMU Guest Agent on. Display: **VirtIO-GPU** (2D, no
+VirGL), with the apps laid out for **1280x800**, which the kiosk session sets as the output
+mode. Boot the ISO, finish setup, detach the ISO.
 
 ## Tasks
 
@@ -192,7 +202,7 @@ run VMs); the review is a fresh general-purpose agent that hasn't seen the code.
 | ID | Task | Owns | Needs | Model | Effort | Why this model |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Wave 0** | | | | | | |
-| A0 | **gpui-in-VM spike**: minimal gpui (Zed rev vs `gpui-ce`) window in cage, in QEMU with (a) virtio-gpu + lavapipe, (b) VirGL; measure start time, idle CPU, CPU while typing, RSS; pick the gpui source. Bar: start < 2 s, idle CPU ≈ 0, typing usable on lavapipe with 2 vCPU | `appliance/spike/` (deleted after) | — | Opus | high | Unknowns across Mesa, wgpu and QEMU; needs judgment, not volume |
+| A0 | **gpui-in-VM spike**: minimal gpui window (Zed rev vs `gpui-ce`) with a text field, a list and a page switch, in cage, in QEMU set up like the Proxmox VM (virtio-gpu 2D, lavapipe, 4 vCPU `host`). Measure against the bar below and pick the gpui source | `appliance/spike/` (deleted after) | — | Opus | high | Unknowns across Mesa, wgpu and QEMU; needs judgment, not volume |
 | A1 | **Settings schema + renderers** (`settings`): TOML schema, validation, secrets file, render `server.toml`, Litestream, networkd, nix.conf; unit tests | `appliance/crates/settings`, workspace skeleton | — | Sonnet | high | Well-specified Rust with tests |
 | **Wave 1** (after A0 passes) | | | | | | |
 | A2 | **haiiro-gpui kit**: tokens generated from `theme/haiiro.nix`, fonts, every component listed above, matching the haiiro design system canvas; component gallery binary + screenshots at 1x/2x | `appliance/crates/haiiro-gpui` | A0 | **Fable** | high | Visual fidelity to the design system is the hard part; the one task where Fable earns its cost |
@@ -211,11 +221,25 @@ run VMs); the review is a fresh general-purpose agent that hasn't seen the code.
 
 Fable is used once (A2). Haiku only for docs (A11).
 
+### A0's bar
+
+Measured at 1280x800 on lavapipe with 4 vCPUs, release build:
+
+| Measure | Pass | Fail |
+| --- | --- | --- |
+| Typing in a text field (frame time) | ≤ 33 ms (30 fps or better) | > 50 ms (under 20 fps) |
+| Switching dashboard pages | ≤ 100 ms to the new page drawn | > 250 ms |
+| Cold start to first frame | ≤ 2 s | > 4 s |
+| Idle CPU (nothing changing) | ≈ 0 % (no redraws) | any steady redraw |
+| Memory (RSS) | ≤ 250 MB | > 400 MB |
+
+All pass: gpui. Any fail: the same spike in iced (tiny-skia renderer) runs next, and David
+picks. In between: the spike reports which measure, and David decides whether it is good enough.
+
 ## Open questions
 
-- Is there a GPU on the Proxmox host for VirGL? (Not required; makes the UI smooth.)
-- Dashboard PIN on by default, or off?
-- Where the A0 bar should sit if gpui on lavapipe is borderline: accept it, or switch to iced?
+- Is the A0 bar above right? (The thresholds are a recommendation; if A0 lands in between,
+  David decides.)
 
 ## Checklist
 
