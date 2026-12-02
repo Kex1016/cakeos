@@ -219,6 +219,20 @@ run VMs); the review is a fresh general-purpose agent that hasn't seen the code.
 | A11 | **Docs**: CLAUDE.md section, `docs/attic-appliance.md` (install on Proxmox, restore, rotate keys) | `CLAUDE.md`, `docs/` | all | Haiku | low | Text only |
 | A12 | **Review**: fresh agent reads the diff against this plan; security pass on ctl and secrets handling | none (findings only) | all | Opus | xhigh | Independent read, catches what the authors normalised |
 
+### Screenshot milestones
+
+David reviews the look at major milestones from screenshots, each made in **its own thread**
+after the milestone is merged into `feat/attic-appliance` (the coordinator starts it when told
+the merge is in). They don't change code: a screenshot thread only builds the central branch
+and captures, into project files `attic-appliance/<id>/`, at 1280x800 and the VM's real
+renderer (lavapipe, cage with pixman).
+
+| ID | After | What | Model | Effort |
+| --- | --- | --- | --- | --- |
+| S1 | Wave 1 merged (A2 kit) | the haiiro-gpui component gallery, each part beside its design-system crop | Sonnet | medium |
+| S2 | Wave 2 merged (A6, A7) | every setup step, the install progress and Done screen; the PIN lock screen; every dashboard page, with an update available | Sonnet | medium |
+| S3 | Wave 3 merged (A10) | the real thing in QEMU set up like the Proxmox VM: ISO boot, setup, reboot, PIN lock, dashboard, an update applied and rolled back; the Discord messages as received by a test webhook | Sonnet | high |
+
 Fable is used once (A2). Haiku only for docs (A11).
 
 ### A0's bar
@@ -256,3 +270,6 @@ picks. In between: the spike reports which measure, and David decides whether it
 - [ ] A10 end-to-end VM test
 - [ ] A11 docs
 - [ ] A12 review
+- [ ] S1 kit screenshots
+- [ ] S2 setup, PIN lock and dashboard screenshots
+- [ ] S3 booted VM screenshots
