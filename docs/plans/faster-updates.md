@@ -1,7 +1,9 @@
 # Plan: faster updates
 
 Status: **draft, under discussion.** Decided so far: the cache is a self-hosted Attic on
-S3-compatible storage (2026-12-02); the machine that hits this runs the CachyOS kernel. Update this file by PR as decisions are made.
+S3-compatible storage (2026-12-02); the machine that hits this runs the CachyOS kernel on an
+AMD RX 7600 (in-tree `amdgpu`, so no out-of-tree GPU module to build); lantian's cache is used
+by CI only (see below). Update this file by PR as decisions are made.
 
 Updates that touch Steam or the kernel take from 30 minutes to several hours on a CakeOS
 machine. This plan records why, and what we intend to do about it.
@@ -103,7 +105,7 @@ nixpkgs that keeps invalidating it.
    and `cachyos` kernels. Once the CachyOS kernel is in our own cache, machines no longer need
    the slow xinux mirror at all: only CI talks to the upstream kernel caches.
 3. **Commit only after the push** (option 5), so a machine never sees an uncached update.
-4. Decide on lantian's cache (option 3) separately. With 2 in place it only matters to CI.
+4. **lantian's cache in CI only** (option 3), see below.
 
 Expected result: a normal update downloads instead of compiling. Remaining local builds are
 per-machine config files and anything a machine's own `gen/` adds (e.g. NVIDIA modules for a
@@ -184,6 +186,42 @@ licences forbid it (IntelliJ IDEA, GitKraken, Plexamp, Synology Drive). They are
 downloads, not compiles, so excluding them from the push costs machines nothing.
 The push step filters out paths whose package isn't redistributable.
 
+### Can the whole build be cached?
+
+Yes, everything except the last few seconds of it:
+
+- Every store path a machine would compile comes from a cache: cache.nixos.org for what
+  Hydra builds, ours for the rest (Millennium, hecate, greetd, XIVLauncher, the CachyOS
+  kernel and its modules tree). CI builds the full system closure of each preset, so all of
+  it is either already upstream or pushed by the step above.
+- What stays local is what depends on the machine's own `gen/`: the hostname, user, hashed
+  passwords and hardware config end up in `/etc` files, unit files, the activation script
+  and the final `nixos-system-*` derivation. These are text files and symlink farms; they
+  take seconds. They can't be cached because `gen/` never leaves the machine.
+- A machine only hits the cache for packages its options share with a preset. Presets turn
+  on every package group, so any group choice is covered. Hardware that pulls in its own
+  kernel modules would miss (NVIDIA, ZFS); the RX 7600 uses in-tree `amdgpu` and firmware
+  from cache.nixos.org, so it needs nothing extra.
+
+### Do we still need lantian's cache?
+
+Machines don't: once our cache has the CachyOS kernel, they only trust our key and
+cache.nixos.org, and the xinux mirror can go from their config too.
+
+CI does still need *a* source for each new kernel, because building it on a GitHub runner
+takes an estimated 1 to 2 hours and may not fit the runner's disk. The order for CI:
+
+1. `cache.lantian.pub/lantian`: what the `release` branch is defined against, so it always has
+   the locked kernel; fast and compressed.
+2. `cache.xinux.uz`: the mirror, as a fallback.
+3. Neither has it: the kernel gate keeps the previous revision for this run.
+
+Trusting lantian in CI adds no trust we don't already place: xinux mirrors lantian's builds,
+so a bad kernel there would reach us through xinux too. What changes is only who signs for it
+towards machines (our Attic key after the push). Recommendation: **use lantian in CI only,
+xinux as fallback, neither on machines.** If lantian's key is ever reported compromised
+again, removing it from the workflow is a one-line change.
+
 ### How machines pull and verify
 
 - The cache is created public (`attic cache create cakeos --public`), so machines pull
@@ -204,12 +242,9 @@ The push step filters out paths whose package isn't redistributable.
 
 ## Open questions
 
-- Which GPU? If it is NVIDIA, the NVIDIA module for the CachyOS kernel is still a local build
-  on every kernel bump; CI can build and push it if a preset carries that hardware.
 - Where should `atticd` run: a VPS (which provider), or a machine at home?
 - R2, B2 or a self-hosted Garage pool for the bucket?
 - Hostname for the cache (`cache.haiiro.moe` is a placeholder).
-- Trust `cache.lantian.pub` again, for CI only? (The xinux mirror stays the fallback.)
 
 ## Checklist
 
@@ -221,5 +256,6 @@ The push step filters out paths whose package isn't redistributable.
 - [ ] Add the cache to `modules/cakeos/substituters.nix`
 - [ ] Commit the lock only after the push
 - [ ] Drop `cache.xinux.uz` from machines once the kernel comes from our cache
-- [ ] Decide on lantian's cache
+- [x] Decide on lantian's cache: CI only, xinux as fallback
+- [ ] Add lantian + xinux to the CI job's substituters
 - [ ] Measure an update with Steam + kernel changes before/after
