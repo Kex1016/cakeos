@@ -215,6 +215,15 @@
           modules = [
             { nixpkgs.hostPlatform = system; }
             ./systems/attic/configuration.nix
+            # The dashboard with hecate's faces compiled in; the system has no `inputs` of its own.
+            (
+              { pkgs, ... }:
+              {
+                cakeos.attic.packages.dash = pkgs.callPackage ./appliance/crates/dash/package.nix {
+                  haiiro-fonts = inputs.hecate.packages.${system}.haiiro-fonts;
+                };
+              }
+            )
           ];
         };
       };
