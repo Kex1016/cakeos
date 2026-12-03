@@ -24,7 +24,10 @@ rustPlatform.buildRustPackage {
     ];
   };
 
-  cargoLock.lockFile = ../Cargo.lock;
+  cargoLock = {
+    lockFile = ../Cargo.lock;
+    outputHashes = import ../crates/haiiro-gpui/nix/git-hashes.nix;
+  };
 
   # The workspace will grow; build and test just this crate.
   cargoBuildFlags = [
