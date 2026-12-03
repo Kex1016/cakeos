@@ -259,10 +259,10 @@ picks. In between: the spike reports which measure, and David decides whether it
 
 - [x] A0 gpui-in-VM spike, gpui source chosen (Zed gpui, git tag v1.30.2)
 - [x] A1 settings schema
-- [ ] A2 haiiro-gpui kit
-- [ ] A3 appliance NixOS system
-- [ ] A4 ctl daemon
-- [ ] A5 updater + Discord
+- [x] A2 haiiro-gpui kit
+- [x] A3 appliance NixOS system
+- [x] A4 ctl daemon
+- [x] A5 updater + Discord
 - [ ] A6 setup app
 - [ ] A7 dashboard
 - [ ] A8 installer ISO
