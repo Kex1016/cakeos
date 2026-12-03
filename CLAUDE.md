@@ -365,6 +365,56 @@ build/install-time tooling that must run before nushell is on the target.
   and reports that preset without details.
 - hecate and hecate-greetd are public, so neither workflow needs a token for them.
 
+### The Attic appliance (`systems/attic*/`, `appliance/`)
+
+A separate, non-desktop machine: a NixOS VM on Proxmox that runs the `cakeos` binary cache
+(Attic, S3-backed, Litestream for the database). Operator guide: `docs/attic-appliance.md`.
+
+- `nixosConfigurations.cakeos-attic` is **one system for every install**, plain nixpkgs (none of
+  the desktop overlays or inputs). Nothing machine-specific is baked in. Runtime state lives in
+  `/var/lib/cakeos-attic/` (`settings.toml` 0644, `secrets.env` 0600, `pin.hash` 0600, `atticd/`
+  the SQLite database), and `cakeos-attic-settings render` writes `/run/cakeos-attic/` from it at
+  boot and on Apply. Units read from `/run`, so settings changes never need a rebuild.
+- Boot is systemd-boot, UEFI only. File systems are mounted **by label**: ESP `ATTIC-ESP`, root
+  `attic-root`. No swap (zram). The installer must make those labels.
+- The firewall is an nftables table rendered from settings (`inet cakeos_attic`, drop policy);
+  `networking.firewall` is off. Before setup, a fallback table allows SSH and DHCP only.
+- SSH is root, keys only, with no console password. The PIN-locked dashboard is the only console
+  UI. Only `cakeos-attic-ctl` (root) or a member of group `cakeos-attic` can reach the daemon.
+- Crates are picked up by `systems/attic/options.nix`: `appliance/nix/<crate>.nix`, else
+  `appliance/crates/<crate>/package.nix`, passed to `pkgs.callPackage`. A missing file turns the
+  matching unit off rather than failing the build. Current crates and their binaries:
+
+  | Crate | Nix file | Binary |
+  | --- | --- | --- |
+  | `settings` | `appliance/nix/settings.nix` | `cakeos-attic-settings` (render, validate, pin) |
+  | `ctl` | `appliance/crates/ctl/package.nix` | `cakeos-attic-ctl` (root daemon on a socket, group `cakeos-attic`) |
+  | `update` | `appliance/crates/update/package.nix` | `cakeos-attic-update` (timer check, Discord, apply/rollback) |
+  | `dash` | `appliance/crates/dash/package.nix` | `cakeos-attic-dash` (kiosk, run by cage on tty1) |
+  | `setup` | `appliance/crates/setup/package.nix` | `cakeos-attic-setup` (installer app, `--answers` headless) |
+  | `haiiro-gpui` | `appliance/crates/haiiro-gpui/nix/package.nix` | the component kit, not a service |
+
+- `appliance/` is a Cargo workspace; `appliance/Cargo.lock` is committed. Never `cargo update`
+  it for an unrelated change. A Nix build fails if a lock entry is missing, and gpui's git
+  dependencies need `outputHashes` from `crates/haiiro-gpui/nix/git-hashes.nix`.
+- Checks: `nix flake check --no-build` evaluates the VM test. The VM test is
+  `checks.x86_64-linux.attic-appliance` (`systems/attic/test.nix`: Garage S3, three nodes, the
+  appliance runs with the Litestream restore and the update path). Without `/dev/kvm`, build
+  `.driver` and run `driver/bin/nixos-test-driver --output_directory <dir>` by hand; it takes
+  about 5 minutes under TCG. Use the root nixpkgs of the lock (`nixpkgs_5`), not the older
+  `nixpkgs` node.
+- The installer ISO is `nixosConfigurations.cakeos-attic-installer` (`systems/attic-installer/`).
+  It embeds the appliance toplevel, and its disko layout is evaluated at ISO build time and
+  written as a prebuilt script with the disk placeholder `/dev/@ATTIC_DISK@`, so the installer
+  never evaluates or builds anything offline. `cakeos-attic-partition <disk>` runs it; the setup
+  app's exit codes are 0 reboot, 10 shell, 11 show the Done text, anything else a shell.
+  Installer is UEFI only.
+- CI: `.github/workflows/flake-update.yml` builds `cakeos-attic` and pushes it with the
+  `ATTIC_TOKEN` repo secret, then publishes `appliance.json` to the rolling `attic-appliance`
+  release. Without the secret it builds but does not push. Do not set
+  `system.configurationRevision` on the appliance: a commit that doesn't change it must not
+  change its store path.
+
 ## Adding a desktop environment
 
 1. `mkdir modules/desktops/<name>`
