@@ -27,6 +27,8 @@ in
                 "flakes"
             ];
             trusted-users = [ "root" ];
+            # Only root talks to the daemon (updates run as root); the kiosk user does not.
+            allowed-users = [ "root" ];
             auto-optimise-store = true;
         };
         extraOptions = ''

@@ -1,5 +1,5 @@
 # The CakeOS Attic appliance workspace (see docs/plans/attic-appliance.md).
-# Each crate lives under crates/; the A0 spike (appliance/spike/) is deliberately not a member.
+# Each crate lives under crates/.
 [workspace]
 resolver = "2"
 members = ["crates/*"]

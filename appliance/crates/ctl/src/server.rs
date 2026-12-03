@@ -26,7 +26,7 @@ use crate::config::Config;
 use crate::error::{CtlError, CtlResult, ErrorCode, Field};
 use crate::protocol::{
     Call, Done, Hello, MAX_LINE, PROTOCOL_VERSION, Progress, Request, Response, SecretsPresence,
-    SettingsView, Unlocked,
+    SettingsView, TokenAccess, Unlocked,
 };
 use crate::{apply, backup, cache, check, status, storage, system, time, tokens, update};
 
@@ -417,6 +417,15 @@ impl Daemon {
             Call::SettingsApply(a) => to_value(apply::apply(cfg, *a, progress)?),
             Call::StorageTest(a) => to_value(storage::test(cfg, &a)?),
             Call::TokenMake(a) => {
+                // Updates are trusted because the cache signed them, and the cache signs
+                // whatever a push token uploads: a push token is root on this appliance.
+                // Only root (SSH, or setup's CI token) makes them, never the dashboard.
+                if a.access == TokenAccess::Push && peer.uid != 0 {
+                    return Err(CtlError::new(
+                        ErrorCode::Forbidden,
+                        "Push tokens can only be made over SSH as root (cakeos-attic-ctl token make --push): a push token can publish updates this appliance installs.",
+                    ));
+                }
                 check::token_subject(&a.subject)?;
                 check::validity_days(a.validity_days)?;
                 let s = Settings::load_or_default(&cfg.settings_path())?;

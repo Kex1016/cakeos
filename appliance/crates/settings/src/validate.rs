@@ -431,6 +431,13 @@ fn parse_allowed_proxy(s: &str, errs: &mut ValidationErrors) -> Option<Cidr> {
         return None;
     }
     match Cidr::parse(s) {
+        Ok(c) if c.prefix < 8 => {
+            errs.push(
+                "attic.allowed_proxy",
+                "That network is too wide (shorter than /8): name the proxy's address or its LAN.",
+            );
+            Some(c)
+        }
         Ok(c) => Some(c),
         Err(m) => {
             errs.push("attic.allowed_proxy", m);
@@ -490,6 +497,22 @@ fn check_manifest_url(s: &str, errs: &mut ValidationErrors) {
         );
     } else if let Err(m) = HttpUrl::parse(s, true) {
         errs.push("updates.manifest_url", m);
+    } else if let Ok(u) = HttpUrl::parse(s, true)
+        && !u.https
+        && !u
+            .host
+            .trim_matches(['[', ']'])
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|ip| match ip {
+                std::net::IpAddr::V4(v4) => v4.is_private() || v4.is_loopback(),
+                std::net::IpAddr::V6(v6) => v6.is_loopback() || v6.is_unique_local(),
+            })
+    {
+        // The manifest picks what root activates: plain HTTP only inside the LAN.
+        errs.push(
+            "updates.manifest_url",
+            "Use https:// (plain http:// only for a private address on your network).",
+        );
     } else if !s.ends_with(".json") {
         errs.push("updates.manifest_url", "The address should end in .json.");
     }
@@ -783,6 +806,16 @@ mod tests {
                 "updates.reminder_after_days",
                 "ui.idle_lock_minutes"
             ]
+        );
+        s.updates.manifest_url = "http://example.org/x.json".into();
+        assert!(
+            err_fields(&s).contains(&"updates.manifest_url".to_string()),
+            "plain http to a public host"
+        );
+        s.updates.manifest_url = "http://10.0.2.100:8000/x.json".into();
+        assert!(
+            !err_fields(&s).contains(&"updates.manifest_url".to_string()),
+            "plain http inside the LAN is allowed"
         );
         s.updates.manifest_url = "https://example.org/x.json".into();
         s.updates.check_interval_hours = 168;

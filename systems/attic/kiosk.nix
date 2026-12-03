@@ -14,8 +14,12 @@ let
     cfg = config.cakeos.attic;
 in
 lib.mkIf cfg.kiosk.enable {
+    # A normal (uid >= 1000) user, so logind gives the cage session the `user` class and a
+    # user manager. As a system user its session was `user-light`: /run/user/<uid> existed
+    # without a user manager, switch-to-configuration's user activation failed and every
+    # update switch exited 4. It has no password and no SSH key, so nothing logs in as it.
     users.users.attic-kiosk = {
-        isSystemUser = true;
+        isNormalUser = true;
         group = "attic-kiosk";
         extraGroups = [
             "cakeos-attic"
@@ -40,6 +44,12 @@ lib.mkIf cfg.kiosk.enable {
             VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/lvp_icd.x86_64.json";
         };
     };
+
+    # tty1 is the kiosk's. cage-tty1 conflicts with getty@tty1, and a switch starts
+    # getty.target again (which wants getty@tty1), so an update used to stop the dashboard
+    # and leave a login prompt.
+    systemd.services."getty@tty1".enable = false;
+    systemd.services."autovt@tty1".enable = false;
 
     systemd.services."cage-tty1" = {
         # The DRM device has to exist before cage looks for it.

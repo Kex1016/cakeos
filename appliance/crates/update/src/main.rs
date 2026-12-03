@@ -75,6 +75,9 @@ struct Act {
     /// Do not ask for confirmation
     #[arg(long, short)]
     yes: bool,
+    /// Apply only if the waiting update is this store path (ctl passes the path it checked)
+    #[arg(long)]
+    store_path: Option<String>,
 }
 
 #[derive(Subcommand)]
@@ -157,6 +160,9 @@ fn real_main() -> Result<ExitCode> {
             json,
         } => {
             let (notify, force, json) = (*notify, *force, *json);
+            // The same lock as apply: an hourly check must not rewrite the waiting update
+            // while an apply is between its checks and its switch.
+            let _lock = Lock::acquire(&lock_path(&cli.state_dir))?;
             let mut cfg = Config::load(&cli.settings, &cli.secrets, &cli.state_dir)?;
             if !notify {
                 cfg.webhook = None;
@@ -219,6 +225,12 @@ fn real_main() -> Result<ExitCode> {
                 }
                 if let Some(a) = &st.last_action {
                     println!("last {}: {} {}", a.kind, time::iso8601(a.at), a.store_path);
+                    if let Some(e) = &a.error {
+                        println!("  failed: {e}");
+                    }
+                    if let Some(w) = &a.warning {
+                        println!("  with warnings: {w}");
+                    }
                     if a.reboot_pending {
                         println!("  reboot needed to finish");
                     }
@@ -238,6 +250,7 @@ fn real_main() -> Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         Cmd::Apply(act) => {
+            let _lock = Lock::acquire(&lock_path(&cli.state_dir))?;
             let st = State::load(&state_path);
             let Some(m) = st.available else {
                 return Err(Error::Apply(
@@ -249,8 +262,7 @@ fn real_main() -> Result<ExitCode> {
                 println!("cancelled");
                 return Ok(ExitCode::from(2));
             }
-            let _lock = Lock::acquire(&lock_path(&cli.state_dir))?;
-            let result = apply::apply(&Real, &m, act.mode.into());
+            let result = apply::apply(&Real, &m, act.store_path.as_deref(), act.mode.into());
             finish(&http, &cli, &state_path, Some(&m), result, "apply")
         }
         Cmd::Rollback(act) => {
@@ -265,8 +277,13 @@ fn real_main() -> Result<ExitCode> {
     }
 }
 
-fn lock_path(_state_dir: &std::path::Path) -> PathBuf {
-    PathBuf::from("/run/cakeos-attic-update.lock")
+/// In /run on the appliance; next to the state file when that is elsewhere (tests).
+fn lock_path(state_dir: &std::path::Path) -> PathBuf {
+    if state_dir == std::path::Path::new(STATE_DIR) {
+        PathBuf::from("/run/cakeos-attic-update.lock")
+    } else {
+        state_dir.join(".update.lock")
+    }
 }
 
 fn finish(
@@ -294,6 +311,9 @@ fn finish(
     match result {
         Ok(r) => {
             println!("{kind} done: {}", r.store_path);
+            if let Some(w) = &r.warning {
+                println!("Switching reported a problem (the new system is running):\n{w}");
+            }
             if r.reboot_pending {
                 println!("Reboot to start the new system.");
             }

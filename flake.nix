@@ -234,7 +234,8 @@
         };
       };
 
-      # The appliance against a local S3 (Garage), in VMs. Only built when asked for:
+      # The appliance against a local S3 (Garage), in VMs. `nix flake check` builds the
+      # appliance and boots them (needs KVM to be quick); `--no-build` only evaluates it.
       #   nix build .#checks.x86_64-linux.attic-appliance
       checks.${system}.attic-appliance = import ./systems/attic/test.nix {
         pkgs = nixpkgs.legacyPackages.${system};

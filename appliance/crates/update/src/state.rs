@@ -35,6 +35,12 @@ pub struct LastAction {
     /// The system now running (or booted next time, when `reboot_pending`).
     pub store_path: String,
     pub reboot_pending: bool,
+    /// The switch happened but reported a problem (some unit failed).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub warning: Option<String>,
+    /// The action failed; the system before it is still the running and boot default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
 impl State {

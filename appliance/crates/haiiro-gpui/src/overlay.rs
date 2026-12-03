@@ -248,7 +248,10 @@ impl RenderOnce for Modal {
                     }),
             )
             .child(
+                // Occluding: without it a click on the frame's buttons also reached the veil
+                // beneath, which dismissed the modal before the button saw the click.
                 self.frame
+                    .occlude()
                     .mt(px(44.))
                     .w(if self.wide {
                         tokens::MODAL_WIDTH_WIDE

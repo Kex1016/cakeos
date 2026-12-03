@@ -5,8 +5,8 @@
 
 use cakeos_attic_ctl::protocol::*;
 use haiiro_gpui::{
-    Ink, InkButton, ListRow, PromptField, Segmented, SettingRow, Spin, Status, StatusBadge,
-    button_row, caption,
+    Ink, InkButton, ListRow, PromptField, SettingRow, Spin, Status, StatusBadge, button_row,
+    caption,
     gpui::{AnyElement, Context, SharedString, div, prelude::*, px},
     heading, list, narration,
 };
@@ -30,11 +30,9 @@ impl Dash {
         self.token_error = None;
         self.busy = Some("token");
         cx.notify();
-        let access = if self.token_push {
-            TokenAccess::Push
-        } else {
-            TokenAccess::Pull
-        };
+        // Pull only: a push token can publish updates this appliance installs, so those
+        // are made over SSH as root (ctl refuses them from here).
+        let access = TokenAccess::Pull;
         self.ask(
             Call::TokenMake(TokenMake {
                 subject,
@@ -82,9 +80,10 @@ impl Dash {
                 self.tokens.error.as_deref(),
                 "Reading the tokens…",
             ),
-            Some(l) if l.tokens.is_empty() => {
-                narration("No tokens yet. CI needs a push token.").into_any_element()
-            }
+            Some(l) if l.tokens.is_empty() => narration(
+                "No tokens made here yet. The cache is public; CI's push token comes from setup.",
+            )
+            .into_any_element(),
             Some(l) => list()
                 .children(l.tokens.iter().enumerate().map(|(i, t)| {
                     let badge = if t.revoked {
@@ -149,18 +148,9 @@ impl Dash {
                         .error(self.token_error.clone()),
                 ),
             )
-            .child(
-                SettingRow::new("access")
-                    .description("Push uploads paths (CI). Pull only downloads; the cache is public, so machines rarely need one.")
-                    .control(
-                        Segmented::new("tok-access", ["pull", "push"])
-                            .selected(usize::from(self.token_push))
-                            .on_change(cx.listener(|this, ix: &usize, _, cx| {
-                                this.token_push = *ix == 1;
-                                cx.notify();
-                            })),
-                    ),
-            )
+            .child(narration(
+                "Tokens made here can only pull. A push token can publish updates this appliance installs, so it is root's: make one over SSH with cakeos-attic-ctl token make --push.",
+            ))
             .child(
                 SettingRow::new("valid for")
                     .description("After that it stops working and a new one is needed.")

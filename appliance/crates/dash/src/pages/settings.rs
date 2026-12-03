@@ -198,6 +198,9 @@ impl Dash {
                     .selected(self.section == i)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.section = i;
+                        // The clicked row keeps focus otherwise, and the page's keys
+                        // (alt+1..6) stop once it is gone.
+                        this.pending_focus = Some(this.focus.clone());
                         cx.notify();
                     }));
                 if counts[i] > 0 {
@@ -504,7 +507,7 @@ impl Dash {
             )
             .child(
                 self.prompt(&f.cache_name, "cache", "attic.cache_name", cells)
-                    .hint("Changing it makes a new, empty cache."),
+                    .hint("Fixed once the cache exists: CI pushes here. Re-run setup for a new cache."),
             )
             .child(
                 self.prompt(&f.allowed_proxy, "proxy", "attic.allowed_proxy", cells)

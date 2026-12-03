@@ -95,7 +95,8 @@ let
             # Headless (the VM test, reinstalls): no screen needed.
             if [ "''${1:-}" = "--answers" ]; then
                 status=0
-                "$setup" "$@" 2>&1 | tee -a "$log" || status=$?
+                # stdout carries the CI push token: to the terminal only, never the log.
+                "$setup" "$@" 2> >(tee -a "$log" >&2) || status=$?
                 [ "$status" -eq 0 ] || to_shell "The setup app exited with status $status (log: $log)."
                 exit "$status"
             fi
@@ -108,11 +109,19 @@ let
             export VK_ICD_FILENAMES=/run/opengl-driver/share/vulkan/icd.d/lvp_icd.x86_64.json
 
             # tty1 can log in before the GPU driver has loaded.
+            # (A glob test: compgen is not in writeShellApplication's non-interactive bash.)
+            has_card() {
+                local c
+                for c in /dev/dri/card*; do
+                    [ -e "$c" ] && return 0
+                done
+                return 1
+            }
             for _ in $(seq 1 15); do
-                compgen -G '/dev/dri/card*' >/dev/null && break
+                has_card && break
                 sleep 1
             done
-            if ! compgen -G '/dev/dri/card*' >/dev/null; then
+            if ! has_card; then
                 to_shell "No display device appeared, so the setup screen cannot start."
                 exit 0
             fi

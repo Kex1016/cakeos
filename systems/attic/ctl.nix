@@ -74,6 +74,10 @@ lib.mkIf (ctl != null) {
         ];
         wants = [ "cakeos-attic-ctl.socket" ];
         path = config.systemd.services.cakeos-attic-ctl.path;
+        # Each try mints an admin token: give up after a while (bad S3 credentials, say)
+        # rather than loop forever; the next boot or a settings Apply tries again.
+        startLimitIntervalSec = 600;
+        startLimitBurst = 20;
         serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;

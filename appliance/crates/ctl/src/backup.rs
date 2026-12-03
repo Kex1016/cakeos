@@ -148,10 +148,18 @@ pub fn restore(
         step: "download".into(),
         message: "Downloading the backup".into(),
     });
-    let tmp = dir.join(".restore.db");
-    for f in database_files(&tmp) {
-        let _ = std::fs::remove_file(&f);
-    }
+    // Download into a fresh directory only root can enter, never into atticd's: a
+    // compromised atticd could otherwise plant symlinks where root writes and chowns.
+    cfg.ensure_ctl_dir().map_err(|e| io(&cfg.ctl_dir(), e))?;
+    let stamp = time::rfc3339(time::now()).replace(':', "");
+    let work = cfg.ctl_dir().join(format!("restore-{stamp}"));
+    std::fs::create_dir(&work).map_err(|e| io(&work, e))?;
+    std::fs::set_permissions(&work, std::fs::Permissions::from_mode(0o700))
+        .map_err(|e| io(&work, e))?;
+    let tmp = work.join("restore.db");
+    let cleanup = |work: &Path| {
+        let _ = std::fs::remove_dir_all(work);
+    };
     let mut cmd = litestream(cfg, "restore")
         .arg("-o")
         .arg(&tmp)
@@ -160,15 +168,27 @@ pub fn restore(
         cmd = cmd.arg("-timestamp").arg(time::rfc3339(t));
     }
     let cmd = s3_env(cmd.arg(&db).timeout(Duration::from_secs(3600)), &secrets);
-    exec::run_ok(cfg, &cmd).map_err(|e| {
-        let _ = std::fs::remove_file(&tmp);
-        CtlError::failed(format!("The backup could not be restored: {}", e.message))
-    })?;
-    if !tmp.is_file() {
+    if let Err(e) = exec::run_ok(cfg, &cmd) {
+        cleanup(&work);
+        return Err(CtlError::failed(format!(
+            "The backup could not be restored: {}",
+            e.message
+        )));
+    }
+    if !tmp
+        .symlink_metadata()
+        .is_ok_and(|m| m.file_type().is_file())
+    {
+        cleanup(&work);
         return Err(CtlError::failed(
             "Litestream finished but wrote no database.",
         ));
     }
+    // Owner and mode while the file is still in root's directory (nothing can swap it).
+    std::os::unix::fs::chown(&tmp, Some(owner.uid()), Some(owner.gid()))
+        .map_err(|e| io(&tmp, e))?;
+    std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o640))
+        .map_err(|e| io(&tmp, e))?;
 
     progress(Progress {
         step: "stop".into(),
@@ -180,13 +200,14 @@ pub fn restore(
         &[cfg.units.litestream.as_str(), cfg.units.atticd.as_str()],
     )?;
 
-    let stamp = time::rfc3339(time::now()).replace(':', "");
+    // atticd is stopped from here on. create_dir (not _all) refuses anything already there,
+    // a planted symlink included.
     let aside = dir.join(format!("pre-restore-{stamp}"));
     let mut moved = false;
     for f in database_files(&db) {
         if f.symlink_metadata().is_ok() {
             if !moved {
-                std::fs::create_dir_all(&aside).map_err(|e| io(&aside, e))?;
+                std::fs::create_dir(&aside).map_err(|e| io(&aside, e))?;
                 std::fs::set_permissions(&aside, std::fs::Permissions::from_mode(0o700))
                     .map_err(|e| io(&aside, e))?;
                 moved = true;
@@ -195,10 +216,9 @@ pub fn restore(
             std::fs::rename(&f, &to).map_err(|e| io(&f, e))?;
         }
     }
+    // rename replaces the directory entry itself; it never follows a link at `db`.
     std::fs::rename(&tmp, &db).map_err(|e| io(&tmp, e))?;
-    std::os::unix::fs::chown(&db, Some(owner.uid()), Some(owner.gid())).map_err(|e| io(&db, e))?;
-    std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o640))
-        .map_err(|e| io(&db, e))?;
+    cleanup(&work);
 
     progress(Progress {
         step: "start".into(),

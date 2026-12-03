@@ -139,6 +139,14 @@ pub fn apply(
     if let Err(e) = new.validate() {
         errors.0.extend(e);
     }
+    // Renaming the cache would point nix.conf at an empty cache with the old key, and CI
+    // keeps pushing to the old name: once the cache exists, its name is setup's.
+    if !current.attic.public_key.is_empty() && new.attic.cache_name != current.attic.cache_name {
+        errors.0.push(cakeos_attic_settings::FieldError::new(
+            "attic.cache_name",
+            "The cache's name is fixed once it exists: CI pushes to it and clients trust its key. Re-run setup to start a new cache.",
+        ));
+    }
     if let Err(e) = new_secrets.validate_for_attic() {
         // A missing signing key is not the person's problem: ctl makes one.
         errors

@@ -131,7 +131,12 @@ pub fn verify_system(cfg: &Config, path: &str, key: &PublicKey) -> CtlResult<()>
 
 /// Run the updater's apply or rollback in a transient unit, so a switch that restarts
 /// services (ctl's included, if it ever is) cannot kill it half-way.
-fn run_detached(cfg: &Config, verb: &str, mode: Mode) -> CtlResult<UpdateRan> {
+fn run_detached(
+    cfg: &Config,
+    verb: &str,
+    mode: Mode,
+    store_path: Option<&str>,
+) -> CtlResult<UpdateRan> {
     let exe = system::which(cfg, UPDATER)
         .ok_or_else(|| CtlError::failed(format!("{UPDATER} is not installed")))?;
     let mut cmd = Cmd::new("systemd-run")
@@ -148,9 +153,13 @@ fn run_detached(cfg: &Config, verb: &str, mode: Mode) -> CtlResult<UpdateRan> {
         .arg("--")
         .arg(exe);
     cmd.args.extend(updater(cfg).args);
-    let cmd = cmd
-        .args([verb, "--mode", mode.as_str(), "--yes"])
-        .timeout(Duration::from_secs(3 * 3600));
+    let mut cmd = cmd.args([verb, "--mode", mode.as_str(), "--yes"]);
+    if let Some(p) = store_path {
+        // The updater refuses anything but the path verified here (the hourly check
+        // could have replaced the waiting update since).
+        cmd = cmd.arg("--store-path").arg(p);
+    }
+    let cmd = cmd.timeout(Duration::from_secs(3 * 3600));
     let out = exec::run_ok(cfg, &cmd)?;
     let text = out.stdout_str();
     let tail: Vec<&str> = text.lines().rev().take(20).collect();
@@ -184,7 +193,7 @@ pub fn apply(cfg: &Config, mode: Mode, progress: &mut dyn FnMut(Progress)) -> Ct
             _ => "Switching to the update".into(),
         },
     });
-    run_detached(cfg, "apply", mode)
+    run_detached(cfg, "apply", mode, Some(&path))
 }
 
 pub fn rollback(
@@ -196,7 +205,7 @@ pub fn rollback(
         step: "activate".into(),
         message: "Going back to the previous system".into(),
     });
-    run_detached(cfg, "rollback", mode)
+    run_detached(cfg, "rollback", mode, None)
 }
 
 #[cfg(test)]

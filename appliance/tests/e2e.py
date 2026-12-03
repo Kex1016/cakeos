@@ -658,17 +658,21 @@ s3_secret_access_key = "{self.garage.secret}"
         q.keys("alt", "2")
         self.page = self.vm.settle("settings", 600, changed_from=self.page, quiet=6)
         self.vm.screenshot("04-settings-machine")
-        # The settings sections are a list on the left, reached by pointer. A clicked
-        # section keeps the keyboard focus; once its page is gone, alt+N does nothing until
-        # something else is clicked (see report issues), so from here on pages are switched
-        # by pointer.
+        # The settings sections are a list on the left, reached by pointer.
         for i, section in enumerate(["access", "storage", "attic", "backups", "updates", "console"], start=1):
             q.click(100, 100 + 28 * i)
             q.move(WIDTH - 1, HEIGHT - 1)
             self.page = self.vm.settle(f"settings: {section}", 600, changed_from=self.page, quiet=6)
             self.vm.screenshot(f"04-settings-{section}")
-        self.issues.append("dash: after a click on a settings section, alt+N stops switching pages once that "
-                           "section is no longer drawn (focus left on a vanished element) until something is clicked")
+        # A clicked section used to keep the keyboard focus, and once its page was gone
+        # alt+N did nothing: check alt+N still switches after those clicks.
+        q.keys("alt", "1")
+        try:
+            self.page = self.vm.settle("status by alt+1 after the settings clicks", 120, changed_from=self.page, quiet=6)
+        except TimeoutError:
+            self.issues.append("dash: after a click on a settings section, alt+N stops switching pages "
+                               "(focus left on a vanished element) until something is clicked")
+            self.tab("status")
 
     def publish_update(self):
         upd = self.args.update
@@ -733,29 +737,47 @@ s3_secret_access_key = "{self.garage.secret}"
         lines = self.ssh("journalctl -b -u cakeos-attic-ctl -o cat | grep -E 'update\\.(apply|rollback) by uid' || true")
         return [l for l in lines.splitlines() if l.strip()]
 
-    def run_modal(self, button, name, timeout=3600):
-        """Open a confirm modal with a click on `button`, confirm it from the keyboard, wait
-        for ctl to answer, and photograph the result.
+    def run_modal(self, button, name, timeout=3600, confirm_at=None):
+        """Open a confirm modal with a click on `button`, confirm it, wait for ctl to answer,
+        and photograph the result.
 
-        The confirm button is pressed with Tab + Enter: a click on it lands on the modal's
-        veil as well, which dismisses the modal before the button sees the click (see
-        report issues). Returns what became of the dashboard: "kept" (still on screen, the
-        result photographed and closed), "restarted" (it started over on its PIN lock) or
-        "gone" (not running at all)."""
+        With `confirm_at` the confirm button is clicked with the pointer (which proves a
+        click on a modal's button no longer falls through to its veil); otherwise it is
+        pressed with Tab + Enter. Returns what became of the dashboard: "kept" (still on
+        screen, the result photographed and closed), "restarted" (it started over on its PIN
+        lock) or "gone" (not running at all)."""
         q = self.vm.qmp
-        veil = ("haiiro-gpui overlay.rs: a click on a modal's own buttons also reaches the veil under it, "
-                "which dismisses the modal first, so no modal can be confirmed with the pointer (worked around with Tab+Enter)")
-        if veil not in self.issues:
-            self.issues.append(veil)
         before = len(self.ctl_calls())
         pid = self.dash_pid()
         q.click(*button)
         q.move(WIDTH - 1, HEIGHT - 1)
         self.page = self.vm.settle(f"{name} confirm", 600, changed_from=self.page, quiet=6)
         self.vm.screenshot(f"{name}-confirm")
-        q.keys("tab")
-        time.sleep(3)
-        q.keys("ret")
+        if confirm_at:
+            q.click(*confirm_at)
+            q.move(WIDTH - 1, HEIGHT - 1)
+
+            def started():
+                if len(self.ctl_calls()) > before:
+                    return True
+                busy = self.ssh("pgrep -f 'nix-store --realise /nix/store' >/dev/null && echo busy; "
+                                "systemctl list-units --state=active --no-legend 'cakeos-attic-update-*' | grep -q . && echo busy; true", check=False)
+                return "busy" in busy
+            try:
+                wait_for(f"{name}: the pointer's confirm reached ctl", started, 120, 3)
+            except TimeoutError:
+                self.issues.append("haiiro-gpui overlay.rs: a pointer click on a modal's confirm button did nothing "
+                                   "(worked around with Tab+Enter)")
+                q.click(*button)
+                q.move(WIDTH - 1, HEIGHT - 1)
+                self.page = self.vm.settle(f"{name} confirm again", 600, changed_from=self.page, quiet=6)
+                q.keys("tab")
+                time.sleep(3)
+                q.keys("ret")
+        else:
+            q.keys("tab")
+            time.sleep(3)
+            q.keys("ret")
         wait_for(f"{name}: ctl's answer", lambda: len(self.ctl_calls()) > before, timeout, 10)
         answer = self.ctl_calls()[-1].strip()
         log(f"{name}: {answer}")
@@ -789,7 +811,8 @@ s3_secret_access_key = "{self.garage.secret}"
                 "ctl": self.last_answer, "kiosk": self.kiosk_state()}
 
     def apply(self):
-        dash = self.run_modal((94, 342), "11-update-apply")
+        # The modal's "apply now" button, clicked with the pointer.
+        dash = self.run_modal((94, 342), "11-update-apply", confirm_at=(451, 187))
         self.dash_after_apply = dash
         found = self.facts()
         found["dashboard_after"] = dash

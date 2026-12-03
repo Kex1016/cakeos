@@ -393,11 +393,27 @@ fn tokens_are_made_listed_and_revoked() {
     }
     assert_eq!(env.log("atticadm"), "");
 
+    // A push token can publish updates, so only root makes one.
+    let push = c.call_raw(
+        Call::TokenMake(TokenMake {
+            subject: "ci".into(),
+            access: TokenAccess::Push,
+            validity_days: 30,
+        }),
+        |_| {},
+    );
+    let root = rustix::process::geteuid().is_root();
+    if root {
+        assert!(push.is_ok());
+    } else {
+        assert_eq!(ctl_err(push).code, ErrorCode::Forbidden);
+        assert_eq!(env.log("atticadm"), "");
+    }
     let t: TokenMade = c
         .call(
             Call::TokenMake(TokenMake {
-                subject: "ci".into(),
-                access: TokenAccess::Push,
+                subject: "desk".into(),
+                access: TokenAccess::Pull,
                 validity_days: 30,
             }),
             |_| {},
@@ -405,14 +421,14 @@ fn tokens_are_made_listed_and_revoked() {
         .unwrap();
     assert_eq!(t.cache, "cakeos");
     assert_eq!(t.token.split('.').count(), 3);
-    assert_eq!(
-        env.log("atticadm"),
-        "make-token --sub ci --validity 30d --pull cakeos --push cakeos\n"
+    assert!(
+        env.log("atticadm")
+            .ends_with("make-token --sub desk --validity 30d --pull cakeos\n")
     );
 
     let l: TokenList = c.call(Call::TokenList, |_| {}).unwrap();
-    assert_eq!(l.tokens.len(), 1);
-    assert!(!l.tokens[0].revoked && !l.tokens[0].expired);
+    assert_eq!(l.tokens.len(), if root { 2 } else { 1 });
+    assert!(l.tokens.iter().all(|t| !t.revoked && !t.expired));
     let reg = std::fs::read_to_string(env.state().join("ctl/tokens.json")).unwrap();
     assert!(!reg.contains(&t.token), "the register must not keep tokens");
 
@@ -439,7 +455,7 @@ fn tokens_are_made_listed_and_revoked() {
             |_| {},
         )
         .unwrap();
-    assert_eq!(r.revoked, 1);
+    assert_eq!(r.revoked, if root { 2 } else { 1 });
     let after = Secrets::load(&env.state().join("secrets.env")).unwrap();
     assert_ne!(
         before.attic_rs256_secret_base64,
@@ -447,7 +463,7 @@ fn tokens_are_made_listed_and_revoked() {
     );
     assert!(env.log("systemctl").contains("try-restart atticd.service"));
     let l: TokenList = c.call(Call::TokenList, |_| {}).unwrap();
-    assert!(l.tokens[0].revoked);
+    assert!(l.tokens.iter().all(|t| t.revoked));
 }
 
 #[test]

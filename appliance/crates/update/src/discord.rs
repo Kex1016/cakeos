@@ -119,11 +119,29 @@ pub fn applied(kind: &str, m: Option<&Manifest>, reboot_pending: bool) -> Value 
     embed(&title, body.into(), GREEN, Vec::new())
 }
 
+/// The new system runs, but `switch-to-configuration` reported a problem on the way.
+pub fn applied_with_warning(kind: &str, m: Option<&Manifest>, warning: &str) -> Value {
+    let title = match (kind, m) {
+        ("rollback", _) => "Rolled back, with warnings".to_string(),
+        (_, Some(m)) => format!("Update applied with warnings: {}", m.short_rev()),
+        _ => "Update applied with warnings".to_string(),
+    };
+    embed(
+        &title,
+        format!(
+            "The new system is running, but switching reported a problem:\n```\n{}\n```",
+            truncate(warning, 1500)
+        ),
+        YELLOW,
+        Vec::new(),
+    )
+}
+
 pub fn failed(kind: &str, error: &str) -> Value {
     embed(
         &format!("Update {kind} failed"),
         format!(
-            "```\n{}\n```\nThe running system was left as it was.",
+            "```\n{}\n```\nThe system that was running before stays the running and boot default.",
             truncate(error, 1500)
         ),
         RED,
