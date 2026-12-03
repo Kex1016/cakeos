@@ -226,6 +226,12 @@
             )
           ];
         };
+
+        # The ISO that installs it: .config.system.build.isoImage.
+        cakeos-attic-installer = lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [ ./systems/attic-installer/configuration.nix ];
+        };
       };
 
       # The appliance against a local S3 (Garage), in VMs. Only built when asked for:
