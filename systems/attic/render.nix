@@ -39,6 +39,9 @@ in
         # atticd's SQLite database, which Litestream replicates. SQLite needs the directory
         # writable, not only the file, so the directory belongs to atticd.
         "d ${cfg.stateDir}/atticd 0750 atticd atticd -"
+        # The setup app writes the database as root before the first boot; hand it to atticd
+        # even if the installed system's users did not exist yet at that point.
+        "Z ${cfg.stateDir}/atticd - atticd atticd -"
         # Present but harmless when nothing is there yet: render refuses a looser mode.
         "z ${cfg.stateDir}/secrets.env 0600 root root -"
         "z ${cfg.stateDir}/pin.hash 0600 root root -"
