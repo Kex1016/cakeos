@@ -83,11 +83,17 @@ pub fn resolve(p: &Path) -> Option<String> {
         .map(|p| p.to_string_lossy().into_owned())
 }
 
-/// The kernel, initrd or modules of the running system differ from the booted one.
+/// The kernel, initrd or modules of the running system differ from the booted one, or the
+/// running system carries a different ctl or dashboard than the processes running now
+/// (neither is restarted by a switch: ctl reports on the switch, the kiosk must not drop
+/// the screen mid-update), so a fix to either only takes effect after a reboot.
 pub fn reboot_needed(current: &Path, booted: &Path) -> bool {
     ["kernel", "initrd", "kernel-modules"]
         .iter()
         .any(|f| resolve(&current.join(f)) != resolve(&booted.join(f)))
+        || ["sw/bin/cakeos-attic-ctl", "sw/bin/cakeos-attic-dash"]
+            .iter()
+            .any(|f| resolve(&current.join(f)) != resolve(&booted.join(f)))
 }
 
 pub fn generations(cfg: &Config) -> CtlResult<Generations> {
