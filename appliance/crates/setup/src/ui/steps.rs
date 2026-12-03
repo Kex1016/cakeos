@@ -639,6 +639,15 @@ impl Setup {
             );
         }
         body.extend(problem(err(errors, "ssh.authorized_keys")).map(IntoElement::into_any_element));
+        if filled.is_empty() && err(errors, "ssh.authorized_keys").is_none() {
+            body.push(
+                narration(
+                    "No key yet: SSH is the only way back from a forgotten PIN. Without one that means the VM's console and a reinstall.",
+                )
+                .ink(Ink::Gold)
+                .into_any_element(),
+            );
+        }
         if self.keys.len() < super::MAX_KEYS {
             body.push(
                 button_row()

@@ -134,6 +134,9 @@ pub fn run(host: &dyn Host, answers: &Path, system: Option<String>, root: &str, 
         }
         return 3;
     }
+    // It holds the S3 secret and the PIN in plain text: gone once read and valid (a file
+    // with mistakes stays, to be fixed and run again).
+    let _ = std::fs::remove_file(answers);
     let Some(system) = system.or(named).or_else(|| host.system()) else {
         eprintln!(
             "system: name the appliance system to install (--system, $CAKEOS_ATTIC_SYSTEM or `system` in the answers)."
@@ -246,6 +249,11 @@ s3_secret_access_key = "secret"
             ..Demo::default()
         };
         assert_eq!(run(&demo, &file, None, "/mnt", true), 0);
+        assert!(
+            !file.exists(),
+            "the answers file holds secrets and goes once read"
+        );
+        std::fs::write(&file, GOOD).unwrap();
         let failing = Demo {
             fail_at: Some(host::Stage::System),
             ..Demo::default()
@@ -253,5 +261,6 @@ s3_secret_access_key = "secret"
         assert_eq!(run(&failing, &file, None, "/mnt", false), 1);
         std::fs::write(&file, GOOD.replace("erase = true", "")).unwrap();
         assert_eq!(run(&demo, &file, None, "/mnt", false), 3);
+        assert!(file.exists(), "a file with mistakes stays to be fixed");
     }
 }
