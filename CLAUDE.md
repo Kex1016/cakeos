@@ -128,7 +128,11 @@ Haiiro colour scheme, kitty/foot includes, `monospace` as the haiiro mono stack)
 coloured from a wallpaper. Zen Browser gets hecate's `nix/haiiro/zen/` templates through
 `hecate/theme/zen.nix`: `userChrome.css`, `userContent.css`, `prefs.nix` as profile settings, the
 two kept mods, and `motion.cfg.js` as autoconfig (`extraPrefsFiles`), which cuts Zen's own motion
-without `ui.prefersReducedMotion`. `hecate/home.nix` must not enable Home Manager's `gtk` module (it would
+without `ui.prefersReducedMotion`. Zellij (themes `haiiro` / `haiiro-legacy` plus `simplified_ui`, square frames) and starship (the
+haiiro prompt line) get hecate's `nix/haiiro/{zellij,starship}/` templates through
+`hecate/theme/{zellij,starship}.nix`, each behind `builtins.pathExists` so a hecate without them
+still evaluates; other desktops keep stock zellij and starship (`programs.starship` itself is
+enabled in `modules/home/shell/nushell.nix`). `hecate/home.nix` must not enable Home Manager's `gtk` module (it would
 fight those templates over `gtk.css`). `hecate/system.nix` also puts the haiiro mono stack first in
 `fonts.fontconfig.defaultFonts.monospace`. The window frame is hecate's haiiro double frame: don't
 set `border.width` or `border.radius` in `hecate/home.nix`, its `settings` override the frame.
