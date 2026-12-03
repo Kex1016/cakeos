@@ -168,7 +168,9 @@ impl Dash {
             .child(tiles)
             .child(heading("services"))
             .child(services)
-            .when(s.units.is_empty(), |page| page.child(narration("No service could be read.")))
+            .when(s.units.is_empty(), |page| {
+                page.child(narration("No service could be read."))
+            })
             .child(heading("this machine"))
             .child(disks)
             .when(!s.disks.iter().any(|d| d.path == "/"), |page| {
