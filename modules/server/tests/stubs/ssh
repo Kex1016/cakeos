@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Stub ssh: logs its arguments; the Nth call exits the Nth word of STUB_SSH_RCS (last one repeats).
+#   STUB_SSH_HANG=N  the first N calls hang instead (a Tailscale SSH `check` waiting on a browser)
 echo "ssh $*" >>"$STUB_DIR/calls"
 n=$(($(cat "$STUB_DIR/sshs" 2>/dev/null || echo 0) + 1))
 echo "$n" >"$STUB_DIR/sshs"
+[ "$n" -le "${STUB_SSH_HANG:-0}" ] && exec sleep 30
 read -ra rcs <<<"${STUB_SSH_RCS:-0}"
 i=$((n - 1)); [ "$i" -ge "${#rcs[@]}" ] && i=$((${#rcs[@]} - 1))
 exit "${rcs[$i]}"

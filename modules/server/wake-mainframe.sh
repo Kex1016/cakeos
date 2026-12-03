@@ -32,6 +32,7 @@ fi
 : "${WAKE_MAC:=}" "${WAKE_HOST:=universe}" "${WAKE_TIMEOUT:=120}" "${WAKE_INTERVAL:=3}"
 : "${WAKE_IFACE:=}" "${WAKE_REMOTE:=0}" "${WAKE_SSH_USER:=}"
 : "${WAKE_REMOTE_CMD:=/run/current-system/sw/bin/cakeos-remote}"
+: "${WAKE_RECHECK:=5}" "${WAKE_SSH_TIMEOUT:=60}"
 
 stream=0
 noremote=0
@@ -54,6 +55,8 @@ fi
 [[ $WAKE_MAC =~ ^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$ ]] || fail 3 "malformed MAC address: $WAKE_MAC"
 [[ $WAKE_TIMEOUT =~ ^[1-9][0-9]*$ ]] || fail 3 "WAKE_TIMEOUT must be a positive number of seconds"
 [[ $WAKE_INTERVAL =~ ^[1-9][0-9]*$ ]] || fail 3 "WAKE_INTERVAL must be a positive number of seconds"
+[[ $WAKE_RECHECK =~ ^[0-9]+$ ]] || fail 3 "WAKE_RECHECK must be a number of seconds"
+[[ $WAKE_SSH_TIMEOUT =~ ^[1-9][0-9]*$ ]] || fail 3 "WAKE_SSH_TIMEOUT must be a positive number of seconds"
 
 remote=$WAKE_REMOTE
 [ $noremote = 1 ] && remote=0
@@ -70,7 +73,9 @@ ip=$(tailscale ip -4 "$WAKE_HOST" 2>/dev/null | head -n1) ||
 # `tailscale ping` exit 1 ("direct connection not established"), which isn't "asleep".
 pc_up() { tailscale ping --until-direct=false -c 1 --timeout 2s "$ip" >/dev/null 2>&1; }
 
-if pc_up; then
+# A pong in the second or two between `cakeos-return`'s suspend and the NIC going down would
+# read as "already awake", so a first answer has to come twice.
+if pc_up && { sleep "$WAKE_RECHECK"; pc_up; }; then
     echo "$WAKE_HOST is already awake; leaving remote mode alone (someone may be at the desk)."
     exit 0
 fi
@@ -107,17 +112,19 @@ echo "$WAKE_HOST is up after $((SECONDS - start))s."
 cmd="$WAKE_REMOTE_CMD start"
 [ $stream = 1 ] && cmd="$cmd --stream"
 # The tailnet answers before the SSH policy and the user session are ready, so retry. Exit 255
-# is ssh's own failure; anything else is cakeos-remote's answer and is final.
+# is ssh's own failure, and 124 is `timeout` cutting off an ssh that hung (a tailnet rule with
+# `check` waits for a browser re-auth, which ConnectTimeout doesn't cover); anything else is
+# cakeos-remote's answer and is final.
 rc=0
 for attempt in 1 2 3 4 5; do
     rc=0
-    ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
+    timeout "$WAKE_SSH_TIMEOUT" ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
         "$WAKE_SSH_USER@$ip" "$cmd" || rc=$?
     if [ $rc = 0 ]; then
         if [ $stream = 1 ]; then echo "Remote mode started, streaming."; else echo "Remote mode started."; fi
         exit 0
     fi
-    if [ $rc != 255 ] || [ $attempt = 5 ]; then break; fi
+    if { [ $rc != 255 ] && [ $rc != 124 ]; } || [ $attempt = 5 ]; then break; fi
     sleep 3
 done
 fail 5 "'$cmd' failed (ssh exit $rc). The PC is awake and its monitors may still be on."
