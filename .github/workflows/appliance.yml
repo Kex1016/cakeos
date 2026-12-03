@@ -1,0 +1,136 @@
+name: Appliance CI
+
+# The Attic appliance (appliance/, systems/attic/; docs/plans/attic-appliance.md): format,
+# clippy and tests of the Cargo workspace, and the NixOS VM test of the appliance system
+# against a local S3. Building and publishing the system is flake-update.yml's job.
+#
+# `attic/**` runs the checks on every task branch of the appliance plan too.
+
+on:
+  pull_request:
+    paths:
+      - "appliance/**"
+      - "systems/attic/**"
+      - "systems/attic-installer/**"
+      - "theme/haiiro.nix"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/appliance/**"
+      - ".github/workflows/appliance.yml"
+  push:
+    branches: [main, feat/attic-appliance, "attic/**"]
+    paths:
+      - "appliance/**"
+      - "systems/attic/**"
+      - "systems/attic-installer/**"
+      - "theme/haiiro.nix"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/appliance/**"
+      - ".github/workflows/appliance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appliance-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  workspace:
+    name: fmt, clippy and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/share/boost /usr/local/share/powershell /usr/share/swift
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+            accept-flake-config = false
+
+      # The nixpkgs the flake locks, so the compiler is the one the packages use.
+      - name: Locate the flake's nixpkgs
+        id: nixpkgs
+        run: |
+          node=$(jq -r '.nodes.root.inputs.nixpkgs' flake.lock)
+          url=$(jq -r --arg n "$node" '.nodes[$n].locked | "github:\(.owner)/\(.repo)/\(.rev)?narHash=\(.narHash)"' flake.lock)
+          path=$(nix flake prefetch --json "$url" | jq -r .storePath)
+          echo "nixpkgs: $path"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            appliance/target
+          key: appliance-cargo-${{ hashFiles('appliance/Cargo.lock') }}
+          restore-keys: appliance-cargo-
+
+      - name: Build the toolchain shell
+        run: nix-shell -I nixpkgs=${{ steps.nixpkgs.outputs.path }} .github/appliance/shell.nix --run 'cargo --version && rustc --version'
+
+      # --locked: the lock file is what the Nix packages build from, so a build that would
+      # change it is a mistake.
+      - name: Format
+        working-directory: appliance
+        run: nix-shell -I nixpkgs=${{ steps.nixpkgs.outputs.path }} ../.github/appliance/shell.nix --run 'cargo fmt --all --check'
+
+      - name: Clippy
+        working-directory: appliance
+        run: nix-shell -I nixpkgs=${{ steps.nixpkgs.outputs.path }} ../.github/appliance/shell.nix --run 'cargo clippy --workspace --all-targets --locked -- -D warnings'
+
+      - name: Tests
+        working-directory: appliance
+        run: nix-shell -I nixpkgs=${{ steps.nixpkgs.outputs.path }} ../.github/appliance/shell.nix --run 'cargo test --workspace --locked'
+
+      - name: Manifest script tests
+        run: python3 -m unittest discover -s .github/appliance
+
+  vm-test:
+    name: appliance VM test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/share/boost /usr/local/share/powershell /usr/share/swift
+          sudo docker image prune --all --force || true
+          df -h /
+
+      # The test boots three VMs, so it needs KVM.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+            accept-flake-config = false
+            system-features = nixos-test benchmark big-parallel kvm
+            min-free = 2147483648
+            max-free = 8589934592
+
+      - name: Run the VM test
+        run: nix build --no-link --print-build-logs .#checks.x86_64-linux.attic-appliance
