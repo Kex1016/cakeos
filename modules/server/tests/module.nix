@@ -26,18 +26,24 @@ let
       };
     };
     disabled = { };
-    no-ssh-user = {
-      imports = [ server ];
-      services.wake-mainframe.sshUser = nixpkgs.lib.mkForce null;
-    };
-    bad-mac = {
-      imports = [ server ];
-      services.wake-mainframe.mac = nixpkgs.lib.mkForce "f0:2f:74:31:ff";
-    };
-    no-tailscale = {
-      imports = [ server ];
-      services.tailscale.enable = nixpkgs.lib.mkForce false;
-    };
+    no-ssh-user =
+      { lib, ... }:
+      {
+        imports = [ server ];
+        services.wake-mainframe.sshUser = lib.mkForce null;
+      };
+    bad-mac =
+      { lib, ... }:
+      {
+        imports = [ server ];
+        services.wake-mainframe.mac = lib.mkForce "f0:2f:74:31:ff";
+      };
+    no-tailscale =
+      { lib, ... }:
+      {
+        imports = [ server ];
+        services.tailscale.enable = lib.mkForce false;
+      };
   };
 in
 (import "${nixpkgs}/nixos/lib/eval-config.nix" {

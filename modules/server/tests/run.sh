@@ -132,6 +132,7 @@ conf=$(mktemp)
 cat >"$conf" <<'CONF'
 WAKE_MAC=${WAKE_MAC:-'aa:bb:cc:dd:ee:ff'}
 WAKE_HOST=${WAKE_HOST:-'mainframe'}
+WAKE_IFACE=${WAKE_IFACE:-''}
 WAKE_REMOTE=${WAKE_REMOTE:-'1'}
 WAKE_SSH_USER=${WAKE_SSH_USER:-'majo'}
 CONF
