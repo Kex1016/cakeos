@@ -3,6 +3,7 @@
 #   STUB_TS_DOWN=1     `tailscale ip` fails (no daemon)
 #   STUB_TS_IP         address `tailscale ip -4` prints (default 100.64.0.2; empty = prints nothing)
 #   STUB_UP_AFTER=N    the first N `tailscale ping`s get no reply, later ones do (0 = already up, -1 = never)
+#   STUB_PING_RCS      instead: the Nth ping exits the Nth word (0 = pong; the last one repeats)
 echo "tailscale $*" >>"$STUB_DIR/calls"
 case $1 in
     ip)
@@ -13,6 +14,12 @@ case $1 in
     ping)
         n=$(($(cat "$STUB_DIR/pings" 2>/dev/null || echo 0) + 1))
         echo "$n" >"$STUB_DIR/pings"
+        if [ -n "${STUB_PING_RCS:-}" ]; then
+            read -ra rcs <<<"$STUB_PING_RCS"
+            i=$((n - 1)); [ "$i" -ge "${#rcs[@]}" ] && i=$((${#rcs[@]} - 1))
+            [ "${rcs[$i]}" = 0 ] && { echo "pong from universe"; exit 0; }
+            echo "ping timed out"; echo "no reply" >&2; exit 1
+        fi
         up=${STUB_UP_AFTER:--1}
         if [ "$up" -ge 0 ] && [ "$n" -gt "$up" ]; then echo "pong from universe"; exit 0; fi
         echo "ping timed out"; echo "no reply" >&2; exit 1

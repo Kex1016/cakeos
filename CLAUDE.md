@@ -201,7 +201,14 @@ import everything unconditionally and let the install-time choice decide.
   `cakeos-remote` / `cakeos-return` (`modules/cakeos/remote/cakeos-remote.nu`), `awake` and `keep`
   (`scripts/`, sleep inhibitors), the root helper `cakeos-remote-root` (Python + evdev), and the
   watch/presleep/resume and user idle/hold/end units. Tailscale SSH is on through
-  `services.tailscale.extraSetFlags`, and the primary user lingers. Builds run nu-check and flake8
+  `services.tailscale.extraSetFlags`, and the primary user lingers. A Tailscale SSH *command*
+  (`ssh pc cmd`, `-t` or not) runs through `su -l`: no pam_systemd and a cleared environment,
+  so `XDG_RUNTIME_DIR` is unset; the wrappers and the nu scripts set it from the uid, and
+  anything else run that way that needs `systemctl --user` must too. The polkit rule grants the
+  primary user suspend, `inhibit-block-sleep` (needed for the hold and `awake` outside an active
+  local session) and start/stop of the watcher, nothing else. WoL is armed by a udev rule on
+  `NAME` (at `add`, `KERNEL` is still `eth0`), by NetworkManager, before sleep
+  (`sleep-actions.service`, via `powerDownCommands`) and at poweroff (`cakeos-wol-poweroff`). Builds run nu-check and flake8
   (R3's `flakeIgnore` replaces flake8's default ignore list, so it spells the defaults out); the
   wrappers append `/run/current-system/sw/bin` to PATH because NixOS units only get coreutils and
   systemd. Tests: `python3 -I -m unittest discover -s modules/cakeos/remote -p test_root.py` and
@@ -210,7 +217,11 @@ import everything unconditionally and let the install-time choice decide.
   (`services.wake-mainframe`, writes `/etc/wake-mainframe.conf`) and `packages.wake-mainframe`
   (`wake-mainframe`: magic packet, wait for Tailscale, then `cakeos-remote start` over SSH; its
   default `remoteCommand` is `/run/current-system/sw/bin/cakeos-remote`). Tests:
-  `nix build .#wake-mainframe.tests.script`; module cases in `modules/server/tests/module.nix`
+  `nix build .#wake-mainframe.tests.script`; module cases in `modules/server/tests/module.nix`.
+  Security: Tailscale SSH authenticates the source node, not a Unix user on it, so every
+  account and service on the server gets a shell as the PC user with no prompt. Keep the server
+  single-purpose, tag it, and let the tailnet policy's `ssh` rule accept only that tag with
+  `"users": ["majo"]` (the PC's primary user; no `root`, no `autogroup:nonroot`)
 - `modules/home/xdg/` — XDG user directories
 - `modules/home/editor/cakevim.nix` — CakeVim: Neovim through upstream nvf's Home Manager
   module (`programs.nvf`, the `nvf` input, `git+https` like hecate), set up after NvChad:

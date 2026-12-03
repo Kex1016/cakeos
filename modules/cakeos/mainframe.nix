@@ -137,10 +137,20 @@ in
         let
           ethtool = "${pkgs.ethtool}/bin/ethtool";
           glob = cfg.wakeOnLan.interfaces;
+          arm = pkgs.writeShellScript "cakeos-wol-arm" ''
+            for dev in /sys/class/net/${glob}; do
+                [ -e "$dev/device" ] || continue
+                echo enabled > "$dev/device/power/wakeup" || true
+                ${ethtool} -s "''${dev##*/}" wol g || true
+            done
+          '';
         in
         {
+          # NAME, not KERNEL: at `add` the kernel name is still eth0, and udev renames the
+          # card (80-net-setup-link.rules) only after every rule ran. NAME already holds the
+          # new name, and so does $name when RUN fires.
           services.udev.extraRules = ''
-            ACTION=="add", SUBSYSTEM=="net", KERNEL=="${glob}", ATTR{type}=="1", \
+            ACTION=="add", SUBSYSTEM=="net", NAME=="${glob}", ATTR{type}=="1", \
                 ATTR{device/power/wakeup}="enabled", \
                 RUN+="${ethtool} -s $name wol g"
           '';
@@ -149,13 +159,26 @@ in
           networking.networkmanager.settings.connection."ethernet.wake-on-lan" = 64;
 
           # Re-arm just before sleep, after NM has released its delay (r8169 drops the flag).
-          powerManagement.powerDownCommands = ''
-            for dev in /sys/class/net/${glob}; do
-                [ -e "$dev/device" ] || continue
-                echo enabled > "$dev/device/power/wakeup" || true
-                ${ethtool} -s "''${dev##*/}" wol g || true
-            done
-          '';
+          # nixpkgs runs these in sleep-actions.service, before sleep.target only.
+          powerManagement.powerDownCommands = "${arm}";
+
+          # And at poweroff (S5): the oneshot is stopped during shutdown after
+          # NetworkManager, so its ExecStop is the last thing to touch the card.
+          systemd.services.cakeos-wol-poweroff = {
+            description = "Arm Wake on LAN before poweroff";
+            wantedBy = [ "multi-user.target" ];
+            before = [
+              "NetworkManager.service"
+              "shutdown.target"
+            ];
+            conflicts = [ "shutdown.target" ];
+            serviceConfig = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+              ExecStart = "${pkgs.coreutils}/bin/true";
+              ExecStop = "${arm}";
+            };
+          };
 
           environment.systemPackages = [
             pkgs.ethtool

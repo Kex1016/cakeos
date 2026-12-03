@@ -53,14 +53,25 @@ in
     remoteMode = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Once the PC answers, run `cakeos-remote start` on it over Tailscale SSH.";
+      description = ''
+        Once the PC answers, run `cakeos-remote start` on it over Tailscale SSH.
+
+        Tailscale SSH trusts the whole source node: any process on this server, any
+        account or service, gets a shell as `sshUser` on the PC with no key and no
+        prompt. Keep this server single-purpose, tag it, and let the tailnet policy
+        accept only that tag with `"users": ["<sshUser>"]` (never root or
+        `autogroup:nonroot`).
+      '';
     };
 
     sshUser = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
       example = "majo";
-      description = "User on the PC that runs `cakeos-remote`. Required with remoteMode.";
+      description = ''
+        User on the PC that runs `cakeos-remote`. Required with remoteMode. The tailnet
+        policy should allow this user, and only this one, from the server's tag.
+      '';
     };
 
     remoteCommand = lib.mkOption {

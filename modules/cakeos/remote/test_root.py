@@ -232,7 +232,7 @@ class Decide(unittest.TestCase):
     TABLE = {}
     for _b, _r, _s in itertools.product((True, False), repeat=3):
         TABLE[(False, _b, _r, True, _s)] = "touch"     # #13: detection off, flag set
-        TABLE[(False, _b, _r, False, _s)] = "none"     # #13: detection off, no flag
+        TABLE[(False, _b, _r, False, _s)] = "lights" if _s else "none"  # #13, F12 without detection
         TABLE[(True, False, _r, True, _s)] = "end"     # #11: no counters saved: not a NIC wake
         TABLE[(True, False, _r, False, _s)] = "lights" if _s else "none"  # #12
     for _f, _s in itertools.product((True, False), repeat=2):
@@ -587,6 +587,49 @@ class SleepWake(Base):
         R.resume()
         self.assertGreater(os.stat(self.flag_path()).st_mtime, 1000)   # idle baseline reset [F6]
         self.assertEqual((self.ran, self.hc.actions()), ([], []))
+
+    def test_detection_off_key_wake_after_remote_sleep_lights_monitors(self):
+        R.presleep()
+        marker = self.path("run", UID, "cakeos-remote.d", "slept-from-remote")
+        open(marker, "w").close()
+        R.resume()
+        self.assertEqual(self.hc.actions(), ["power_on_outputs"])
+        self.assertFalse(os.path.exists(marker))
+        self.assertEqual(self.ran, [])
+
+    def test_marker_directory_symlink_not_followed(self):
+        R.presleep()
+        elsewhere = self.path("elsewhere")
+        os.makedirs(elsewhere)
+        victim = os.path.join(elsewhere, "slept-from-remote")
+        open(victim, "w").close()
+        d = self.path("run", UID, "cakeos-remote.d")
+        shutil.rmtree(d, ignore_errors=True)
+        os.symlink(elsewhere, d)
+        R.resume()
+        self.assertTrue(os.path.exists(victim))
+        self.assertEqual(self.hc.actions(), [])   # not a remote sleep
+
+    def test_marker_symlink_removed_not_followed(self):
+        R.presleep()
+        victim = self.path("victim")
+        open(victim, "w").close()
+        d = self.path("run", UID, "cakeos-remote.d")
+        os.makedirs(d, exist_ok=True)
+        os.symlink(victim, os.path.join(d, "slept-from-remote"))
+        R.resume()
+        self.assertTrue(os.path.exists(victim))
+        self.assertFalse(os.path.lexists(os.path.join(d, "slept-from-remote")))
+        self.assertEqual(self.hc.actions(), [])
+
+    def test_flag_symlink_not_followed_by_touch(self):
+        R.presleep()
+        victim = self.path("victim")
+        open(victim, "w").close()
+        os.utime(victim, (1000, 1000))
+        os.symlink(victim, self.flag_path())
+        R.resume()
+        self.assertEqual(os.stat(victim).st_mtime, 1000)
 
     def test_detection_off_no_flag_does_nothing(self):
         R.presleep()

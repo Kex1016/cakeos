@@ -14,7 +14,14 @@
 
 const SELF = "@self@"
 
-def rt [] { $env.XDG_RUNTIME_DIR? | default $"/run/user/(^id -u | str trim)" }
+# Tailscale SSH runs a command through `su -l`, which leaves XDG_RUNTIME_DIR unset, and then
+# `systemctl --user` / `systemd-run --user` can't reach the user manager. Linger keeps the
+# directory there. (The Nix wrapper exports it too; this covers running the script itself.)
+if ($env.XDG_RUNTIME_DIR? | is-empty) {
+    $env.XDG_RUNTIME_DIR = $"($env.CAKEOS_REMOTE_ROOT? | default '')/run/user/(^id -u | str trim)"
+}
+
+def rt [] { $env.XDG_RUNTIME_DIR }
 def flag [] { $"(rt)/cakeos-remote" }          # the starship section reads this path
 def sdir [] { $"(rt)/cakeos-remote.d" }
 def root [] { $env.CAKEOS_REMOTE_ROOT? | default "" }
@@ -187,21 +194,37 @@ def main [] { main status }
 
 # Enter remote mode, or reset its idle timer when already in it (exits 0 either way).
 def "main start" [--stream, --by: string = "ssh"] {
-    setup | ignore
+    let c = (setup)
     mkdir (sdir)
     let prev = (read-flag)
-    { since: ($prev.since? | default (now)), by: ($prev.by? | default $by), stream: (($prev.stream? | default false) or $stream) }
-    | to json -r | save -f $"(flag).tmp"
-    mv -f $"(flag).tmp" (flag)                 # new mtime = new idle baseline [F6]
-    rm -f $"(sdir)/warned"
-    must systemctl --user start cakeos-remote-hold.service cakeos-remote-idle.timer | ignore
-    must systemctl --no-ask-password start --no-block cakeos-remote-watch.service | ignore
-    if $stream {
-        if (try-run systemctl --user cat sunshine.service).exit_code == 0 {
-            must systemctl --user start sunshine.service | ignore
-        } else {
-            print -e "streaming isn't set up yet (plan §8)"
+    try {
+        # The user units first and the flag after them, so a start that can't reach the user
+        # manager doesn't leave the flag behind with nothing acting on it.
+        must systemctl --user start cakeos-remote-hold.service cakeos-remote-idle.timer | ignore
+        { since: ($prev.since? | default (now)), by: ($prev.by? | default $by), stream: (($prev.stream? | default false) or $stream) }
+        | to json -r | save -f $"(flag).tmp"
+        mv -f $"(flag).tmp" (flag)                 # new mtime = new idle baseline [F6]
+        rm -f $"(sdir)/warned"
+        # The watcher exits at once without the flag, so it comes after it.
+        must systemctl --no-ask-password start --no-block cakeos-remote-watch.service | ignore
+        if $stream {
+            if (try-run systemctl --user cat sunshine.service).exit_code == 0 {
+                must systemctl --user start sunshine.service | ignore
+            } else {
+                print -e "streaming isn't set up yet (plan §8)"
+            }
         }
+    } catch {|e|
+        # A failed first start goes back to normal mode; an earlier remote mode stays as it was.
+        if $prev == null {
+            rm -f (flag) $"(flag).tmp"
+            try-run systemctl --user stop cakeos-remote-idle.timer cakeos-remote-hold.service sunshine.service | ignore
+        }
+        error make --unspanned { msg: $e.msg }
+    }
+    let desktop = ($c.remote_desktop? | default "hecate")
+    if $desktop != "hecate" {
+        print -e $"the monitors stay on: only hecate can turn them off remotely \(this desktop is ($desktop))"
     }
     print (if $prev == null { "remote mode on" } else { "already in remote mode; idle timer reset" })
 }
@@ -274,7 +297,7 @@ def "main status" [--json] {
     let f = (read-flag)
     let watcher = ((try-run systemctl is-active cakeos-remote-watch.service).stdout | str trim)
     let st = if $f == null {
-        { mode: "normal", since: null, by: null, stream: false, idle_seconds: null, limit_seconds: $limit, busy: [], sessions: [], watcher: $watcher }
+        { mode: "normal", since: null, by: null, stream: false, idle_seconds: null, limit_seconds: $limit, busy: [], sessions: [], watcher: $watcher, hold: null }
     } else {
         let a = (activity)
         let prev = (read-int $"(sdir)/last-activity" | default 0)
@@ -289,6 +312,7 @@ def "main status" [--json] {
             busy: $a.reasons
             sessions: ($a.sessions | each {|x| { id: $x.Id, tty: $x.TTY } })
             watcher: $watcher
+            hold: ((try-run systemctl --user is-active cakeos-remote-hold.service).stdout | str trim)
         }
     }
     if $json { return ($st | to json) }
@@ -302,4 +326,9 @@ def "main status" [--json] {
     let ss = ($st.sessions | each {|x| $"($x.id) \((if $x.tty == '' { 'no tty' } else { $x.tty }))" })
     print $"sessions: (if ($ss | is-empty) { 'none' } else { $ss | str join ', ' })"
     print $"watcher: ($st.watcher)"
+    if $st.hold == "active" {
+        print "hold: active"
+    } else {
+        print $"hold: ($st.hold); the desktop's own idle-suspend can still put the PC to sleep \(systemctl --user status cakeos-remote-hold)"
+    }
 }

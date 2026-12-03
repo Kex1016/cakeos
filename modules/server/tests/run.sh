@@ -20,7 +20,7 @@ run() {
     : >"$STUB_DIR/calls"
     rc=0
     env -i PATH="$stubs:$PATH" HOME="$STUB_DIR" STUB_DIR="$STUB_DIR" WAKE_CONF=/dev/null \
-        WAKE_MAC=f0:2f:74:31:ff:00 WAKE_TIMEOUT=3 WAKE_INTERVAL=1 "${envs[@]}" \
+        WAKE_MAC=f0:2f:74:31:ff:00 WAKE_TIMEOUT=3 WAKE_INTERVAL=1 WAKE_RECHECK=0 "${envs[@]}" \
         bash -euo pipefail "$script" "$@" >"$STUB_DIR/out" 2>"$STUB_DIR/err" || rc=$?
     out=$(cat "$STUB_DIR/out") err=$(cat "$STUB_DIR/err") calls=$(cat "$STUB_DIR/calls")
     rm -rf "$STUB_DIR"
@@ -89,6 +89,18 @@ check "already awake with --stream still leaves remote mode alone" eval '[ $rc =
 run STUB_UP_AFTER=0 --
 check "readiness uses tailscale ping without --until-direct" eval 'grep -q "^tailscale ping --until-direct=false -c 1 --timeout 2s 100.64.0.2$" <<<"$calls"'
 
+run STUB_PING_RCS="0 1 1 0" WAKE_TIMEOUT=30 --
+check "a pong that doesn't come twice isn't awake: it is woken" eval '[ $rc = 0 ] && ! grep -q "already awake" <<<"$out" && grep -q "universe is up after" <<<"$out" && [ $(count wakeonlan) = 2 ] && [ $(count tailscale) -ge 5 ]'
+
+start=$SECONDS
+run STUB_UP_AFTER=0 WAKE_RECHECK=2 --
+# shellcheck disable=SC2034 # read by the eval below
+took=$((SECONDS - start))
+check "already awake asks twice, WAKE_RECHECK apart" eval '[ $rc = 0 ] && grep -q "already awake" <<<"$out" && [ $(grep -c "^tailscale ping" <<<"$calls") = 2 ] && [ $took -ge 2 ]'
+
+run WAKE_RECHECK=x --
+check "bad WAKE_RECHECK exits 3" eval '[ $rc = 3 ] && grep -q WAKE_RECHECK <<<"$err"'
+
 # --- never answers (exit 4) ------------------------------------------------------------------
 start=$SECONDS
 run STUB_UP_AFTER=-1 WAKE_TIMEOUT=3 WAKE_INTERVAL=1 --
@@ -126,6 +138,15 @@ check "cakeos-remote failure exits 5 without retrying" eval '[ $rc = 5 ] && [ $(
 
 run STUB_UP_AFTER=1 WAKE_REMOTE=1 WAKE_SSH_USER=majo STUB_SSH_RCS=255 --
 check "ssh 255 five times exits 5" eval '[ $rc = 5 ] && [ $(count ssh) = 5 ] && grep -q "ssh exit 255" <<<"$err"'
+
+start=$SECONDS
+run STUB_UP_AFTER=1 WAKE_REMOTE=1 WAKE_SSH_USER=majo STUB_SSH_HANG=1 WAKE_SSH_TIMEOUT=1 --
+# shellcheck disable=SC2034 # read by the eval below
+took=$((SECONDS - start))
+check "a hung ssh is cut off and retried like 255" eval '[ $rc = 0 ] && [ $(count ssh) = 2 ] && grep -q "^Remote mode started.$" <<<"$out" && [ $took -lt 15 ]'
+
+run STUB_UP_AFTER=1 WAKE_REMOTE=1 WAKE_SSH_USER=majo STUB_SSH_RCS="124 1" --
+check "exit 124 is retried, the next answer is final" eval '[ $rc = 5 ] && [ $(count ssh) = 2 ] && grep -q "ssh exit 1" <<<"$err"'
 
 # --- the config file -------------------------------------------------------------------------
 conf=$(mktemp)

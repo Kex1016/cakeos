@@ -19,6 +19,7 @@ import os
 import pwd
 import select
 import socket
+import stat
 import subprocess
 import sys
 import time
@@ -88,8 +89,39 @@ def flag():
     return rt() + "/cakeos-remote"
 
 
-def marker():
-    return rt() + "/cakeos-remote.d/slept-from-remote"
+MARKER = "slept-from-remote"
+
+
+def marker_dir():
+    return rt() + "/cakeos-remote.d"
+
+
+def take_marker():
+    """Remove do-return's marker and say whether it was there.
+
+    The directory belongs to the user, so no symlink is followed: not the directory (that
+    would let root delete a file of that name anywhere) and not the marker.
+    """
+    try:
+        fd = os.open(marker_dir(), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError:
+        return False
+    try:
+        try:
+            st = os.stat(MARKER, dir_fd=fd, follow_symlinks=False)
+        except FileNotFoundError:
+            return False
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(MARKER, dir_fd=fd)
+        return stat.S_ISREG(st.st_mode)
+    finally:
+        os.close(fd)
+
+
+def touch_flag():
+    """New mtime on the flag (a new idle baseline); a symlink is touched itself, never followed."""
+    with contextlib.suppress(FileNotFoundError):
+        os.utime(flag(), follow_symlinks=False)
 
 
 # hecate ---------------------------------------------------------------------------------------
@@ -144,7 +176,7 @@ def request(sock, req):
         s.connect(sock)
         s.sendall((json.dumps(req, separators=(",", ":")) + "\n").encode())
         with s.makefile("rb") as f:
-            line = f.readline()
+            line = f.readline(65536)
     reply = json.loads(line)
     if not isinstance(reply, dict):
         raise ValueError(f"bad reply {line!r}")
@@ -377,14 +409,17 @@ def decide(before, after, detect, remote, slept_remote):
 
     before/after: wake counters from presleep and now (before is None when unknown).
     remote: the flag is still set (Zr). slept_remote: do-return's marker is set.
+
+    After a remote sleep the monitors light unless the NIC is known to have woken the PC,
+    detection on or off [F12]: hecate still has its outputs off, and the waking key isn't
+    delivered. With detection off a WoL wake lights them too, until the server's `start`
+    turns them off again a few seconds later.
     """
     nic = detect and before is not None and any(v > before.get(k, v) for k, v in after.items())
     if nic:
         return "start"
-    if not detect:
-        return "touch" if remote else "none"
     if remote:
-        return "end"
+        return "end" if detect else "touch"
     return "lights" if slept_remote else "none"
 
 
@@ -414,10 +449,8 @@ def resume():
     with contextlib.suppress(FileNotFoundError):
         os.unlink(saved)
     after = counters()
-    slept_remote = os.path.exists(marker())
-    with contextlib.suppress(FileNotFoundError):
-        os.unlink(marker())
-    remote = os.path.exists(flag())
+    slept_remote = take_marker()
+    remote = os.path.lexists(flag())
     what = decide(before, after, DETECT, remote, slept_remote)
     log(f"resume: {what} (detect {DETECT}, remote {remote}, slept from remote {slept_remote})")
     log(f"resume: counters {before} -> {after}")
@@ -425,8 +458,7 @@ def resume():
         run(["systemd-run", "--user", f"--machine={USER}@", "--quiet", "--collect", "--wait",
              "--unit=cakeos-remote-nic-start", REMOTE, "start", "--by", "nic"], timeout=120)
     elif what == "touch":
-        with contextlib.suppress(FileNotFoundError):
-            os.utime(flag())
+        touch_flag()
     elif what == "end":
         end_remote(tries=3)
     elif what == "lights":

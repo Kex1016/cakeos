@@ -8,6 +8,7 @@
 
 const HERE = path self .
 const SCRIPT = ($HERE | path join "cakeos-remote.nu")
+const KEEP = ($HERE | path join ".." ".." ".." "scripts" "keep")
 const FAKES = ($HERE | path join "fakes")
 const UID = 1000
 
@@ -37,20 +38,23 @@ def sdir [t: record] { $"($t.tmp)/run/cakeos-remote.d" }
 def fake [t: record, name: string] { $"($t.tmp)/fake/($name)" }
 def now [] { date now | format date "%s" | into int }
 
-# Runs cakeos-remote with the fakes; returns {stdout, stderr, exit_code}.
-def --wrapped cr [t: record, ...args: string] {
-    with-env {
+# Runs cakeos-remote (or another script) with the fakes; returns {stdout, stderr, exit_code}.
+# With `no_xdg: true` in t, XDG_RUNTIME_DIR is unset, as under Tailscale SSH's `su -l`.
+def --wrapped run-with-fakes [t: record, script: string, ...args: string] {
+    let no_xdg = ($t.no_xdg? | default false)
+    with-env ({
         PATH: [$"($t.tmp)/bin" $FAKES $t.tools]
-        XDG_RUNTIME_DIR: (rt $t)
         CAKEOS_MAINFRAME_CONF: $"($t.tmp)/mainframe"
         CAKEOS_REMOTE_ROOT: $"($t.tmp)/root"
         FAKE_DIR: $"($t.tmp)/fake"
         FAKE_UID: ($t.uid | into string)
         FAKE_USER: $t.user
-    } {
-        run-external $nu.current-exe "-n" $SCRIPT ...$args | complete
+    } | merge (if $no_xdg { {} } else { { XDG_RUNTIME_DIR: (rt $t) } })) {
+        if $no_xdg { hide-env -i XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS }
+        run-external $nu.current-exe "-n" $script ...$args | complete
     }
 }
+def --wrapped cr [t: record, ...args: string] { run-with-fakes $t $SCRIPT ...$args }
 def calls [t: record] {
     let f = (fake $t "calls.log")
     if ($f | path exists) { open --raw $f | lines } else { [] }
@@ -138,6 +142,12 @@ def quiet-remote [t: record, idle: int, warned_ago?: int] {
     clear-calls $t
 }
 def suspended [t: record] { (call-at $t "systemctl suspend") >= 0 }
+# start-flag.log as {unit: flag existed}
+def start-flags [t: record] {
+    let f = (fake $t "start-flag.log")
+    if not ($f | path exists) { return {} }
+    open --raw $f | lines | parse "{unit} {flag}" | reduce -f {} {|it, acc| $acc | upsert $it.unit ($it.flag == "1") }
+}
 
 # ---- tests ---------------------------------------------------------------------------
 
@@ -232,6 +242,72 @@ def test-start-never-exits-255 [t: record] {
     let r = (cr $t start)
     check-eq $r.exit_code 1 "exit"
     check ($r.stderr | str contains "failed (exit 255)") $"stderr: ($r.stderr)"
+    check (not ((flag $t) | path exists)) "flag left behind"
+}
+
+# start works without XDG_RUNTIME_DIR (a Tailscale SSH command runs under su -l)
+def test-start-works-without-xdg-runtime-dir [t: record] {
+    let t = ($t | upsert no_xdg true)
+    let r = (cr $t start)
+    check-ok $r "start"
+    check ((call-at $t "systemctl --user start cakeos-remote-hold.service cakeos-remote-idle.timer") >= 0) "hold/timer not started"
+    check ($"($t.tmp)/root/run/user/($UID)/cakeos-remote" | path exists) "flag not in /run/user/<uid>"
+    let s = (cr $t status --json)
+    check-ok $s "status"
+    check-eq ($s.stdout | from json | get mode) "remote" "mode"
+    check-ok (cr $t return) "return"
+    check ((call-at $t "systemd-run --user") >= 0) "return not started"
+}
+
+# start writes the flag after the user units and before the watcher
+def test-start-writes-the-flag-after-the-user-units [t: record] {
+    check-ok (cr $t start) "start"
+    let f = (start-flags $t)
+    check-eq $f."cakeos-remote-hold.service" false "flag before the hold started"
+    check-eq $f."cakeos-remote-watch.service" true "flag after the watcher started"
+}
+
+# failed first start leaves normal mode
+def test-failed-first-start-leaves-normal-mode [t: record] {
+    "1" | save -f (fake $t "rc-start-cakeos-remote-watch.service")
+    let r = (cr $t start)
+    check-eq $r.exit_code 1 "exit"
+    check ($r.stderr | str contains "start cakeos-remote-watch.service failed") $"stderr: ($r.stderr)"
+    check (not ((flag $t) | path exists)) "flag left behind"
+    let stop = (call-at $t "systemctl --user stop cakeos-remote-idle.timer cakeos-remote-hold.service")
+    check ($stop > (call-at $t "systemctl --user start cakeos-remote-hold.service")) $"units not stopped: (calls $t | to nuon)"
+}
+
+# failed start in remote mode keeps remote mode
+def test-failed-start-in-remote-mode-keeps-remote-mode [t: record] {
+    check-ok (cr $t start --by nic) "first start"
+    clear-calls $t
+    "1" | save -f (fake $t "rc-start-cakeos-remote-watch.service")
+    check-eq (cr $t start).exit_code 1 "exit"
+    check-eq (open --raw (flag $t) | from json | get by) "nic" "flag"
+    check ((call-at $t "systemctl --user stop") < 0) "units stopped"
+}
+
+# start says when the monitors can't be turned off
+def test-start-says-when-the-monitors-can-t-be-turned-off [t: record] {
+    let r = (cr $t start)
+    check-ok $r "start on hecate"
+    check (not ($r.stderr | str contains "monitors stay on")) $"stderr: ($r.stderr)"
+    "remote_desktop=gnome\n" | save --append $"($t.tmp)/mainframe"
+    let r = (cr $t start)
+    check-ok $r "start on gnome"
+    check ($r.stderr | str contains "the monitors stay on: only hecate can turn them off remotely (this desktop is gnome)") $"stderr: ($r.stderr)"
+}
+
+# keep works without XDG_RUNTIME_DIR and names every job uniquely
+def test-keep-works-without-xdg-runtime-dir-and-names-every-job-uniquely [t: record] {
+    let t = ($t | upsert no_xdg true)
+    check-ok (run-with-fakes $t $KEEP make -j8) "keep 1"
+    check-ok (run-with-fakes $t $KEEP make -j8) "keep 2"
+    let units = (calls $t | where ($it starts-with "systemd-run --user") | parse -r '--unit=(?<u>\S+)' | get u)
+    check-eq ($units | length) 2 "keep jobs"
+    check ($units.0 != $units.1) $"same unit twice: ($units | to nuon)"
+    check ($units | all {|u| $u starts-with "keep-make-" }) $"units: ($units | to nuon)"
 }
 
 # tick without flag cleans up
@@ -499,9 +575,13 @@ def test-status [t: record] {
     check ($s.idle_seconds >= 300 and $s.idle_seconds < 310) $"idle ($s.idle_seconds)"
     let h = (cr $t status)
     check-ok $h "status"
-    for want in ["remote mode: on since" "by nic" "idle: 5 of 2 min" "sessions: 7 (pts/3)" "watcher: active"] {
+    for want in ["remote mode: on since" "by nic" "idle: 5 of 2 min" "sessions: 7 (pts/3)" "watcher: active" "hold: inactive; the desktop's own idle-suspend"] {
         check ($h.stdout | str contains $want) $"missing `($want)` in:\n($h.stdout)"
     }
+    check-eq $s.hold "inactive" "hold"
+    "active\n" | save -f (fake $t "active-cakeos-remote-hold.service")
+    let h = (cr $t status)
+    check ($h.stdout | str contains "hold: active") $"stdout: ($h.stdout)"
 }
 
 # Nushell can't call a command by a computed name, so every test is listed here.
@@ -515,6 +595,12 @@ def tests [] {
         ['start --stream ORs stream and warns without sunshine' {|t| test-start-stream-ors-stream-and-warns-without-sunshine $t }]
         ['start --stream starts sunshine when it exists' {|t| test-start-stream-starts-sunshine-when-it-exists $t }]
         ['start never exits 255' {|t| test-start-never-exits-255 $t }]
+        ['start works without XDG_RUNTIME_DIR' {|t| test-start-works-without-xdg-runtime-dir $t }]
+        ['start writes the flag after the user units' {|t| test-start-writes-the-flag-after-the-user-units $t }]
+        ['failed first start leaves normal mode' {|t| test-failed-first-start-leaves-normal-mode $t }]
+        ['failed start in remote mode keeps remote mode' {|t| test-failed-start-in-remote-mode-keeps-remote-mode $t }]
+        ["start says when the monitors can't be turned off" {|t| test-start-says-when-the-monitors-can-t-be-turned-off $t }]
+        ['keep works without XDG_RUNTIME_DIR and names every job uniquely' {|t| test-keep-works-without-xdg-runtime-dir-and-names-every-job-uniquely $t }]
         ['tick without flag cleans up' {|t| test-tick-without-flag-cleans-up $t }]
         ['tick warns then returns' {|t| test-tick-warns-then-returns $t }]
         ['typing keeps it awake and clears the warning' {|t| test-typing-keeps-it-awake-and-clears-the-warning $t }]

@@ -12,5 +12,7 @@ files in `$FAKE_DIR`:
 | `systemctl --user list-units` | `units.txt` | empty |
 | `systemctl --user cat <unit>` | `unit-<unit>` | exit 1 |
 | `systemctl is-active <unit>` | `active-<unit>` | `inactive`, exit 3 |
-| any `systemctl <verb>` / `systemd-run` | `rc-<verb>` / `rc-systemd-run` (an exit code) | exit 0 |
+| any `systemctl <verb> [<unit>]` / `systemd-run` | `rc-<verb>-<unit>`, else `rc-<verb>` / `rc-systemd-run` (an exit code) | exit 0 |
+| `systemctl … start <unit>` | logs `<unit> 0\|1` to `start-flag.log`: whether `$XDG_RUNTIME_DIR/cakeos-remote` existed | |
+| `systemctl --user` / `systemd-run --user` without `--machine` | fail like the real ones when `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS` are unset | |
 | `id -u`, `id -un` | `$FAKE_UID`, `$FAKE_USER` | 1000, majo |
