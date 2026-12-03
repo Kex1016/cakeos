@@ -263,10 +263,10 @@ picks. In between: the spike reports which measure, and David decides whether it
 - [x] A3 appliance NixOS system
 - [x] A4 ctl daemon
 - [x] A5 updater + Discord
-- [ ] A6 setup app
-- [ ] A7 dashboard
-- [ ] A8 installer ISO
-- [ ] A9 CI
+- [x] A6 setup app
+- [x] A7 dashboard
+- [x] A8 installer ISO
+- [x] A9 CI
 - [ ] A10 end-to-end VM test
 - [ ] A11 docs
 - [ ] A12 review
