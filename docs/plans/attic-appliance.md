@@ -267,9 +267,9 @@ picks. In between: the spike reports which measure, and David decides whether it
 - [x] A7 dashboard
 - [x] A8 installer ISO
 - [x] A9 CI
-- [ ] A10 end-to-end VM test
-- [ ] A11 docs
-- [ ] A12 review
+- [x] A10 end-to-end VM test (passes under TCG after the wave 3 fix pass)
+- [x] A11 docs
+- [x] A12 review (findings fixed on attic/wave3-fixes, merged)
 - [ ] S1 kit screenshots
 - [ ] S2 setup, PIN lock and dashboard screenshots
 - [ ] S3 booted VM screenshots
