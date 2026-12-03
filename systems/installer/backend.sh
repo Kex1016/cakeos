@@ -389,8 +389,13 @@ EOF
     nix_conf="max-jobs = $jobs"
 
     # The CachyOS kernel's cache only serves that kernel, and every substituter
-    # is queried for every path, so it is added only when that kernel is picked.
-    if [ "$kernel" = "cachyos" ]; then
+    # is queried for every path, so it is added only when that kernel is picked,
+    # and only until CakeOS's own cache (which the ISO already lists through
+    # substituters.nix) serves the kernel too.
+    local own_kernel
+    own_kernel=$(jq -r 'if .publicKey != null and .servesCachyosKernel then "yes" else empty end' \
+        "$TARGET_ROOT/etc/cakeos/modules/cakeos/cakeos-cache.json" 2>/dev/null || true)
+    if [ "$kernel" = "cachyos" ] && [ -z "$own_kernel" ]; then
         nix_conf="$nix_conf
 extra-substituters = https://cache.xinux.uz
 extra-trusted-public-keys = cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0="

@@ -1,18 +1,30 @@
 name: Update flake inputs
 
-# Updates flake.lock on main and commits it only when at least one input changed, as
-# "chore(flake): updated X inputs, Y packages and Z options" with the details in the body
-# (.github/flake-update/). Runs on every push to main, weekly, when hecate or hecate-greetd
-# publish a new commit (repository_dispatch from their own workflows), and by hand.
+# Updates flake.lock on main, fills CakeOS's Attic cache with what machines would otherwise
+# build, and commits the lock only once that is done, so an update never offers a machine
+# something it has to compile. Runs on every push to main, weekly, when hecate or
+# hecate-greetd publish a new commit (repository_dispatch from their own workflows), and by
+# hand.
+#
+#   update     `nix flake update` (with the CachyOS kernel gate, kernel-gate.sh) and the
+#              before/after report of every preset (.github/flake-update/). Hands the new lock
+#              to the next jobs instead of committing it.
+#   desktops   one runner per gen-presets/ desktop: builds its system with the CachyOS kernel,
+#              from the new lock when there is one, else from main's, and pushes it to the
+#              cache (.github/cache/). Runs on every trigger, so a push that changes the
+#              configuration without touching the lock is cached too.
+#   commit     commits the new lock once every desktop is built and pushed.
+#   appliance  builds the Attic appliance system from main (the lock commit included), pushes
+#              it and publishes appliance.json for the appliance's updater (see
+#              .github/appliance/ and docs/plans/attic-appliance.md).
+#
+# Pushing needs the ATTIC_TOKEN repository secret (a push token for the `cakeos` cache);
+# without it everything is still built and the lock still committed, but nothing is pushed or
+# announced. With it, a failed push holds the lock back; dispatch by hand with
+# `commit_without_cache` to commit anyway.
 #
 # hecate and hecate-greetd are public, so no extra token is needed. The commit itself is pushed
 # with the workflow's own token, which doesn't start another run.
-#
-# After the update, the `appliance` job builds the Attic appliance system from main (the lock
-# commit included), pushes it to our Attic cache and publishes appliance.json for the
-# appliance's updater (see .github/appliance/ and docs/plans/attic-appliance.md). It needs the
-# ATTIC_TOKEN repository secret (a push token for the `cakeos` cache); without it the system is
-# only built, nothing is pushed or announced.
 
 on:
   push:
@@ -28,28 +40,48 @@ on:
         description: 'Build, push and publish the appliance even if its store path is already published.'
         type: boolean
         default: false
+      commit_without_cache:
+        description: 'Commit the new lock even if pushing a desktop to the cache fails (it must still build).'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-# Each job has its own queue (rather than the workflow having one): a long appliance build must
-# not hold up the next lock update, and either one only ever needs its newest pending run.
+# One run at a time, start to finish: the lock a run builds must be the lock it commits, and
+# a second run's update must start from the first one's commit. Only the newest pending run is
+# kept, which is all that is ever needed.
+concurrency:
+  group: flake-update
+  cancel-in-progress: false
+
+env:
+  ATTIC_ENDPOINT: https://attic.haiiro.moe
+  ATTIC_CACHE: cakeos
+
 jobs:
   update:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    concurrency:
-      group: flake-update
-      cancel-in-progress: false
     # Only ever main: scheduled and dispatched runs use the default branch, a push filter alone
     # wouldn't stop a manual run on another branch.
     if: github.ref == 'refs/heads/main'
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+      base: ${{ steps.base.outputs.sha }}
+      presets: ${{ steps.base.outputs.presets }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
         with:
           ref: main
+
+      # The commit every later job checks out, so they all see the tree this job updated.
+      - name: Record the base commit
+        id: base
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          . .github/flake-update/workspace.sh
+          echo "presets=$(list_presets | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
 
       - name: Install Nix
         uses: cachix/install-nix-action@v31
@@ -60,23 +92,119 @@ jobs:
 
       - name: Update and report
         id: update
-        run: bash .github/flake-update/update.sh
+        run: bash .github/flake-update/update.sh update-out
+
+      - name: Hand the new lock on
+        if: steps.update.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flake-update
+          path: update-out/
+          retention-days: 7
+
+  desktops:
+    # Main's own lock when the update failed or changed nothing: the cache must also follow
+    # configuration changes, and a broken update says nothing about what main builds.
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.base != '' }}
+    runs-on: ubuntu-latest
+    # A CachyOS kernel no cache has is held back by the gate, so a normal run downloads it;
+    # this leaves room for the rare one that compiles it anyway, within GitHub's 6 h limit.
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: ${{ fromJSON(needs.update.outputs.presets) }}
+    steps:
+      - name: Checkout the base commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.update.outputs.base }}
+
+      - name: Fetch the new lock
+        if: needs.update.outputs.changed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: flake-update
+          path: update-out
+
+      # The same trimming as the appliance job: a full desktop closure plus its build leaves
+      # little room on a stock runner.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/share/boost /usr/local/share/powershell /usr/share/swift
+          sudo docker image prune --all --force || true
+          df -h /
+
+      # The CachyOS kernel comes from lantian's cache (what xddxdd's release branch is defined
+      # against), else its xinux mirror; machines use neither once our cache has the kernel.
+      # Our own cache is added once its key is known, so pushed paths are fetched, not rebuilt.
+      - name: Work out the substituters
+        id: subs
+        run: |
+          subs="https://cache.lantian.pub/lantian https://cache.xinux.uz"
+          keys="lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ= cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0="
+          key=$(jq -r '.publicKey // empty' modules/cakeos/cakeos-cache.json)
+          if [ -n "$key" ]; then
+            subs="$(jq -r .url modules/cakeos/cakeos-cache.json) $subs"
+            keys="$key $keys"
+          fi
+          echo "subs=$subs" >> "$GITHUB_OUTPUT"
+          echo "keys=$keys" >> "$GITHUB_OUTPUT"
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+            accept-flake-config = false
+            extra-substituters = ${{ steps.subs.outputs.subs }}
+            extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
+            min-free = 2147483648
+            max-free = 8589934592
+
+      - name: Build and push ${{ matrix.preset }}
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
+          PUSH_OPTIONAL: ${{ inputs.commit_without_cache == true && '1' || '' }}
+        run: |
+          lock=flake.lock
+          if [ -f update-out/flake.lock ]; then lock=update-out/flake.lock; fi
+          bash .github/cache/build.sh "${{ matrix.preset }}" "$lock"
+
+  commit:
+    needs: [update, desktops]
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' && needs.desktops.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fetch the new lock
+        uses: actions/download-artifact@v4
+        with:
+          name: flake-update
+          path: update-out
+
+      - name: Commit the lock
+        run: bash .github/flake-update/commit.sh update-out
 
   appliance:
-    # main as the update job left it, whether or not it changed the lock, and even when the
-    # update job failed (a broken preset says nothing about the appliance, which uses plain nixpkgs).
-    needs: update
+    # main as the commit job left it, whether or not it changed the lock, and even when an
+    # earlier job failed (a broken preset says nothing about the appliance, which uses plain
+    # nixpkgs).
+    needs: [update, commit]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions:
       contents: write
-    concurrency:
-      group: attic-appliance
-      cancel-in-progress: false
     env:
-      ATTIC_ENDPOINT: https://attic.haiiro.moe
-      ATTIC_CACHE: cakeos
       RELEASE_TAG: attic-appliance
     steps:
       - name: Checkout main

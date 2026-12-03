@@ -6,6 +6,12 @@
   ...
 }:
 
+let
+  cakeosCache = lib.importJSON ../../modules/cakeos/cakeos-cache.json;
+  xinuxNeeded =
+    config.cakeos.kernel == "cachyos"
+    && !(cakeosCache.publicKey != null && cakeosCache.servesCachyosKernel);
+in
 {
   imports = [
     # Per-machine identity and install-time choices, written by the installer.
@@ -47,11 +53,14 @@
 
   # The only thing this cache serves is the CachyOS kernel, and it is slow
   # enough that merely having it configured costs real time on every narinfo
-  # query. Pull it in only when that kernel was actually chosen.
-  nix.settings.extra-substituters = lib.mkIf (config.cakeos.kernel == "cachyos") [
+  # query. Pull it in only when that kernel was actually chosen, and only until
+  # CakeOS's own cache serves it (servesCachyosKernel in
+  # modules/cakeos/cakeos-cache.json): CI pushes the kernel there, so machines
+  # no longer need this mirror.
+  nix.settings.extra-substituters = lib.mkIf xinuxNeeded [
     "https://cache.xinux.uz"
   ];
-  nix.settings.extra-trusted-public-keys = lib.mkIf (config.cakeos.kernel == "cachyos") [
+  nix.settings.extra-trusted-public-keys = lib.mkIf xinuxNeeded [
     "cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0="
   ];
 
