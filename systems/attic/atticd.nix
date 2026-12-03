@@ -91,6 +91,8 @@ in
         serviceConfig = hardening // {
             ExecStart = "${lib.getExe pkgs.attic-server} -f ${atticdConfig} --mode monolithic";
             EnvironmentFile = secrets;
+            # Applied after EnvironmentFile: atticd needs the S3 pair and its token key only.
+            UnsetEnvironment = [ "DISCORD_WEBHOOK_URL" ];
             User = "atticd";
             Group = "atticd";
             Restart = "on-failure";
@@ -120,6 +122,12 @@ in
             # user here, but the call still has to be allowed).
             SystemCallFilter = hardening.SystemCallFilter ++ [ "@chown" ];
             EnvironmentFile = secrets;
+            # Applied after EnvironmentFile: Litestream needs the S3 pair only, not the token
+            # signing key or the webhook.
+            UnsetEnvironment = [
+                "ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64"
+                "DISCORD_WEBHOOK_URL"
+            ];
             User = "atticd";
             Group = "atticd";
             Restart = "always";
