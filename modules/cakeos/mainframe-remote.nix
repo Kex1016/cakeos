@@ -32,6 +32,11 @@ let
     # findutils, grep, sed and systemd. The idle tick still has to find
     # commands from systemPackages (`cakeos-stream-active`, plan §8b.4).
     sysPath = "/run/current-system/sw/bin";
+    # Tailscale SSH runs a command (`ssh pc cmd`) through `su -l`, which has no pam_systemd
+    # and clears the environment, so XDG_RUNTIME_DIR is unset and `systemctl --user` /
+    # `systemd-run --user` can't find the user bus. Linger keeps /run/user/<uid> there.
+    # The scripts set it themselves too, for their unwrapped copies in ~/.local/bin.
+    runtimeDir = "--run 'export XDG_RUNTIME_DIR=\${XDG_RUNTIME_DIR:-/run/user/$(id -u)}'";
 
     tools =
         pkgs.runCommand "cakeos-remote"
@@ -52,10 +57,10 @@ let
                     nu --no-config-file -c "nu-check --debug '$f'"
                 done
                 substituteInPlace $out/libexec/cakeos-remote --replace-fail "@self@" "$out/bin/cakeos-remote"
-                makeWrapper $out/libexec/cakeos-remote $out/bin/cakeos-remote --prefix PATH : ${binPath} --suffix PATH : ${sysPath}
-                makeWrapper $out/libexec/cakeos-remote $out/bin/cakeos-return --prefix PATH : ${binPath} --suffix PATH : ${sysPath} --add-flags return
-                makeWrapper $out/libexec/awake $out/bin/awake --prefix PATH : ${binPath}
-                makeWrapper $out/libexec/keep $out/bin/keep --prefix PATH : ${binPath}
+                makeWrapper $out/libexec/cakeos-remote $out/bin/cakeos-remote --prefix PATH : ${binPath} --suffix PATH : ${sysPath} ${runtimeDir}
+                makeWrapper $out/libexec/cakeos-remote $out/bin/cakeos-return --prefix PATH : ${binPath} --suffix PATH : ${sysPath} ${runtimeDir} --add-flags return
+                makeWrapper $out/libexec/awake $out/bin/awake --prefix PATH : ${binPath} ${runtimeDir}
+                makeWrapper $out/libexec/keep $out/bin/keep --prefix PATH : ${binPath} ${runtimeDir}
             '';
 
     root =
@@ -168,6 +173,7 @@ in
             remote=true
             remote_idle_minutes=${toString cfg.idleMinutes}
             remote_user=${user}
+            remote_desktop=${config.cakeos.desktop}
         '';
 
         # The flag in /run/user/<uid> and the `keep` jobs must outlive every
@@ -176,12 +182,19 @@ in
 
         # Tailscale SSH is the only SSH (plan §5h): nixpkgs' tailscaled-set
         # oneshot runs `tailscale set --ssh` after tailscaled starts.
+        # Tailscale SSH authenticates the source node, not a key or a Unix user on
+        # it: whatever the tailnet policy lets in gets a shell here with no
+        # prompt. Allow only `users: ["${user}"]` (never root), from the tagged
+        # waking server, and keep that server single-purpose (CLAUDE.md).
         services.tailscale.extraSetFlags = [ "--ssh" ];
 
         systemd.tmpfiles.rules = [ "d /run/cakeos-remote-sleep 0700 root root -" ];
 
-        # Suspend from the user manager (no session there), and start/stop the
-        # root watcher, for the primary user only (plan F16).
+        # Suspend from the user manager (no session there), take a blocking sleep
+        # inhibitor (the hold, `awake`) from there or from a seatless SSH session,
+        # and start/stop the root watcher, for the primary user only (plan F16).
+        # logind (systemd 262) checks inhibit-block-sleep for every block inhibitor, and
+        # outside an active local session that needs admin auth by default.
         # suspend-ignore-inhibit is deliberately not granted.
         security.polkit.enable = true;
         security.polkit.extraConfig = ''
@@ -189,7 +202,8 @@ in
             polkit.addRule(function (action, subject) {
                 if (subject.user != "${user}") return polkit.Result.NOT_HANDLED;
                 if (action.id == "org.freedesktop.login1.suspend" ||
-                    action.id == "org.freedesktop.login1.suspend-multiple-sessions")
+                    action.id == "org.freedesktop.login1.suspend-multiple-sessions" ||
+                    action.id == "org.freedesktop.login1.inhibit-block-sleep")
                     return polkit.Result.YES;
                 if (action.id == "org.freedesktop.systemd1.manage-units" &&
                     action.lookup("unit") == "cakeos-remote-watch.service" &&
@@ -235,10 +249,16 @@ in
         };
 
         # User: a block inhibitor so the desktop shell's own idle-suspend can't
-        # fire mid-session; only the remote idle timer decides (plan F1).
+        # fire mid-session; only the remote idle timer decides (plan F1). Type=simple,
+        # so `start` succeeds even when logind refuses the lock: the restart keeps
+        # the failure visible (`cakeos-remote status` shows the hold's state).
         systemd.user.services.cakeos-remote-hold = userUnit {
             description = "cakeos remote mode: only the remote idle timer puts the PC to sleep";
-            serviceConfig.ExecStart = "${sd}/bin/systemd-inhibit --what=sleep --mode=block --who=cakeos-remote '--why=remote mode decides when to sleep' ${pkgs.coreutils}/bin/sleep infinity";
+            serviceConfig = {
+                ExecStart = "${sd}/bin/systemd-inhibit --what=sleep --mode=block --who=cakeos-remote '--why=remote mode decides when to sleep' ${pkgs.coreutils}/bin/sleep infinity";
+                Restart = "on-failure";
+                RestartSec = 10;
+            };
         };
 
         systemd.user.services.cakeos-remote-idle = userUnit {
