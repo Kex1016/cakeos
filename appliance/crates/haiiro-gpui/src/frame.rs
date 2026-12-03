@@ -111,6 +111,13 @@ impl Frame {
         self.gap(px(8.))
     }
 
+    /// Take every pointer event over the frame, so nothing painted beneath it (a modal's
+    /// veil) sees a click meant for the frame's own buttons.
+    pub fn occlude(mut self) -> Self {
+        self.base = self.base.occlude();
+        self
+    }
+
     /// Padding of the content (10px by default).
     pub fn padding(mut self, pad: Pixels) -> Self {
         self.pad = pad;
