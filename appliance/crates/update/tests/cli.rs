@@ -7,6 +7,38 @@ use std::process::Command;
 const OLD: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nixos-system-cakeos-attic-26.05.1";
 const NEW: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-nixos-system-cakeos-attic-26.05.2";
 
+/// Read one request whole: the head, then the body the head announces. A client may send
+/// them as separate segments, so a single `read` can stop after the head.
+fn read_request(s: &mut impl Read) -> String {
+    let mut data = Vec::new();
+    let mut chunk = [0u8; 4096];
+    let head_end = loop {
+        if let Some(i) = data.windows(4).position(|w| w == b"\r\n\r\n") {
+            break i + 4;
+        }
+        let n = s.read(&mut chunk).unwrap();
+        assert!(n > 0, "the client closed before the request head ended");
+        data.extend_from_slice(&chunk[..n]);
+    };
+    let head = String::from_utf8_lossy(&data[..head_end]).to_lowercase();
+    let length = head
+        .lines()
+        .find_map(|l| l.strip_prefix("content-length:"))
+        .map(|v| v.trim().parse::<usize>().unwrap())
+        .unwrap_or(0);
+    let chunked = head.contains("transfer-encoding: chunked");
+    while if chunked {
+        !data[head_end..].ends_with(b"0\r\n\r\n")
+    } else {
+        data.len() < head_end + length
+    } {
+        let n = s.read(&mut chunk).unwrap();
+        assert!(n > 0, "the client closed before the request body ended");
+        data.extend_from_slice(&chunk[..n]);
+    }
+    String::from_utf8_lossy(&data).into_owned()
+}
+
 /// Answer `n` connections: the manifest to GETs, 204 to POSTs; return the POST bodies.
 fn serve(n: usize, manifest: String) -> (String, std::thread::JoinHandle<Vec<String>>) {
     let l = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -15,9 +47,7 @@ fn serve(n: usize, manifest: String) -> (String, std::thread::JoinHandle<Vec<Str
         let mut posts = Vec::new();
         for _ in 0..n {
             let (mut s, _) = l.accept().unwrap();
-            let mut buf = vec![0u8; 65536];
-            let len = s.read(&mut buf).unwrap();
-            let req = String::from_utf8_lossy(&buf[..len]).into_owned();
+            let req = read_request(&mut s);
             if req.starts_with("POST") {
                 posts.push(req.split("\r\n\r\n").nth(1).unwrap_or("").to_string());
                 s.write_all(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")
