@@ -658,17 +658,21 @@ s3_secret_access_key = "{self.garage.secret}"
         q.keys("alt", "2")
         self.page = self.vm.settle("settings", 600, changed_from=self.page, quiet=6)
         self.vm.screenshot("04-settings-machine")
-        # The settings sections are a list on the left, reached by pointer. A clicked
-        # section keeps the keyboard focus; once its page is gone, alt+N does nothing until
-        # something else is clicked (see report issues), so from here on pages are switched
-        # by pointer.
+        # The settings sections are a list on the left, reached by pointer.
         for i, section in enumerate(["access", "storage", "attic", "backups", "updates", "console"], start=1):
             q.click(100, 100 + 28 * i)
             q.move(WIDTH - 1, HEIGHT - 1)
             self.page = self.vm.settle(f"settings: {section}", 600, changed_from=self.page, quiet=6)
             self.vm.screenshot(f"04-settings-{section}")
-        self.issues.append("dash: after a click on a settings section, alt+N stops switching pages once that "
-                           "section is no longer drawn (focus left on a vanished element) until something is clicked")
+        # A clicked section used to keep the keyboard focus, and once its page was gone
+        # alt+N did nothing: check alt+N still switches after those clicks.
+        q.keys("alt", "1")
+        try:
+            self.page = self.vm.settle("status by alt+1 after the settings clicks", 120, changed_from=self.page, quiet=6)
+        except TimeoutError:
+            self.issues.append("dash: after a click on a settings section, alt+N stops switching pages "
+                               "(focus left on a vanished element) until something is clicked")
+            self.tab("status")
 
     def publish_update(self):
         upd = self.args.update

@@ -198,6 +198,9 @@ impl Dash {
                     .selected(self.section == i)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.section = i;
+                        // The clicked row keeps focus otherwise, and the page's keys
+                        // (alt+1..6) stop once it is gone.
+                        this.pending_focus = Some(this.focus.clone());
                         cx.notify();
                     }));
                 if counts[i] > 0 {
