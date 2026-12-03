@@ -1,6 +1,7 @@
 {
   lib,
   config,
+  pkgs,
   ...
 }:
 
@@ -77,32 +78,92 @@ in
         the config on the disk wins.
       '';
     };
-  };
 
-  config = lib.mkIf cfg.enable {
-    fileSystems.${cfg.mountPoint} = {
-      device = cfg.device;
-      fsType = cfg.fsType;
-      options = [
-        # Without this a missing or dead data disk fails local-fs.target and
-        # drops the machine to emergency mode — for a disk holding no part of
-        # the OS. Boot should not depend on it.
-        "nofail"
-        "x-systemd.device-timeout=10s"
-        # Mount lazily on first access, so startup never waits on a spinning
-        # disk.
-        "x-systemd.automount"
-        "x-systemd.idle-timeout=0"
-      ];
+    wakeOnLan = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = cfg.enable;
+        defaultText = lib.literalExpression "config.cakeos.mainframe.enable";
+        description = ''
+          Arm Wake on LAN (magic packet) on the wired NIC, so another machine on the
+          LAN can wake this one from suspend. Only has an effect together with
+          `cakeos.mainframe.enable`.
+        '';
+      };
+
+      interfaces = lib.mkOption {
+        type = lib.types.str;
+        default = "en*";
+        description = ''
+          Glob of network interface names to arm. It is used in a udev match and in
+          a shell glob under /sys/class/net, so it must be a plain glob. The default
+          matches systemd's predictable names for wired cards (enp9s0); the card's
+          name is not written in Nix.
+        '';
+      };
     };
-
-    # Handy for scripts, and makes the choice visible on the installed system.
-    environment.etc."cakeos/mainframe".text = ''
-      device=${cfg.device}
-      mount=${cfg.mountPoint}
-      root=${cfg.root}
-      links=${lib.concatStringsSep " " cfg.links}
-      ssh=${lib.boolToString cfg.linkSsh}
-    '';
   };
+
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge [
+      {
+        fileSystems.${cfg.mountPoint} = {
+          device = cfg.device;
+          fsType = cfg.fsType;
+          options = [
+            # Without this a missing or dead data disk fails local-fs.target and
+            # drops the machine to emergency mode — for a disk holding no part of
+            # the OS. Boot should not depend on it.
+            "nofail"
+            "x-systemd.device-timeout=10s"
+            # Mount lazily on first access, so startup never waits on a spinning
+            # disk.
+            "x-systemd.automount"
+            "x-systemd.idle-timeout=0"
+          ];
+        };
+
+        # Handy for scripts, and makes the choice visible on the installed system.
+        environment.etc."cakeos/mainframe".text = ''
+          device=${cfg.device}
+          mount=${cfg.mountPoint}
+          root=${cfg.root}
+          links=${lib.concatStringsSep " " cfg.links}
+          ssh=${lib.boolToString cfg.linkSsh}
+        '';
+      }
+
+      (lib.mkIf cfg.wakeOnLan.enable (
+        let
+          ethtool = "${pkgs.ethtool}/bin/ethtool";
+          glob = cfg.wakeOnLan.interfaces;
+        in
+        {
+          services.udev.extraRules = ''
+            ACTION=="add", SUBSYSTEM=="net", KERNEL=="${glob}", ATTR{type}=="1", \
+                ATTR{device/power/wakeup}="enabled", \
+                RUN+="${ethtool} -s $name wol g"
+          '';
+
+          # NM reapplies the profile's WoL setting on every activation; 64 is the magic bit.
+          networking.networkmanager.settings.connection."ethernet.wake-on-lan" = 64;
+
+          # Re-arm just before sleep, after NM has released its delay (r8169 drops the flag).
+          powerManagement.powerDownCommands = ''
+            for dev in /sys/class/net/${glob}; do
+                [ -e "$dev/device" ] || continue
+                echo enabled > "$dev/device/power/wakeup" || true
+                ${ethtool} -s "''${dev##*/}" wol g || true
+            done
+          '';
+
+          environment.systemPackages = [
+            pkgs.ethtool
+            pkgs.pciutils
+          ];
+          environment.etc."cakeos/mainframe".text = "wol=true\n";
+        }
+      ))
+    ]
+  );
 }
