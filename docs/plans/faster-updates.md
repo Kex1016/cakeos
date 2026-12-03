@@ -289,17 +289,17 @@ the bucket's location and name.
 
 ## Checklist
 
-- [ ] Kernel narinfo gate in `update.sh`
+- [x] Kernel narinfo gate in `update.sh`
 - [x] Pick the bucket provider: Hetzner Object Storage
 - [ ] Create the bucket and its S3 credentials
 - [ ] Build the appliance (tasks A0 to A12 in [attic-appliance.md](attic-appliance.md))
 - [ ] Install the VM on Proxmox, set up vzdump
 - [ ] Link from the VPS to the VM, and a proxy entry for `attic.haiiro.moe` on the VPS
-- [ ] Create the `cakeos` cache (public, 30-day retention) and a CI push token
-- [ ] Build + push step in `flake-update.yml`, with the unfree filter
-- [ ] Add the cache to `modules/cakeos/substituters.nix`
-- [ ] Commit the lock only after the push
-- [ ] Drop `cache.xinux.uz` from machines once the kernel comes from our cache
+- [x] Create the `cakeos` cache (public) and a CI push token (retention still Global, not 30d)
+- [x] Build + push step in `flake-update.yml`, with the unfree filter
+- [x] Add the cache to `modules/cakeos/substituters.nix`
+- [x] Commit the lock only after the push (cakeos #14, #15; first run 2026-12-03 pushed all presets in ~30 min)
+- [x] Drop `cache.xinux.uz` from machines once the kernel comes from our cache
 - [x] Decide on lantian's cache: CI only, xinux as fallback
-- [ ] Add lantian + xinux to the CI job's substituters
+- [x] Add lantian + xinux to the CI job's substituters
 - [ ] Measure an update with Steam + kernel changes before/after
