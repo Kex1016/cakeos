@@ -4,6 +4,7 @@
     ./modules/cakeos/install-options.nix
     ./modules/cakeos/substituters.nix
     ./modules/cakeos/mainframe.nix
+    ./modules/cakeos/mainframe-remote.nix
     ./modules/cakeos/affinity.nix
   ];
 
