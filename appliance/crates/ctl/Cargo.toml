@@ -1,0 +1,34 @@
+[package]
+name = "cakeos-attic-ctl"
+description = "The privileged control daemon of the CakeOS Attic appliance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "cakeos_attic_ctl"
+
+[[bin]]
+name = "cakeos-attic-ctl"
+path = "src/main.rs"
+
+[dependencies]
+cakeos-attic-settings = { path = "../settings" }
+base64 = "0.23.1"
+clap = { version = "4.6.10", features = ["derive"] }
+ed25519-dalek = "3"
+getrandom = "0.4"
+humantime = "2"
+listenfd = "1"
+rustix = { version = "1", features = ["fs", "net", "process", "termios"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+thiserror = "2.0.21"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true
