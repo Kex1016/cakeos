@@ -160,18 +160,19 @@ let
     partition = pkgs.writeShellApplication {
         name = "cakeos-attic-partition";
         runtimeInputs = [
-            pkgs.disko
             pkgs.util-linux
             pkgs.coreutils
             pkgs.gnugrep
             pkgs.systemd
             # What disko's scripts call.
-            pkgs.gptfdisk
-            pkgs.parted
-            pkgs.e2fsprogs
-            pkgs.dosfstools
+            pkgs.gnused
+            pkgs.findutils
         ];
-        text = builtins.readFile ./partition.sh;
+        # disko's destroy+format+mount script for the layout, with a placeholder for the disk.
+        text =
+            builtins.replaceStrings [ "@diskoScript@" ] [
+                "${config.system.build.destroyFormatMount}/bin/disko-destroy-format-mount"
+            ] (builtins.readFile ./partition.sh);
     };
 in
 {

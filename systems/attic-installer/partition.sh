@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # cakeos-attic-partition <device>
 #
-# Wipes <device>, lays the appliance's disk out with disko (disko-config.nix: ESP labelled
+# Wipes <device>, lays the appliance's disk out with disko's script (disko-config.nix: ESP labelled
 # ATTIC-ESP, root labelled attic-root) and mounts it at $TARGET_ROOT (/mnt) and
 # $TARGET_ROOT/boot, ready for nixos-install. Progress goes to stderr; a non-zero exit means
 # the disk is not usable. It touches nothing but <device>.
 set -euo pipefail
 
-TARGET_ROOT="${TARGET_ROOT:-/mnt}"
-LAYOUT="${CAKEOS_ATTIC_DISKO_CONFIG:-/etc/cakeos-attic-installer/disko-config.nix}"
+TARGET_ROOT=/mnt
+# disko's destroy+format+mount script for disko-config.nix, built into the ISO (see
+# configuration.nix). It names the disk /dev/@ATTIC_DISK@.
+SCRIPT="${CAKEOS_ATTIC_DISKO_SCRIPT:-@diskoScript@}"
 LOG_FILE="${LOG_FILE:-/var/log/cakeos-attic-installer.log}"
 
 say() { printf '%s\n' "$*" >&2; }
@@ -30,10 +32,10 @@ fi
 
 mkdir -p "$(dirname "$LOG_FILE")"
 say "Wiping and partitioning $disk"
-# Run in the log's group so a crash leaves the whole story, and echo it on failure.
-if ! disko --mode destroy,format,mount --yes-wipe-all-disks \
-        --root-mountpoint "$TARGET_ROOT" \
-        --argstr disk "$disk" "$LAYOUT" >>"$LOG_FILE" 2>&1; then
+run=$(mktemp)
+trap 'rm -f "$run"' EXIT
+sed "s|/dev/@ATTIC_DISK@|$disk|g" "$SCRIPT" >"$run"
+if ! bash "$run" --yes-wipe-all-disks >>"$LOG_FILE" 2>&1; then
     tail -n 20 "$LOG_FILE" >&2
     die "partitioning $disk failed (log: $LOG_FILE)"
 fi

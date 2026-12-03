@@ -13,10 +13,12 @@
     lib,
     pkgs,
     modulesPath,
+    inputs,
     ...
 }:
 {
     imports = [
+        inputs.disko.nixosModules.disko
         "${modulesPath}/installer/cd-dvd/installation-cd-base.nix"
         # The haiiro boot menu and console (palette, font, prompt) the CakeOS ISO wears.
         ../installer/theme.nix
@@ -68,10 +70,15 @@
     # The installer ISO has no use for waiting on a network at boot.
     systemd.network.wait-online.enable = false;
 
-    # disko evaluates its layout when it runs, which needs <nixpkgs> offline. The ISO is
-    # built from this nixpkgs, so every derivation it builds is already in the store.
+    # The disk layout is built into the ISO as disko's own script (partition.sh runs it with
+    # the chosen disk filled in for the placeholder). Running the disko CLI instead would
+    # evaluate nixpkgs and build wrappers on the live system, which has no network and not the
+    # compiler those builds need. disko's NixOS module is only used for that script: it must
+    # not turn the layout into the live system's file systems.
+    disko.enableConfig = false;
+    disko.devices = (import ./disko-config.nix { disk = "/dev/@ATTIC_DISK@"; }).disko.devices;
+
     system.installer.channel.enable = lib.mkForce false;
-    nix.nixPath = [ "nixpkgs=${pkgs.path}" ];
     nix.settings = {
         experimental-features = [
             "nix-command"
@@ -80,10 +87,6 @@
         trusted-users = [ "root" ];
     };
 
-    environment.etc."cakeos-attic-installer/disko-config.nix" = {
-        source = ./disko-config.nix;
-        mode = "0444";
-    };
     # Where the appliance system sits, for anything on the console that wants it.
     environment.etc."cakeos-attic-installer/system".source = config.cakeos.atticInstaller.system;
 
