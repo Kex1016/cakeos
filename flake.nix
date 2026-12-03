@@ -164,6 +164,9 @@
                 }
             '';
 
+        # The appliance's settings renderer (appliance/crates/settings).
+        cakeos-attic-settings = pkgs.callPackage ./appliance/nix/settings.nix { };
+
         # The updater every install runs (its scripts/update-cakeos hands over to this), so
         # where updates come from and how they're applied is always the latest CakeOS's call.
         update-cakeos =
@@ -204,6 +207,22 @@
             ./systems/installer/configuration.nix
           ];
         };
+
+        # The Attic appliance (docs/plans/attic-appliance.md): the same system on every
+        # install, per-machine state read at runtime. Plain nixpkgs, none of the desktop's
+        # overlays or inputs.
+        cakeos-attic = lib.nixosSystem {
+          modules = [
+            { nixpkgs.hostPlatform = system; }
+            ./systems/attic/configuration.nix
+          ];
+        };
+      };
+
+      # The appliance against a local S3 (Garage), in VMs. Only built when asked for:
+      #   nix build .#checks.x86_64-linux.attic-appliance
+      checks.${system}.attic-appliance = import ./systems/attic/test.nix {
+        pkgs = nixpkgs.legacyPackages.${system};
       };
     };
 }
