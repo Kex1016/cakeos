@@ -232,7 +232,8 @@ pub fn stats(cfg: &Config) -> CtlResult<CacheStats> {
     let out = exec::run_ok(
         cfg,
         &Cmd::new("sqlite3")
-            .args(["-readonly", "-json", "-bail"])
+            // -safe: the database is atticd's, so untrusted input to a root process.
+            .args(["-readonly", "-safe", "-json", "-bail"])
             .arg(&db)
             .arg(STATS_SQL)
             .timeout(Duration::from_secs(20)),
