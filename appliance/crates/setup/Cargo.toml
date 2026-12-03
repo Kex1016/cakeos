@@ -1,0 +1,29 @@
+[package]
+name = "cakeos-attic-setup"
+description = "First-time setup of the CakeOS Attic appliance: the installer ISO's app, and its headless --answers mode"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+# The kit's gpui pin needs 1.98.
+rust-version = "1.98"
+
+[[bin]]
+name = "cakeos-attic-setup"
+path = "src/main.rs"
+
+[dependencies]
+haiiro-gpui = { path = "../haiiro-gpui" }
+cakeos-attic-settings = { path = "../settings" }
+cakeos-attic-ctl = { path = "../ctl" }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+futures = "0.3.34"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+toml = "1.2.3"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

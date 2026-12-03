@@ -742,6 +742,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "cakeos-attic-setup"
+version = "0.1.0"
+dependencies = [
+ "cakeos-attic-ctl",
+ "cakeos-attic-settings",
+ "clap",
+ "futures",
+ "haiiro-gpui",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml 1.2.3+spec-1.1.0",
+]
+
+[[package]]
 name = "cakeos-attic-update"
 version = "0.1.0"
 dependencies = [
