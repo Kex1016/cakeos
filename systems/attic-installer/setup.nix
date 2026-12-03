@@ -7,8 +7,11 @@
 #
 # Contract with the app:
 #   run as root, no arguments, in cage (pixman + lavapipe, there is never a GPU)
-#   exit 0   installed (the app offers and does the reboot itself)
+#   exit 0   installed (the app has asked for the reboot itself)
 #   exit 10  the person chose "open a shell"
+#   exit 11  the person chose "show as text" on the Done screen: the app has written
+#            /run/cakeos-attic-setup/done.txt (0600: substituter, public key, CI push token);
+#            the console prints it, waits for Enter, then offers the reboot
 #   other    crashed: a shell is left, `cake-install-attic` starts the app again
 #   $CAKEOS_ATTIC_SYSTEM     the embedded appliance system, for `nixos-install --system`
 #   $CAKEOS_ATTIC_PARTITION  the command that lays the disk out (cakeos-attic-partition <disk>)
@@ -59,6 +62,7 @@ let
             pkgs.coreutils
             pkgs.gnugrep
             pkgs.util-linux
+            pkgs.systemd
         ];
         text = ''
             setup=${if cfg.setup == null then "" else lib.getExe' cfg.setup "cakeos-attic-setup"}
@@ -124,6 +128,27 @@ let
                     ;;
                 10)
                     to_shell "Opened a shell, as asked."
+                    ;;
+                11)
+                    # The Done screen's values as plain text, for Proxmox's noVNC clipboard.
+                    # It holds the CI push token, so it is gone once it has been shown.
+                    done_txt=/run/cakeos-attic-setup/done.txt
+                    printf '\033c'
+                    if [ -r "$done_txt" ]; then
+                        cat "$done_txt"
+                        rm -f "$done_txt"
+                    else
+                        echo "The setup app wrote no summary."
+                    fi
+                    printf '\nPress Enter to continue. '
+                    read -r _ || true
+                    touch "$stopped"
+                    printf 'Reboot now (detach the ISO first)? [Y/n] '
+                    read -r answer || answer=n
+                    case "$answer" in
+                        "" | y | Y | yes) systemctl reboot ;;
+                        *) printf '\nNot rebooting. Run: reboot\n\n' ;;
+                    esac
                     ;;
                 *)
                     to_shell "The setup app did not finish (status ''${status:-none}; log: $log)."
