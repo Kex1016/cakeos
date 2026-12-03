@@ -237,21 +237,43 @@ impl Dash {
             .is_some_and(|g| g.generations.iter().any(|g| !g.current));
 
         let last = u.last_action.as_ref().map(|a| {
-            format!(
-                "last {}: {} to {}{}",
-                if a.kind == "rollback" {
-                    "rollback"
-                } else {
-                    "update"
-                },
-                fmt::ago(a.at, now),
-                fmt::system_version(&a.store_path),
-                if a.reboot_pending {
-                    ", waiting for a reboot"
-                } else {
-                    ""
-                }
-            )
+            let what = if a.kind == "rollback" {
+                "rollback"
+            } else {
+                "update"
+            };
+            match (&a.error, &a.warning) {
+                (Some(e), _) => (
+                    format!(
+                        "last {what} failed {}: {}",
+                        fmt::ago(a.at, now),
+                        e.lines().next().unwrap_or("")
+                    ),
+                    Ink::Love,
+                ),
+                (None, Some(w)) => (
+                    format!(
+                        "last {what}: {} to {}, with warnings: {}",
+                        fmt::ago(a.at, now),
+                        fmt::system_version(&a.store_path),
+                        w.lines().last().unwrap_or("")
+                    ),
+                    Ink::Gold,
+                ),
+                (None, None) => (
+                    format!(
+                        "last {what}: {} to {}{}",
+                        fmt::ago(a.at, now),
+                        fmt::system_version(&a.store_path),
+                        if a.reboot_pending {
+                            ", waiting for a reboot"
+                        } else {
+                            ""
+                        }
+                    ),
+                    Ink::Subtle,
+                ),
+            }
         });
 
         div()
@@ -262,8 +284,8 @@ impl Dash {
             .child(top)
             .child(heading("generations"))
             .child(gens)
-            .when_some(last, |d, last| {
-                d.child(div().px(px(8.)).pt(px(4.)).child(caption(last)))
+            .when_some(last, |d, (last, ink)| {
+                d.child(div().px(px(8.)).pt(px(4.)).child(caption(last).ink(ink)))
             })
             .child(div().flex_1())
             .child(

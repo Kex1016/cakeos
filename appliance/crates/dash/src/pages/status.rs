@@ -117,7 +117,9 @@ impl Dash {
         }));
 
         let disks = div().flex().flex_col().gap(px(10.)).px(px(8.)).children(
-            s.disks.iter().filter(|d| d.path == "/").map(|d| {
+            // ctl reports each file system once, named by the first path on it it looked at
+            // (the state directory, then /nix/store); on the appliance that is one disk.
+            s.disks.iter().map(|d| {
                 let used = d.total_bytes.saturating_sub(d.free_bytes);
                 let fraction = if d.total_bytes == 0 {
                     0.
@@ -129,13 +131,20 @@ impl Dash {
                 } else {
                     ProgressState::Running
                 };
-                Progress::new(format!("disk {}", d.path), fraction)
-                    .count(format!(
-                        "{} of {} used",
-                        fmt::bytes(used),
-                        fmt::bytes(d.total_bytes)
-                    ))
-                    .state(state)
+                Progress::new(
+                    if s.disks.len() == 1 {
+                        "disk".to_string()
+                    } else {
+                        format!("disk {}", d.path)
+                    },
+                    fraction,
+                )
+                .count(format!(
+                    "{} of {} used",
+                    fmt::bytes(used),
+                    fmt::bytes(d.total_bytes)
+                ))
+                .state(state)
             }),
         );
 
@@ -173,7 +182,7 @@ impl Dash {
             })
             .child(heading("this machine"))
             .child(disks)
-            .when(!s.disks.iter().any(|d| d.path == "/"), |page| {
+            .when(s.disks.is_empty(), |page| {
                 page.child(narration("The disk could not be read."))
             })
             .child(heading("for nix.conf"))

@@ -108,6 +108,8 @@ impl Demo {
                 at: now - 5 * 86_400,
                 store_path: RUNNING.into(),
                 reboot_pending: false,
+                warning: None,
+                error: None,
             }),
             ..UpdateState::default()
         };
@@ -425,6 +427,8 @@ impl Demo {
                     at: fmt::now(),
                     store_path: manifest.store_path,
                     reboot_pending: mode == Mode::Boot,
+                    warning: None,
+                    error: None,
                 });
                 to(UpdateRan {
                     output: "applied: switched to the new system".into(),
@@ -441,6 +445,8 @@ impl Demo {
                     at: now,
                     store_path: prev,
                     reboot_pending: mode == Mode::Boot,
+                    warning: None,
+                    error: None,
                 });
                 let _ = now_running;
                 drop(inner);

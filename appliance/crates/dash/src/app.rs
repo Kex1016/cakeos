@@ -148,7 +148,6 @@ pub struct Dash {
     pub applying: bool,
     pub tokens: Loaded<TokenList>,
     pub token_subject: Entity<TextInput>,
-    pub token_push: bool,
     pub token_days: usize,
     pub token_error: Option<String>,
     pub backup: Loaded<BackupStatus>,
@@ -228,7 +227,6 @@ impl Dash {
             applying: false,
             tokens: Loaded::default(),
             token_subject,
-            token_push: true,
             token_days: 4,
             token_error: None,
             backup: Loaded::default(),
@@ -600,6 +598,9 @@ impl Dash {
             return;
         }
         self.page = page;
+        // Focus may sit on an element of the old page that is no longer drawn, and then the
+        // window's key bindings (alt+1..6) stop reaching the dashboard.
+        self.pending_focus = Some(self.focus.clone());
         match page {
             Page::Status => self.refresh_status(cx),
             Page::Backups if self.backup.value.is_none() => self.refresh_backup(cx),
@@ -640,18 +641,28 @@ impl Dash {
     fn seed_log(&mut self) {
         let u = &self.update;
         if let Some(a) = &u.last_action {
+            let verb = if a.kind == "rollback" {
+                "rolled back"
+            } else {
+                "updated"
+            };
             self.log.push(LogLine {
                 at: a.at,
-                ink: Ink::Text,
-                text: format!(
-                    "{} to {}",
-                    if a.kind == "rollback" {
-                        "rolled back"
-                    } else {
-                        "updated"
-                    },
-                    fmt::system_version(&a.store_path)
-                ),
+                ink: if a.error.is_some() {
+                    Ink::Love
+                } else if a.warning.is_some() {
+                    Ink::Gold
+                } else {
+                    Ink::Text
+                },
+                text: match (&a.error, &a.warning) {
+                    (Some(_), _) => format!("{} failed", a.kind),
+                    (None, Some(_)) => format!(
+                        "{verb} to {}, with warnings",
+                        fmt::system_version(&a.store_path)
+                    ),
+                    (None, None) => format!("{verb} to {}", fmt::system_version(&a.store_path)),
+                },
             });
         }
         if let Some(m) = &u.available

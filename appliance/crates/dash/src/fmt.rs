@@ -161,7 +161,12 @@ pub fn system_version(store_path: &str) -> String {
             .map(|(i, _)| i + 1)
             .find(|&i| rest[i..].starts_with(|c: char| c.is_ascii_digit()))
         {
-            return rest[ix..].to_string();
+            // Two builds of the same nixpkgs share the version: the store hash tells them apart.
+            return format!(
+                "{} · {}",
+                &rest[ix..],
+                hash.chars().take(7).collect::<String>()
+            );
         }
     }
     hash.chars().take(8).collect()
@@ -233,7 +238,7 @@ mod tests {
             system_version(
                 "/nix/store/0c4m3yd3pbxl2v9m4sl1d4bkjql4c5rx-nixos-system-cakeos-attic-26.05.20261202.e713fda"
             ),
-            "26.05.20261202.e713fda"
+            "26.05.20261202.e713fda · 0c4m3yd"
         );
         assert_eq!(
             system_version("/nix/store/0c4m3yd3pbxl2v9m4sl1d4bkjql4c5rx-something"),

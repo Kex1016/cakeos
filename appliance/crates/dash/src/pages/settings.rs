@@ -504,7 +504,7 @@ impl Dash {
             )
             .child(
                 self.prompt(&f.cache_name, "cache", "attic.cache_name", cells)
-                    .hint("Changing it makes a new, empty cache."),
+                    .hint("Fixed once the cache exists: CI pushes here. Re-run setup for a new cache."),
             )
             .child(
                 self.prompt(&f.allowed_proxy, "proxy", "attic.allowed_proxy", cells)
