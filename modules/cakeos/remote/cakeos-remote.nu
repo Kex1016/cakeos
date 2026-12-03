@@ -182,8 +182,10 @@ def do-return [reason: string] {
     }
 }
 
+# Remote mode for the Mainframe PC: monitors off, SSH only, sleeps when idle. Same as `status`.
 def main [] { main status }
 
+# Enter remote mode, or reset its idle timer when already in it (exits 0 either way).
 def "main start" [--stream, --by: string = "ssh"] {
     setup | ignore
     mkdir (sdir)
@@ -204,6 +206,7 @@ def "main start" [--stream, --by: string = "ssh"] {
     print (if $prev == null { "remote mode on" } else { "already in remote mode; idle timer reset" })
 }
 
+# One idle check: warn the remote sessions, or end them and sleep (cakeos-remote-idle.timer).
 def "main tick" [] {
     let c = (setup)
     if not ((flag) | path exists) { cleanup; return }
@@ -225,6 +228,7 @@ def "main tick" [] {
     }
 }
 
+# Leave remote mode and stay awake (physical input does this through cakeos-remote-end).
 def "main end" [--reason: string = "manual"] {
     setup | ignore
     let was_remote = ((flag) | path exists)
@@ -233,6 +237,7 @@ def "main end" [--reason: string = "manual"] {
     print (if $was_remote { $"remote mode off \(($reason))" } else { "not in remote mode" })
 }
 
+# End the remote sessions and put the PC to sleep (cakeos-return).
 def "main return" [--force, --detached, --reason: string = "manual"] {
     setup | ignore
     if $detached { do-return $reason; return }
@@ -261,6 +266,7 @@ def "main return" [--force, --detached, --reason: string = "manual"] {
     }
 }
 
+# Show the mode, idle time, what keeps the PC awake and the remote sessions.
 def "main status" [--json] {
     let c = (conf)
     if ($c.remote? | default "false") != "true" { error make --unspanned { msg: "remote mode isn't set up on this machine" } }
