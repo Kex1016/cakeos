@@ -78,7 +78,6 @@ jobs:
       ATTIC_ENDPOINT: https://attic.haiiro.moe
       ATTIC_CACHE: cakeos
       RELEASE_TAG: attic-appliance
-      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -116,6 +115,8 @@ jobs:
 
       - name: Look at what is already published
         id: published
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p previous
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir previous \
@@ -171,6 +172,8 @@ jobs:
       # Only after the push: the manifest must never name a path the cache doesn't have.
       - name: Publish appliance.json
         if: steps.token.outputs.push == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           toplevel="${{ steps.published.outputs.toplevel }}"
           rev=$(git rev-parse HEAD)

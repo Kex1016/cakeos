@@ -102,8 +102,8 @@ user. It locks after 5 idle minutes (`ui.idle_lock_minutes`) and on every boot. 
 - **Settings**: every setup field, in seven sections. **Apply** calls `settings.apply`, which
   re-renders the config and restarts only what changed. **Check** is a dry run. Secret fields are
   never shown: an empty secret field keeps the saved value.
-- **Tokens**: list tokens, make a pull or push token (7 days to 2 years), and rotate the signing
-  key (section 7).
+- **Tokens**: list tokens, make a pull token (7 days to 2 years), and rotate the signing key
+  (section 7). Push tokens are made over SSH only (section 8).
 - **Backups**: Litestream status and lag, and **restore**, which asks you to type the cache name.
 - **Updates**: the available build, what changed, and the actions in section 4 and 5.
 - **Power**: restart, shut down, lock.
@@ -238,7 +238,11 @@ CI pushes the appliance to the cache with a push token. It must be a repository 
 `ATTIC_TOKEN` on `Kex1016/cakeos` (Settings → Secrets and variables → Actions).
 
 - Use the push token from the setup Done screen, or make one with
-  `cakeos-attic-ctl token make --subject ci --push`.
+  `cakeos-attic-ctl token make --subject ci --push` over SSH as root. The dashboard only makes
+  pull tokens; ctl refuses a push token to anyone but root.
+- **A push token is root on the appliance.** The appliance installs an update because the cache
+  signed it, and the cache signs whatever a push token uploads. Keep it in the repository secret
+  only, never on a desktop, and rotate the signing key (section 7) if it may have leaked.
 - Without the secret, `flake-update.yml` still builds the appliance, but it neither pushes nor
   publishes `appliance.json`. It prints a warning instead.
 - Set it again after a key rotation (section 7) or a restore onto a new install (section 6).
