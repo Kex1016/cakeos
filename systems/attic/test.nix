@@ -205,7 +205,7 @@ pkgs.testers.runNixOSTest {
                 "--create-cache cakeos --push cakeos --pull cakeos --configure-cache cakeos"
             ).strip()
             proxy.succeed(f"attic login appliance http://${atticIP}:8080 {token}")
-            proxy.succeed("attic cache create --public cakeos")
+            # ctl's bootstrap unit has already made the cache; the push below proves it.
             first = payload("first")
             proxy.succeed(f"attic push cakeos {first}")
             # attic prints the cache info on stderr.
