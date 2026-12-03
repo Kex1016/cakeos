@@ -256,7 +256,11 @@ impl Dash {
                         "last {what}: {} to {}, with warnings: {}",
                         fmt::ago(a.at, now),
                         fmt::system_version(&a.store_path),
-                        w.lines().last().unwrap_or("")
+                        // switch-to-configuration names what failed in a "warning:" line
+                        w.lines()
+                            .find(|l| l.starts_with("warning:"))
+                            .or_else(|| w.lines().find(|l| l.starts_with("Failed")))
+                            .unwrap_or("see the updater's log")
                     ),
                     Ink::Gold,
                 ),
