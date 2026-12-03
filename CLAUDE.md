@@ -195,6 +195,22 @@ import everything unconditionally and let the install-time choice decide.
 - `modules/home/shell/` — nushell + ssh. Nushell is the default login shell
   (`users.defaultUserShell` in `system.nix`, listed in `environment.shells` so the display
   manager lists the user)
+- `modules/cakeos/mainframe.nix` / `mainframe-remote.nix` — both gated on `cakeos.mainframe.enable`.
+  `cakeos.mainframe.wakeOnLan.{enable,interfaces}` arms Wake on LAN on the wired NIC (udev rule,
+  NetworkManager `wake-on-lan`, re-arm before suspend). Remote mode (`cakeos.mainframe.remote.*`):
+  `cakeos-remote` / `cakeos-return` (`modules/cakeos/remote/cakeos-remote.nu`), `awake` and `keep`
+  (`scripts/`, sleep inhibitors), the root helper `cakeos-remote-root` (Python + evdev), and the
+  watch/presleep/resume and user idle/hold/end units. Tailscale SSH is on through
+  `services.tailscale.extraSetFlags`, and the primary user lingers. Builds run nu-check and flake8
+  (R3's `flakeIgnore` replaces flake8's default ignore list, so it spells the defaults out); the
+  wrappers append `/run/current-system/sw/bin` to PATH because NixOS units only get coreutils and
+  systemd. Tests: `python3 -I -m unittest discover -s modules/cakeos/remote -p test_root.py` and
+  `nu modules/cakeos/remote/test_remote.nu`
+- `modules/server/` — server-side Wake on LAN: `nixosModules.wake-mainframe`
+  (`services.wake-mainframe`, writes `/etc/wake-mainframe.conf`) and `packages.wake-mainframe`
+  (`wake-mainframe`: magic packet, wait for Tailscale, then `cakeos-remote start` over SSH; its
+  default `remoteCommand` is `/run/current-system/sw/bin/cakeos-remote`). Tests:
+  `nix build .#wake-mainframe.tests.script`; module cases in `modules/server/tests/module.nix`
 - `modules/home/xdg/` — XDG user directories
 - `modules/home/editor/cakevim.nix` — CakeVim: Neovim through upstream nvf's Home Manager
   module (`programs.nvf`, the `nvf` input, `git+https` like hecate), set up after NvChad:
