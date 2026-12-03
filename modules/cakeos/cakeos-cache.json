@@ -1,6 +1,6 @@
 {
     "url": "https://attic.haiiro.moe/cakeos",
     "publicKey": "cakeos:YT2vPHhA+R6JUREc4X8PYPgkzswRbCra2g/risqzCMI=",
-    "servesCachyosKernel": false,
+    "servesCachyosKernel": true,
     "comment": "CakeOS's own binary cache, filled by .github/workflows/flake-update.yml. publicKey is what `attic cache info cakeos` prints; machines and the installer use the cache while it is set. Set servesCachyosKernel to true once CI has pushed a desktop with the CachyOS kernel: machines then stop using cache.xinux.uz. Read by modules/cakeos/substituters.nix, systems/cakeos/configuration.nix, systems/installer/backend.sh and the workflow."
 }
