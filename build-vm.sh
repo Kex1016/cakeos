@@ -69,6 +69,31 @@ trap cleanup EXIT INT TERM
 echo "Copying flake to temporary workspace..."
 with_tool rsync rsync -a --exclude=".git" --exclude="result" --exclude="*.qcow2" . "$TEMP_DIR/"
 
+# The Attic appliance (systems/attic, systems/attic-installer). Both build the appliance's
+# installer ISO and appliance/tests/e2e.py, then:
+#   attic      boot the ISO in a window shaped like the Proxmox VM (q35, OVMF, 4 cores,
+#              3 GiB, VirtIO SCSI disk, VirtIO-GPU at 1280x800), with a Garage S3 on the host
+#              for the Storage step; its address and keys are printed before the VM starts
+#   attic-e2e  the end-to-end test, headless: install from answers, boot, unlock the
+#              dashboard, screenshot every page, apply a fake update and roll it back.
+#              Results (report.json, logs, screens/) in ./attic-e2e-out (ATTIC_E2E_OUT)
+# Without /dev/kvm QEMU emulates the CPU: it works, many times slower.
+if [ "$TARGET" = "attic" ] || [ "$TARGET" = "attic-e2e" ]; then
+    pushd "$TEMP_DIR" > /dev/null
+    echo "Building the Attic installer ISO, the appliance, a fake update and the test driver..."
+    nix build --impure -o result-attic --expr \
+        "(import ./appliance/tests { flake = builtins.getFlake \"path:$TEMP_DIR\"; }).e2e"
+    if [ "$TARGET" = "attic" ]; then
+        ./result-attic/bin/cakeos-attic-e2e --interactive --work "$TEMP_DIR/attic" \
+            --display "${ATTIC_VM_DISPLAY:-sdl}"
+    else
+        OUT="${ATTIC_E2E_OUT:-$CURRENT_DIR/attic-e2e-out}"
+        echo "Running the end-to-end test; results in $OUT"
+        ./result-attic/bin/cakeos-attic-e2e --work "$TEMP_DIR/attic" --out "$OUT"
+    fi
+    exit $?
+fi
+
 # Targets other than `installer` name a desktop environment; there is a single
 # generic host config and the preset picks which desktop it builds.
 if [ "$TARGET" != "installer" ]; then

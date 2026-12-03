@@ -1,8 +1,12 @@
 name: Build and Release ISO
 
-# Builds the installer ISO and publishes it as a GitHub release: on a pushed `v*` tag (the
-# release is named after it), or by hand with an optional tag. Fetching the private inputs
-# (hecate, hecate-greetd) needs the FLAKE_INPUTS_TOKEN secret, as for flake-update.yml.
+# Builds the installer ISOs and publishes them as one GitHub release: on a pushed `v*` tag (the
+# release is named after it), or by hand with an optional tag. Two ISOs:
+#   desktop  the CakeOS installer (nixosConfigurations.installer)
+#   attic    the Attic appliance installer (nixosConfigurations.cakeos-attic-installer), which
+#            embeds the appliance system, so it installs without a network
+# By hand, `isos` picks which to build. hecate and hecate-greetd are public; the
+# FLAKE_INPUTS_TOKEN secret is only used when it is set, to lift GitHub's rate limit on fetches.
 on:
   push:
     tags: ["v*"]
@@ -12,20 +16,71 @@ on:
         description: 'Tag name for the release (e.g., v1.0.0). If empty, a timestamp-based tag will be used.'
         required: false
         default: ''
+      isos:
+        description: 'Which ISOs to build.'
+        type: choice
+        options: [both, desktop, attic]
+        default: both
 
 permissions:
   contents: write
   actions: write
 
 jobs:
-  build:
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      tag_name: ${{ steps.prepare.outputs.tag_name }}
+      matrix: ${{ steps.prepare.outputs.matrix }}
+    steps:
+      # One tag for every job, decided once: a timestamp taken per job would differ.
+      - name: Decide the tag and the ISOs
+        id: prepare
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag_name }}
+          INPUT_ISOS: ${{ github.event.inputs.isos }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then
+            TAG_NAME="$REF_NAME"
+          else
+            TAG_NAME="$INPUT_TAG"
+          fi
+          if [ -z "$TAG_NAME" ]; then
+            TAG_NAME="v$(date +'%Y.%m.%d-%H%M')"
+          fi
+          desktop='{"iso":"desktop","attr":"installer"}'
+          attic='{"iso":"attic","attr":"cakeos-attic-installer"}'
+          case "${INPUT_ISOS:-both}" in
+            desktop) matrix="[$desktop]" ;;
+            attic) matrix="[$attic]" ;;
+            *) matrix="[$desktop,$attic]" ;;
+          esac
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build ${{ matrix.iso }} ISO
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/share/boost /usr/local/share/powershell /usr/share/swift
+          sudo docker image prune --all --force || true
+          df -h /
+
       - name: Install Nix
-        uses: cachix/install-nix-action@v26
+        uses: cachix/install-nix-action@v31
         with:
           nix_path: nixpkgs=channel:nixos-unstable
           extra_nix_config: |
@@ -35,40 +90,52 @@ jobs:
         uses: DeterminateSystems/magic-nix-cache-action@v13
 
       - name: Build ISO
-        run: nix build .#nixosConfigurations.installer.config.system.build.isoImage
+        run: nix build --print-build-logs .#nixosConfigurations.${{ matrix.attr }}.config.system.build.isoImage
 
-      - name: Prepare Release
-        id: prepare
+      - name: Stage the ISO
+        id: stage
+        env:
+          TAG_NAME: ${{ needs.prepare.outputs.tag_name }}
         run: |
+          mkdir -p dist
           ISO_PATH=$(ls result/iso/*.iso)
-          ISO_NAME=$(basename $ISO_PATH)
-          
-          if [ "${{ github.ref_type }}" = "tag" ]; then
-            TAG_NAME="${{ github.ref_name }}"
+          # The desktop ISO keeps the name nixpkgs gives it; the appliance's carries the tag so
+          # the two never share a file name.
+          if [ "${{ matrix.iso }}" = "attic" ]; then
+            ISO_NAME="cakeos-attic-installer-${TAG_NAME}.iso"
           else
-            TAG_NAME="${{ github.event.inputs.tag_name }}"
+            ISO_NAME=$(basename "$ISO_PATH")
           fi
-          if [ -z "$TAG_NAME" ]; then
-            TAG_NAME="v$(date +'%Y.%m.%d-%H%M')"
-          fi
-          
-          echo "iso_path=$ISO_PATH" >> $GITHUB_OUTPUT
-          echo "iso_name=$ISO_NAME" >> $GITHUB_OUTPUT
-          echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+          cp "$ISO_PATH" "dist/$ISO_NAME"
+          echo "iso_name=$ISO_NAME" >> "$GITHUB_OUTPUT"
+          ls -lh dist
 
       - name: Upload ISO as Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.prepare.outputs.iso_name }}
-          path: ${{ steps.prepare.outputs.iso_path }}
+          name: iso-${{ matrix.iso }}
+          path: dist/${{ steps.stage.outputs.iso_name }}
           retention-days: 1
+          # An ISO is already compressed.
+          compression-level: 0
+
+  release:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the ISOs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: iso-*
+          path: dist
+          merge-multiple: true
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.prepare.outputs.tag_name }}
-          name: Release ${{ steps.prepare.outputs.tag_name }}
-          files: ${{ steps.prepare.outputs.iso_path }}
+          tag_name: ${{ needs.prepare.outputs.tag_name }}
+          name: Release ${{ needs.prepare.outputs.tag_name }}
+          files: dist/*.iso
           draft: false
           prerelease: false
         env:

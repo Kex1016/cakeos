@@ -7,6 +7,12 @@ name: Update flake inputs
 #
 # hecate and hecate-greetd are public, so no extra token is needed. The commit itself is pushed
 # with the workflow's own token, which doesn't start another run.
+#
+# After the update, the `appliance` job builds the Attic appliance system from main (the lock
+# commit included), pushes it to our Attic cache and publishes appliance.json for the
+# appliance's updater (see .github/appliance/ and docs/plans/attic-appliance.md). It needs the
+# ATTIC_TOKEN repository secret (a push token for the `cakeos` cache); without it the system is
+# only built, nothing is pushed or announced.
 
 on:
   push:
@@ -17,17 +23,25 @@ on:
   repository_dispatch:
     types: [flake-input-updated]
   workflow_dispatch:
+    inputs:
+      force_appliance:
+        description: 'Build, push and publish the appliance even if its store path is already published.'
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
-concurrency:
-  group: flake-update
-  cancel-in-progress: false
-
+# Each job has its own queue (rather than the workflow having one): a long appliance build must
+# not hold up the next lock update, and either one only ever needs its newest pending run.
 jobs:
   update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: flake-update
+      cancel-in-progress: false
     # Only ever main: scheduled and dispatched runs use the default branch, a push filter alone
     # wouldn't stop a manual run on another branch.
     if: github.ref == 'refs/heads/main'
@@ -47,3 +61,137 @@ jobs:
       - name: Update and report
         id: update
         run: bash .github/flake-update/update.sh
+
+  appliance:
+    # main as the update job left it, whether or not it changed the lock, and even when the
+    # update job failed (a broken preset says nothing about the appliance, which uses plain nixpkgs).
+    needs: update
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    concurrency:
+      group: attic-appliance
+      cancel-in-progress: false
+    env:
+      ATTIC_ENDPOINT: https://attic.haiiro.moe
+      ATTIC_CACHE: cakeos
+      RELEASE_TAG: attic-appliance
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # The same trimming hecate's CI does: the closure plus its build leaves little room on
+      # a stock runner.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/share/boost /usr/local/share/powershell /usr/share/swift
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+            accept-flake-config = false
+            min-free = 2147483648
+            max-free = 8589934592
+
+      # The appliance is the same system on every install, and a commit that doesn't change it
+      # must not change its store path (that is what the updater alerts on). A revision in the
+      # system would make every commit an update.
+      - name: Check the system has no configurationRevision
+        run: |
+          rev=$(nix eval --json .#nixosConfigurations.cakeos-attic.config.system.configurationRevision)
+          if [ "$rev" != "null" ]; then
+            echo "::error title=configurationRevision is set::cakeos-attic must not record the commit ($rev); every commit would look like an update."
+            exit 1
+          fi
+
+      - name: Look at what is already published
+        id: published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p previous
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir previous \
+            --pattern appliance.json --pattern appliance-closure.json || echo "Nothing published yet."
+          toplevel=$(nix eval --raw .#nixosConfigurations.cakeos-attic.config.system.build.toplevel.outPath)
+          echo "This commit's system: $toplevel"
+          echo "toplevel=$toplevel" >> "$GITHUB_OUTPUT"
+          published=$(jq -r '.store_path // ""' previous/appliance.json 2>/dev/null || true)
+          echo "Published system:     ${published:-none}"
+          if [ "$toplevel" = "$published" ] && [ -s previous/appliance-closure.json ] \
+              && [ "${{ inputs.force_appliance }}" != "true" ]; then
+            echo "The published appliance is already this system; nothing to do."
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Without the token (a fork, or before the cache exists) the build still runs, so a
+      # broken appliance shows here, but nothing is pushed or announced.
+      - name: Check for the push token
+        id: token
+        if: steps.published.outputs.current != 'true'
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
+        run: |
+          if [ -n "$ATTIC_TOKEN" ]; then
+            echo "push=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=No ATTIC_TOKEN::The appliance is built but not pushed or published."
+            echo "push=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the appliance system
+        if: steps.published.outputs.current != 'true'
+        run: |
+          nix build --no-link --print-build-logs \
+            .#nixosConfigurations.cakeos-attic.config.system.build.toplevel
+          nix path-info -S "${{ steps.published.outputs.toplevel }}"
+
+      - name: Push to the cache
+        if: steps.token.outputs.push == 'true'
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
+        run: |
+          # The attic client from the flake's own nixpkgs. The token is only ever in this step's
+          # environment and the client's config on this runner; neither is printed.
+          attic=$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#attic-client)
+          export PATH="$attic/bin:$PATH"
+          attic login --set-default "$ATTIC_CACHE" "$ATTIC_ENDPOINT" "$ATTIC_TOKEN" > /dev/null
+          # Paths cache.nixos.org already has are skipped by the client; the rest is ours.
+          attic push "$ATTIC_CACHE" "${{ steps.published.outputs.toplevel }}"
+
+      # Only after the push: the manifest must never name a path the cache doesn't have.
+      - name: Publish appliance.json
+        if: steps.token.outputs.push == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          toplevel="${{ steps.published.outputs.toplevel }}"
+          rev=$(git rev-parse HEAD)
+          mkdir -p publish
+          python3 .github/appliance/closure.py snapshot "$toplevel" > publish/appliance-closure.json
+          python3 .github/appliance/closure.py manifest --toplevel "$toplevel" --rev "$rev" \
+            --repo "$GITHUB_REPOSITORY" --previous previous/appliance-closure.json \
+            > publish/appliance.json
+          cat publish/appliance.json | jq '{rev, store_path, date, kernel_changed, packages: (.changed_packages | length)}'
+          # A rolling release: its assets are replaced, never versioned. Not marked latest,
+          # so it doesn't stand in for the installer ISO releases.
+          notes="The appliance system the Attic appliance's updater follows. CI replaces the assets whenever the system changes.
+
+          Current: ${toplevel} from ${rev}."
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
+            || gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target main \
+              --latest=false --title "Attic appliance (rolling)" --notes "$notes"
+          # The closure first, the manifest last: the manifest is what appliances read.
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            publish/appliance-closure.json publish/appliance.json
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --notes "$notes"

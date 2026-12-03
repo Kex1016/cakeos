@@ -1,0 +1,29 @@
+[package]
+name = "cakeos-attic-update"
+description = "Update check, Discord alerts and apply/rollback for the CakeOS Attic appliance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "cakeos_attic_update"
+
+[[bin]]
+name = "cakeos-attic-update"
+path = "src/main.rs"
+
+[dependencies]
+cakeos-attic-settings = { path = "../settings" }
+clap = { version = "4.6.10", features = ["derive"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+thiserror = "2.0.21"
+ureq = { version = "3", default-features = false, features = ["rustls", "json"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

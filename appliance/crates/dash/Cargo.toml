@@ -1,0 +1,27 @@
+[package]
+name = "cakeos-attic-dash"
+description = "The CakeOS Attic appliance's dashboard: status, settings, tokens, backups, updates and power, behind a PIN"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+# The pinned gpui (through haiiro-gpui) needs 1.98.
+rust-version = "1.98"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "cakeos-attic-dash"
+path = "src/main.rs"
+
+[dependencies]
+# gpui comes from the kit (`haiiro_gpui::gpui`), so its pin lives in one place.
+haiiro-gpui = { path = "../haiiro-gpui" }
+cakeos-attic-ctl = { path = "../ctl" }
+cakeos-attic-settings = { path = "../settings" }
+cakeos-attic-update = { path = "../update" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+async-channel = "2"
