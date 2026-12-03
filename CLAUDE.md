@@ -356,13 +356,26 @@ build/install-time tooling that must run before nushell is on the target.
   branch moves), and by hand. Runs `.github/flake-update/update.sh`: `nix flake update`, and
   only when an input changed, evaluates every `gen-presets/` desktop before and after with
   `inspect.nix` (installed packages by name/version; every enabled `*.enable` and the
-  `*.package` of every enabled module) and commits `flake.lock` as
+  `*.package` of every enabled module) and writes the commit for `flake.lock` as
   "chore(flake): updated X inputs, Y packages and Z options", with the inputs, packages, options and new
   evaluation warnings in the body (`report.py`). An update that stops a preset from evaluating
   is not committed. `inspect.nix` only walks into modules whose `enable` is on, skips hidden
   (renamed) options and `hardware.nvidia`: unset defaults of other modules can fail in ways
   `tryEval` can't catch. If it still fails, the script checks the system's `drvPath` instead
   and reports that preset without details.
+  Before that, `kernel-gate.sh` holds back `nix-cachyos-kernel` for the run when the new
+  CachyOS kernel is in neither lantian's cache nor xinux's (a kernel nobody has is a
+  multi-hour compile). `update.sh` doesn't commit: it hands the lock to the `desktops` job,
+  one runner per preset, which builds the system with `cakeos.kernel = "cachyos"` and pushes
+  it to the Attic cache (`.github/cache/build.sh`; `unfree.nix` + `push-list.py` leave out
+  non-redistributable packages and what only they bring in). `desktops` runs on every
+  trigger, lock change or not, and skips a preset whose system is already in the cache. The
+  `commit` job (`commit.sh`) commits the lock only after every preset was pushed, then the
+  `appliance` job runs. The whole workflow is one concurrency group.
+- The cache's URL and public key are in `modules/cakeos/cakeos-cache.json`, read by
+  `substituters.nix` (machines and the installer ISO), the workflow, `backend.sh` and
+  `systems/cakeos/configuration.nix`. Its `servesCachyosKernel` switch drops `cache.xinux.uz`
+  from CachyOS machines and installs; turn it on once CI has pushed a CachyOS desktop.
 - hecate and hecate-greetd are public, so neither workflow needs a token for them.
 
 ### The Attic appliance (`systems/attic*/`, `appliance/`)
