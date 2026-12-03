@@ -1,0 +1,22 @@
+# name                 arguments after --demo
+lock                   --page lock
+status                 --page status
+settings-machine       --page settings --section machine
+settings-access        --page settings --section access
+settings-storage       --page settings --section storage
+settings-attic         --page settings --section attic
+settings-backups       --page settings --section backups
+settings-updates       --page settings --section updates
+settings-console       --page settings --section console
+settings-errors        --page settings --then apply-errors
+tokens                 --page tokens
+token-made             --page tokens --then token
+token-rotate           --page tokens --then rotate
+backups                --page backups
+backup-restore         --page backups --then restore
+updates                --page updates
+update-confirm         --page updates --then update
+update-applied         --page updates --then update-run
+rollback-confirm       --page updates --then rollback
+power                  --page power
+power-confirm          --page power --then power

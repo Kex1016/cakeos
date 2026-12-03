@@ -728,6 +728,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "cakeos-attic-dash"
+version = "0.1.0"
+dependencies = [
+ "async-channel",
+ "cakeos-attic-ctl",
+ "cakeos-attic-settings",
+ "cakeos-attic-update",
+ "haiiro-gpui",
+ "log",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "cakeos-attic-settings"
 version = "0.1.0"
 dependencies = [
