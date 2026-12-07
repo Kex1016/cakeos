@@ -25,3 +25,5 @@ Every focused window was `foot` in the first sample of each run (the terminal th
 script), then the game.
 
 View + Menu test (David, by hand, no script): pressing both buttons on a game, the game receives both.
+
+`browser-plain-rerun.txt`: Zen restarted with one plain tab, focused: only `steam` holds `event30`; Zen holds no pad node.
