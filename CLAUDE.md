@@ -377,6 +377,13 @@ build/install-time tooling that must run before nushell is on the target.
   `systems/cakeos/configuration.nix`. Its `servesCachyosKernel` switch drops `cache.xinux.uz`
   from CachyOS machines and installs; turn it on once CI has pushed a CachyOS desktop.
 - hecate and hecate-greetd are public, so neither workflow needs a token for them.
+- `build.sh` also pushes crane's dependency builds (`<crate>-deps-<version>`) from the system's
+  build graph: no closure holds them, and with them cached a hecate commit that leaves
+  `Cargo.lock` alone only compiles hecate's own crates. `release.yml` pulls from the cache too.
+- hecate's and hecate-greetd's own CI pull from and push to the same `cakeos` cache (their
+  `ATTIC_TOKEN` secrets), once against their own lock and once against cakeos main's locked
+  nixpkgs (and hecate), so what they push is what this repository's systems and
+  `./hecate-vm.sh` build. Their flakes carry the cache as `nixConfig`.
 
 ### The Attic appliance (`systems/attic*/`, `appliance/`)
 

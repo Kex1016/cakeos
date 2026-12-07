@@ -56,6 +56,18 @@ nix eval --impure --json --no-write-lock-file "$flake" --apply "import $HERE/unf
 echo "Not pushed (not redistributable):"
 sed 's/^/  /' "$WORK/unfree"
 python3 "$HERE/push-list.py" "$toplevel" "$WORK/unfree" > "$WORK/push"
+# crane's dependency builds (`<crate>-deps-<version>`: hecate, the native shell) are build-time
+# only, so no closure holds them; with them cached, a hecate commit that leaves Cargo.lock
+# alone compiles only hecate's own crates, here and in a local `./hecate-vm.sh`. Pushed with
+# their closure (redistributable: crates.io sources and the Rust toolchain).
+drv=$(nix eval --raw --no-write-lock-file "$flake.config.system.build.toplevel.drvPath")
+{ nix-store -qR "$drv" | grep -E -- '-deps-[0-9][^/]*\.drv$' | grep -v -- '-cargo-' || true; } \
+    | xargs -r nix-store -q --outputs \
+    | while read -r path; do
+        if nix-store --check-validity "$path" 2> /dev/null; then echo "$path"; fi
+    done > "$WORK/deps"
+echo "Dependency builds:"
+sed 's/^/  /' "$WORK/deps"
 
 attic=$(nix build --no-link --print-out-paths --no-write-lock-file --inputs-from "path:$ws" nixpkgs#attic-client)
 export PATH="$attic/bin:$PATH"
@@ -63,6 +75,7 @@ export PATH="$attic/bin:$PATH"
 push() {
     attic login --set-default ci "$ATTIC_ENDPOINT" "$ATTIC_TOKEN" > /dev/null \
         && attic push --no-closure --stdin "ci:$ATTIC_CACHE" < "$WORK/push" \
+        && { [ ! -s "$WORK/deps" ] || attic push --stdin "ci:$ATTIC_CACHE" < "$WORK/deps"; } \
         && attic push --no-closure "ci:$ATTIC_CACHE" "$toplevel"
 }
 if push; then
