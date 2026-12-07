@@ -33,7 +33,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | Task | Wave | What | State | Branch | PR | Hand-back / review |
 | --- | --- | --- | --- | --- | --- | --- |
 | N0 | 0 | Baseline of today's shell | not started |  |  |  |
-| N1 | 0 | Two-toolkit spike on hecate | not started |  |  |  |
+| N1 | 0 | Two-toolkit spike on hecate | in progress | hecate `native/toolkit-spike` |  |  |
 | R0 | 0 | Review of the spike | not started |  |  | `reviews/R0.md` |
 | N2 | 1 | Kit (haiiro-gpui or haiiro-iced) | not started |  |  |  |
 | N3 | 1 | Shell core | not started |  |  |  |
