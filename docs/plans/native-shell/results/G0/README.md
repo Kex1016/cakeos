@@ -23,3 +23,5 @@ Analysis: [`../../handbacks/G0.md`](../../handbacks/G0.md).
 
 Every focused window was `foot` in the first sample of each run (the terminal that started the
 script), then the game.
+
+View + Menu test (David, by hand, no script): pressing both buttons on a game, the game receives both.
