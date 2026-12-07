@@ -40,6 +40,8 @@ If David goes ahead, this file becomes `docs/plans/native-shell.md` next to
   option.
 - **N1's bar**: as proposed. **Shell menu and chords**: the proposed defaults (part 8).
   **Mouse-look in gamescope**: keep the lock, with Mod+Escape to release it.
+  **Mouse-only game focused**: a pad press stays out of gamepad mode; View + Menu still opens
+  the shell menu.
 - **Shell button**: View + Menu pressed together (tap = home or the shell menu over a game, hold =
   square menu). The Guide/Xbox button stays Steam's.
 - **Toolkit**: David leans to iced ("way more fleshed out") but sees gpui's head start. N1
@@ -269,7 +271,12 @@ before the gamepad tasks start.
 
 **Gamepad mode (no game using the pad).**
 
-- **Enter** on any pad input; **leave** on mouse input or a key press outside the shell's own
+- **Enter** on any pad input while no game window is focused. A focused game that doesn't use
+  the pad (a mouse-only game) keeps the desktop out of gamepad mode: pad presses do nothing
+  there except View + Menu, which still opens the shell menu over it. The next pad press after
+  the game loses focus enters gamepad mode (David, 2026-12-07). A "game window" is one the
+  owner check would count (a known game process, `gamepad.games`, or the fullscreen fallback).
+- **Leave** on mouse input or a key press outside the shell's own
   text fields (as consoles and Steam's Big Picture do), or when a game starts using the pad.
   Typing on the keyboard into a shell text field (launcher search, Wi-Fi password, games
   filter) keeps gamepad mode: there is no on-screen keyboard (David, 2026-12-07).
@@ -654,10 +661,7 @@ script where we have them.
 
 ## Open questions for David
 
-Answered 2026-12-07: goal, toolkit tie-break, scope, Python, CI cost, Alt+Tab, N1's bar, the default shell menu and chords, the mouse-look lock (see Decided).
-
-1. Gamepad mode leaves on keyboard or mouse input. Should a pad press while a game is focused
-   but *not* using the pad (a mouse-only game) switch the desktop into gamepad mode, or stay out?
+All answered 2026-12-07 (see Decided). None open.
 
 ## Checklist
 

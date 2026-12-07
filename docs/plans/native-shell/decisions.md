@@ -40,3 +40,6 @@ the same commit when it moves the plan.
   +Y mic mute. All remappable.
 - **Mouse-look in Steam in gamescope**: keep gamescope's lock while a game hides its cursor,
   Mod+Escape releases it (David left it to the recommendation; not a priority for him).
+- **Mouse-only game focused**: a pad press does not switch the desktop into gamepad mode over
+  it; View + Menu still opens the shell menu. Gamepad mode starts on the next pad press once
+  the game is no longer focused.
