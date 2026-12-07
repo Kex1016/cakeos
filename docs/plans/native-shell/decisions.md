@@ -34,3 +34,9 @@ the same commit when it moves the plan.
 - **Toolkit**: David leans to iced ("way more fleshed out") but sees gpui's head start. N1
   decides by the numbers; the plan's recommendation has the tie-break (iced on a tie).
 - **Go ahead**: open the plan PR and keep the progress in git (this folder).
+- **N1's bar**: as proposed in the plan.
+- **Shell menu and chords**: menu = screenshot, record, volume, mic mute, Game Mode, notifications,
+  quit game (hold A), session; chords = View+Menu+RB screenshot, +LB record, +Up/Down volume,
+  +Y mic mute. All remappable.
+- **Mouse-look in Steam in gamescope**: keep gamescope's lock while a game hides its cursor,
+  Mod+Escape releases it (David left it to the recommendation; not a priority for him).

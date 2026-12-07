@@ -38,6 +38,8 @@ If David goes ahead, this file becomes `docs/plans/native-shell.md` next to
   from the controller home runs in that session's Steam (desktop Steam is closed first). It
   always starts Steam's SteamOS mode, with shims for the SteamOS helpers; Decky Loader is an
   option.
+- **N1's bar**: as proposed. **Shell menu and chords**: the proposed defaults (part 8).
+  **Mouse-look in gamescope**: keep the lock, with Mod+Escape to release it.
 - **Shell button**: View + Menu pressed together (tap = home or the shell menu over a game, hold =
   square menu). The Guide/Xbox button stays Steam's.
 - **Toolkit**: David leans to iced ("way more fleshed out") but sees gpui's head start. N1
@@ -438,7 +440,10 @@ centre cancels. The eight cells are `gamepad.square` in the config (any panel or
 defaults: home, launcher, quick panel, notifications, media, window picker, screenshot, session.
 
 **8. Over a game: shell menu and chords.** Unchanged from above: `gamepad.binds` maps the shell
-button and chords to actions; the shell menu takes the pad with `EVIOCGRAB` while open. Guide is
+button and chords to actions; the shell menu takes the pad with `EVIOCGRAB` while open.
+Defaults (David, 2026-12-07), all remappable: the shell menu has screenshot, record a clip,
+volume, mic mute, Game Mode, notifications, quit game (hold A) and session; the chords are
+View+Menu+RB screenshot, View+Menu+LB record, View+Menu+Up/Down volume, View+Menu+Y mic mute. Guide is
 Steam's unless `gamepad.button = "guide"`.
 
 **9. Text input in pad mode: the keyboard, no on-screen keyboard** (David, 2026-12-07). A
@@ -459,7 +464,9 @@ buttons and which program holds it right now (handy when detection guesses wrong
 "gamepad": {
   "enable": true,
   "button": "view+menu",
-  "binds": { "View+Menu": "menu", "View+Menu+RB": "screenshot", "View+Menu+Up": "volume +5" },
+  "binds": { "View+Menu": "menu", "View+Menu+RB": "screenshot", "View+Menu+LB": "record",
+             "View+Menu+Up": "volume +5", "View+Menu+Down": "volume -5", "View+Menu+Y": "mic-mute" },
+  "menu": ["screenshot", "record", "volume", "mic-mute", "gamemode", "notifications", "quit-game", "session"],
   "square": ["home", "launcher", "quick", "notifications", "media", "windows", "screenshot", "session"],
   "games": ["retroarch"], "ignore": ["antimicrox"],
   "art": { "dither": true },
@@ -514,8 +521,8 @@ on. It doesn't need the native shell, so it can ship before any of the waves (G9
   out of the window and onto another output freely. gamescope locks the pointer only while a
   game inside hides its cursor (mouse-look). For that case hecate gets a window rule field,
   `pointer_lock = "allow" | "deny"`, and a bind (default Mod+Escape) that releases an active
-  lock until you click back in. The shipped rule keeps `allow`, so mouse-look works (open
-  question 4).
+  lock until you click back in. The shipped rule keeps `allow`, so mouse-look works (David,
+  2026-12-07).
 - *Games started from the controller home* (David, 2026-12-07) always run in this session's
   Steam, via `hecate-steam --run <appid>`:
   - gamescope session already up: hand the game to its Steam (`steam steam://rungameid/<appid>`
@@ -617,7 +624,7 @@ those. David gets a short summary of each review.
 
 Fable is used once (N2). Haiku only for docs (N17).
 
-### N1's bar (a recommendation)
+### N1's bar (agreed by David, 2026-12-07)
 
 On headless hecate with lavapipe at 1920x1080, release build; David's PC numbers from N0's
 script where we have them.
@@ -647,15 +654,10 @@ script where we have them.
 
 ## Open questions for David
 
-Answered 2026-12-07: goal, toolkit tie-break, scope, Python, CI cost, Alt+Tab (see Decided).
+Answered 2026-12-07: goal, toolkit tie-break, scope, Python, CI cost, Alt+Tab, N1's bar, the default shell menu and chords, the mouse-look lock (see Decided).
 
-1. Is N1's bar above right?
-2. Which actions should the default binds and the shell menu have?
-3. Gamepad mode leaves on keyboard or mouse input. Should a pad press while a game is focused
+1. Gamepad mode leaves on keyboard or mouse input. Should a pad press while a game is focused
    but *not* using the pad (a mouse-only game) switch the desktop into gamepad mode, or stay out?
-4. **Steam in gamescope, mouse-look**: when a game inside hides its cursor, gamescope locks the
-   pointer so mouse-look works; Mod+Escape releases it. Keep that (recommended), or never allow
-   a lock (`pointer_lock = "deny"`, the pointer can always leave, but mouse-look games break)?
 
 ## Checklist
 
