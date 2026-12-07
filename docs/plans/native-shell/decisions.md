@@ -1,0 +1,36 @@
+# Native shell: decisions
+
+David's decisions, newest last. Add an entry the day a decision is made, and change the plan in
+the same commit when it moves the plan.
+
+## 2026-12-04
+
+- Weigh a fully native shell (no QML, no Quickshell): plan written, not committed until he had
+  read it.
+- Gamepad: Xbox 360/One, a small set of system functions with remappable controls.
+
+## 2026-12-07
+
+- **Goal**: all of it: speed, memory and maintainability.
+- **Scope**: "no QML" covers **hecate-greetd** and the **CakeOS GUI installer** too.
+- **CI cost**: 8 to 10 more minutes in the hecate desktop job on a rustc bump is fine.
+- **Python helpers**: kept as subprocesses unless they carry a real drawback. Here, two of them
+  do: the image scripts (`thumbgen.py`, `find_regions.py`, `text_color.py`) are what pull numpy
+  and opencv into the closure (hundreds of MB) and pay Python's start-up per call, so they move
+  to Rust (`image` crate). The Claude hook and bridge (run by Claude Code itself), CalDAV, the
+  lyrics fetcher and the iCloud token helper stay Python.
+- **Alt+Tab**: either is fine, so it moves into hecate, next to the Mod+W overview: the previews
+  are already there and the shell needs no screencopy for it.
+- **Gamepad (later the same day)**: game sources are Steam and desktop entries only (no Heroic
+  or Lutris). No on-screen keyboard: in gamepad mode a shell text field takes the real keyboard
+  and the shell stays in gamepad mode. Cover art: only the focused cover keeps its colours.
+- **Steam in gamescope**: a small app runs Steam's big-screen UI fullscreen in gamescope using
+  hecate's IPC; the mouse is captured but not locked to the window. Every Steam game started
+  from the controller home runs in that session's Steam (desktop Steam is closed first). It
+  always starts Steam's SteamOS mode, with shims for the SteamOS helpers; Decky Loader is an
+  option.
+- **Shell button**: View + Menu pressed together (tap = home or the shell menu over a game, hold =
+  square menu). The Guide/Xbox button stays Steam's.
+- **Toolkit**: David leans to iced ("way more fleshed out") but sees gpui's head start. N1
+  decides by the numbers; the plan's recommendation has the tie-break (iced on a tie).
+- **Go ahead**: open the plan PR and keep the progress in git (this folder).

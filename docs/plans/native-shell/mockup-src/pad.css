@@ -1,0 +1,96 @@
+/* Gamepad mode additions for the haiiro shell mockups (proposal, 2026-12-07).
+   Everything is the desktop's haiiro at couch distance: the 8x16 face at 2x (32px), one column,
+   focus a 3px rose frame with the rose » in front, controller glyphs in the corner. */
+
+.pad { font-size: 32px; line-height: 1.15; }
+.pad .sm { font-size: 16px; }
+.pad .md { font-size: 24px; }
+
+/* Controller glyphs: square keycaps, face buttons in their haiiro ink (A foam, B love, X pine, Y gold) */
+.pg { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 6px; border: 2px solid var(--color-subtle); font-size: 16px; line-height: 1; color: var(--color-text); background: var(--color-base); box-sizing: border-box; white-space: nowrap; }
+.pg.a { border-color: var(--color-foam); color: var(--color-foam); }
+.pg.b { border-color: var(--color-love); color: var(--color-love); }
+.pg.x { border-color: var(--color-pine); color: var(--color-pine); }
+.pg.y { border-color: var(--color-gold); color: var(--color-gold); }
+.pg.guide { border-radius: 0; border-color: var(--color-iris); color: var(--color-iris); }
+.pg.big { min-width: 48px; height: 48px; font-size: 24px; border-width: 3px; }
+
+/* The hint strip every pad overlay has at its foot */
+.hints { display: flex; gap: 40px; align-items: center; font-size: 16px; color: var(--color-subtle); }
+.hints > span { display: inline-flex; gap: 10px; align-items: center; }
+
+/* Pad tiles and rows: big targets, focus is a rose frame */
+.tile { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 2px solid var(--ink-hairline); background: var(--color-surface); box-sizing: border-box; }
+.tile.focus { border: 3px solid var(--color-rose); padding: 15px; }
+.tile.focus::before { content: "\00bb"; position: absolute; left: -32px; top: 50%; transform: translateY(-50%); color: var(--color-rose); font-size: 32px; }
+.prow { display: flex; align-items: center; gap: 20px; min-height: 64px; padding: 0 20px; border: 2px solid transparent; box-sizing: border-box; }
+.prow .grow { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.prow .meta { font-size: 16px; color: var(--ink-muted); white-space: nowrap; }
+.prow.focus { border: 3px solid var(--color-rose); background: var(--color-overlay); }
+.prow.focus::before { content: "\00bb"; color: var(--color-rose); margin-left: -8px; }
+
+/* Pad tabs (LB / RB) */
+.ptabs { display: flex; gap: 32px; align-items: center; font-size: 24px; }
+.ptabs > .on { background: var(--color-pine); color: var(--color-text); padding: 0 1ch; }
+.ptabs > .off { color: var(--color-subtle); }
+
+/* Pad slider: thick track, square thumb, trigger glyphs either side */
+.pslider { position: relative; height: 20px; border: 2px solid var(--color-text); background: var(--ink-track); }
+.pslider > .fill { height: 100%; background: var(--color-text); }
+.pslider > .thumb { position: absolute; top: -8px; width: 12px; height: 32px; background: var(--color-text); outline: 3px solid var(--color-surface); }
+
+/* Pad on-screen keyboard: 10 columns of square keys */
+.osk { display: grid; grid-template-columns: repeat(10, 72px); gap: 6px; }
+.osk > span { display: flex; align-items: center; justify-content: center; height: 64px; border: 2px solid var(--ink-hairline); background: var(--color-surface); font-size: 32px; }
+.osk > span.wide2 { grid-column: span 2; font-size: 16px; }
+.osk > span.wide4 { grid-column: span 4; font-size: 16px; }
+.osk > span.focus { border: 3px solid var(--color-rose); background: var(--color-overlay); color: var(--color-rose); }
+
+/* Pad bar: the desktop bar at 2x height with only what a pad user needs */
+.pbar { display: flex; align-items: center; gap: 40px; width: 100%; height: 64px; padding: 0 32px; background: var(--color-surface); border-bottom: 3px solid var(--color-overlay); font-size: 24px; white-space: nowrap; box-sizing: border-box; }
+.pbar .push { flex: 1 1 0; }
+
+/* A game behind an overlay: a dithered stand-in, never a real picture */
+.game { position: absolute; inset: 0; background-color: #12101b; background-image: conic-gradient(#2a2640 25%, transparent 0 50%, #2a2640 0 75%, transparent 0); background-size: 8px 8px; image-rendering: pixelated; }
+.game > .gl { position: absolute; left: 48px; bottom: 40px; font-size: 16px; color: var(--color-muted); }
+
+/* Battery as pixel cells */
+.cells { display: inline-flex; gap: 3px; }
+.cells > i { display: block; width: 10px; height: 20px; border: 2px solid var(--color-text); box-sizing: border-box; }
+.cells > i.f { background: var(--color-foam); border-color: var(--color-foam); }
+.cells.low > i.f { background: var(--color-love); border-color: var(--color-love); }
+
+/* Square menu (the haiiro take on a radial menu): a 3x3 grid summoned by holding Guide */
+.sq { display: grid; grid-template-columns: repeat(3, 200px); grid-template-rows: repeat(3, 200px); gap: 12px; }
+.sq > .cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 2px solid var(--ink-hairline); background: var(--color-surface); font-size: 24px; box-sizing: border-box; }
+.sq > .cell .dir { position: absolute; top: 8px; left: 10px; font-size: 16px; color: var(--color-muted); }
+.sq > .cell .key { font-size: 16px; color: var(--ink-muted); }
+.sq > .cell.focus { border: 3px solid var(--color-rose); background: var(--color-overlay); color: var(--color-rose); }
+.sq > .hub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 5px double var(--color-pine); background: var(--color-base); font-size: 16px; color: var(--color-subtle); box-sizing: border-box; }
+.stick { position: relative; width: 72px; height: 72px; border: 2px solid var(--ink-hairline); }
+.stick > i { position: absolute; width: 16px; height: 16px; background: var(--color-rose); }
+
+/* Pad icons: 24x24 pixel art (svg, crispEdges), shown at whole multiples only: 24px in rows and the bar, 48px in tiles, 72px in the square menu */
+.ic { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; flex: 0 0 auto; }
+.tl { display: inline-flex; align-items: center; gap: 10px; }
+.lab.tl { font-size: 16px; }
+
+/* Gamepad bar: 64px, three parts. Left: where you are. Middle: the clock. Right: status as icons, pads last */
+.pbar2 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 32px; width: 100%; height: 64px; padding: 0 28px; background: var(--color-surface); border-bottom: 3px solid var(--color-overlay); font-size: 24px; white-space: nowrap; box-sizing: border-box; }
+.pbar2 .side { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.pbar2 .side.right { justify-content: flex-end; gap: 28px; }
+.pbar2 .mid { display: flex; align-items: baseline; gap: 16px; }
+.pbar2 .mid svg { align-self: center; }
+.pbar2 .clock { font-size: 32px; }
+.crumb { display: inline-flex; align-items: center; gap: 12px; padding: 0 12px 0 8px; height: 44px; background: var(--color-overlay); }
+.crumb.c1 { background: transparent; }
+.st { display: inline-flex; align-items: center; gap: 8px; }
+.st.low { color: var(--color-love); }
+.pnum { font-size: 16px; padding: 0 4px; background: var(--color-pine); color: var(--color-text); line-height: 20px; }
+
+/* Icon sheet */
+.isheet { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 24px; }
+.icell { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 2px solid var(--ink-hairline); background: var(--color-surface); }
+.icell .row { display: flex; align-items: flex-end; gap: 20px; }
+.icell .nm { font-size: 16px; color: var(--color-subtle); }
+.grid16 { background-image: linear-gradient(var(--ink-track) 1px, transparent 1px), linear-gradient(90deg, var(--ink-track) 1px, transparent 1px); background-size: 3px 3px; }

@@ -1,0 +1,75 @@
+# Native shell: progress
+
+Plan: [../native-shell.md](../native-shell.md). This folder is the record of how it goes, kept in
+git so every change has a commit.
+
+| File | What goes in it |
+| --- | --- |
+| `README.md` (this file) | one row per task: state, branch, PR, hand-back |
+| [`decisions.md`](decisions.md) | David's decisions, newest last, with the date |
+| `handbacks/<task-id>.md` | what a task built, how it was checked, what it leaves open ([template](handbacks/TEMPLATE.md)) |
+| `reviews/<review-id>.md` | a review's findings, blocking or not, and their fixes ([template](reviews/TEMPLATE.md)) |
+| `results/` | measurements and reports (N0 baseline, N1 spike, G0 pad holders) |
+| `mockup-src/` | the scripts that drew the gamepad mockups, icons and controller glyphs |
+
+## Rules
+
+- **States**: `not started`, `in progress`, `handed back`, `in review`, `merged`, `dropped`
+  (say why in the hand-back or the decisions log).
+- A task updates its own row when it starts (state, branch), when it hands back (state, PR,
+  hand-back link) and when it merges. The row is the only place a task edits outside the
+  paths it owns.
+- A wave merges into `feat/native-shell` only when its review has no open blocking finding.
+- Screenshots are not committed: they go to the project files (`native-shell/<task-id>/`) and the
+  hand-back lists them.
+- Commits: author and committer `Kex1016 <cakes@haiiro.moe>`, one conventional-commit subject
+  line, no body, no trailers. Branches: descriptive (`native/<what>`, `feat/native-shell`),
+  never a bare task id.
+
+## Status
+
+Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its needs are met.
+
+| Task | Wave | What | State | Branch | PR | Hand-back / review |
+| --- | --- | --- | --- | --- | --- | --- |
+| N0 | 0 | Baseline of today's shell | not started |  |  |  |
+| N1 | 0 | Two-toolkit spike on hecate | not started |  |  |  |
+| R0 | 0 | Review of the spike | not started |  |  | `reviews/R0.md` |
+| N2 | 1 | Kit (haiiro-gpui or haiiro-iced) | not started |  |  |  |
+| N3 | 1 | Shell core | not started |  |  |  |
+| N4 | 1 | Services (D-Bus and system) | not started |  |  |  |
+| N5 | 1 | Nix + CI | not started |  |  |  |
+| R1 | 1 | Wave 1 review | not started |  |  | `reviews/R1.md` |
+| N6a | 2 | Image helpers to Rust (no numpy, no opencv) | not started |  |  |  |
+| N6 | 2 | Bar, OSD, notification popups | not started |  |  |  |
+| N7 | 2 | Launcher, session screen, polkit dialog, share picker, region selector | not started |  |  |  |
+| N8 | 2 | Alt+Tab in hecate (compositor-side, like the overview) | not started |  |  |  |
+| R2 | 2 | Wave 2 review | not started |  |  | `reviews/R2.md` |
+| N9 | 3 | Quick panel, media, equalizer, notifications list, updater | not started |  |  |  |
+| N10 | 3 | Desktop widgets, free and windowed, drag, per-monitor lock | not started |  |  |  |
+| N11 | 3 | Claude panels and services (Python bridge kept) | not started |  |  |  |
+| N12 | 3 | Settings app | not started |  |  |  |
+| R3 | 3 | Wave 3 review | not started |  |  | `reviews/R3.md` |
+| N13 | 4 | Lock screen + PAM + idle lock | not started |  |  |  |
+| N14 | 4 | hecate-greetd greeter on the native lock screen | not started |  |  |  |
+| R4 | 4 | Security review, lock and login | not started |  |  | `reviews/R4.md` |
+| N15 | 5 | Remove Quickshell, end4-pC, unused Qt modules and Python packages | not started |  |  |  |
+| N16 | 5 | End-to-end VM test in hecate | not started |  |  |  |
+| N17 | 5 | Docs (shell.md, CLAUDE.md) | not started |  |  |  |
+| G0 | 0 | Who holds the pad, on David's PC | not started |  |  |  |
+| G1 | pad | Pad service, owner check, mode switch | not started |  |  |  |
+| G2 | pad | hecate: input-activity event, pointer hiding | not started |  |  |  |
+| G3 | pad | Kit pad layer (part 4) | not started |  |  |  |
+| G4 | pad | Games library and art (part 6 sources and art cache) | not started |  |  |  |
+| G5 | pad | Controller home, games page, launch flow, square menu (parts 6 and 7) | not started |  |  |  |
+| G6 | pad | Pad layouts of the panels, keyboard typing in pad mode | not started |  |  |  |
+| G7 | pad | Over a game: shell button, shell menu, binds, settings page | not started |  |  |  |
+| RG1 | pad | Gamepad input review | not started |  |  | `reviews/RG1.md` |
+| G8 | pad | Gamepad VM test and budgets (part 12) | not started |  |  |  |
+| G9 | any | Steam in gamescope, SteamOS mode with shims | not started |  |  |  |
+| G10 | any | hecate pointer-lock rule and release bind | not started |  |  |  |
+| G11 | any | Decky Loader | not started |  |  |  |
+| RG2 | any | Steam and Decky review | not started |  |  | `reviews/RG2.md` |
+| N21 | any | CakeOS GUI installer in the native kit | not started |  |  |  |
+| N20 | design | Pad designs in the haiiro design system | mockups done, rest to draw |  |  |  |
+| N18 | 5 | Final review | not started |  |  | `reviews/N18.md` |
