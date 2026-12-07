@@ -41,6 +41,7 @@ focused() {
 # --- pad nodes ---------------------------------------------------------------
 # one line per node: node | kind | name | bus:vendor:product | virtual? | sysfs
 nodes() {
+    local d h real virt name b v p n u id nm vend flag
     for d in /sys/class/input/input*; do
         [ -e "$d/name" ] || continue
         h=$(ls "$d" | grep -E '^(event|js)[0-9]+$' | tr '\n' ' ')
@@ -89,16 +90,16 @@ echo
 echo "--- /proc/bus/input/devices (raw) ---"
 cat /proc/bus/input/devices
 echo
-n=$(( SECS / STEP )); [ "$n" -ge 1 ] || n=1
-echo "Sampling $n times, every ${STEP}s. Keep the game focused and press buttons on the pad."
-for i in $(seq 1 "$n"); do
+COUNT=$(( SECS / STEP )); [ "$COUNT" -ge 1 ] || COUNT=1
+echo "Sampling $COUNT times, every ${STEP}s. Keep the game focused and press buttons on the pad."
+for i in $(seq 1 "$COUNT"); do
     echo
     echo "##### sample $i  $(date +%T)  focused: $(focused)"
     echo "--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)"
     nodes
     echo "--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)"
     holders
-    [ "$i" -lt "$n" ] && sleep "$STEP"
+    [ "$i" -lt "$COUNT" ] && sleep "$STEP"
 done
 echo
 echo "--- unprivileged view note: processes of other users or in other namespaces may be hidden above ---"
