@@ -56,7 +56,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N15 | 5 | Remove Quickshell, end4-pC, unused Qt modules and Python packages | not started |  |  |  |
 | N16 | 5 | End-to-end VM test in hecate | not started |  |  |  |
 | N17 | 5 | Docs (shell.md, CLAUDE.md) | not started |  |  |  |
-| G0 | 0 | Who holds the pad, on David's PC | not started |  |  |  |
+| G0 | 0 | Who holds the pad, on David's PC | in progress: script ready, waiting for David's run | `plan/native-shell` |  | `g0/README.md` |
 | G1 | pad | Pad service, owner check, mode switch | not started |  |  |  |
 | G2 | pad | hecate: input-activity event, pointer hiding | not started |  |  |  |
 | G3 | pad | Kit pad layer (part 4) | not started |  |  |  |
