@@ -1,0 +1,977 @@
+=== G0 pad holders: phase 'steam' ===
+date: 2026-12-07T19:21:58+01:00   host: Linux 7.3.6-cachyos x86_64   user groups: users wheel audio video networkmanager librepods
+session: wayland / hecate / wayland-1
+steam running: yes   gamescope: no
+hid-steam/xpad/xpadneo/hid_playstation loaded: xpad uinput 
+uinput perms: crw-rw----+ 1 root uinput 10, 223 dec    2 22.04 /dev/uinput
+
+--- /proc/bus/input/devices (raw) ---
+I: Bus=0019 Vendor=0000 Product=0001 Version=0000
+N: Name="Power Button"
+P: Phys=PNP0C0C/button/input0
+S: Sysfs=/devices/platform/PNP0C0C:00/input/input0
+U: Uniq=
+H: Handlers=kbd event0 
+B: PROP=0
+B: EV=3
+B: KEY=8000 10000000000000 0
+
+I: Bus=0019 Vendor=0000 Product=0001 Version=0000
+N: Name="Power Button"
+P: Phys=LNXPWRBN/button/input0
+S: Sysfs=/devices/platform/LNXPWRBN:00/input/input1
+U: Uniq=
+H: Handlers=kbd event1 
+B: PROP=0
+B: EV=3
+B: KEY=8000 10000000000000 0
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HDA ATI HDMI HDMI/DP,pcm=3"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input8
+U: Uniq=
+H: Handlers=event2 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HDA ATI HDMI HDMI/DP,pcm=7"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input9
+U: Uniq=
+H: Handlers=event3 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HDA ATI HDMI HDMI/DP,pcm=8"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input10
+U: Uniq=
+H: Handlers=event4 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HDA ATI HDMI HDMI/DP,pcm=9"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input11
+U: Uniq=
+H: Handlers=event5 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic HDMI/DP,pcm=3"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input2
+U: Uniq=
+H: Handlers=event6 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic HDMI/DP,pcm=7"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input3
+U: Uniq=
+H: Handlers=event7 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic HDMI/DP,pcm=8"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input4
+U: Uniq=
+H: Handlers=event8 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic HDMI/DP,pcm=9"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input5
+U: Uniq=
+H: Handlers=event9 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic HDMI/DP,pcm=10"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input6
+U: Uniq=
+H: Handlers=event10 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic HDMI/DP,pcm=11"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input7
+U: Uniq=
+H: Handlers=event11 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0019 Vendor=0000 Product=0000 Version=0000
+N: Name="Eee PC WMI hotkeys"
+P: Phys=eeepc-wmi/input0
+S: Sysfs=/devices/platform/eeepc-wmi/input/input12
+U: Uniq=
+H: Handlers=kbd rfkill event12 
+B: PROP=0
+B: EV=100013
+B: KEY=7e40000 0 800000000000 0 0 1400b00100000 300180001100800 e000000000000 2
+B: MSC=10
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic Rear Mic"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3/input13
+U: Uniq=
+H: Handlers=event13 
+B: PROP=0
+B: EV=21
+B: SW=10
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic Front Mic"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3/input14
+U: Uniq=
+H: Handlers=event14 
+B: PROP=0
+B: EV=21
+B: SW=10
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic Line"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3/input15
+U: Uniq=
+H: Handlers=event15 
+B: PROP=0
+B: EV=21
+B: SW=2000
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic Line Out"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3/input16
+U: Uniq=
+H: Handlers=event16 
+B: PROP=0
+B: EV=21
+B: SW=40
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="HD-Audio Generic Front Headphone"
+P: Phys=ALSA
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3/input17
+U: Uniq=
+H: Handlers=event17 
+B: PROP=0
+B: EV=21
+B: SW=4
+
+I: Bus=0003 Vendor=3206 Product=0798 Version=0111
+N: Name="HP SIMGOT GEW1"
+P: Phys=usb-0000:0b:00.3-2.1/input3
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.1/3-2.1:1.3/0003:3206:0798.0003/input/input19
+U: Uniq=0123456789AB
+H: Handlers=event19 
+B: PROP=0
+B: EV=100001
+
+I: Bus=0003 Vendor=3206 Product=0798 Version=0111
+N: Name="HP SIMGOT GEW1 Consumer Control"
+P: Phys=usb-0000:0b:00.3-2.1/input3
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.1/3-2.1:1.3/0003:3206:0798.0003/input/input20
+U: Uniq=0123456789AB
+H: Handlers=kbd event20 leds 
+B: PROP=0
+B: EV=20013
+B: KEY=7800000000 e000000000000 0
+B: MSC=10
+B: LED=29f
+
+I: Bus=0003 Vendor=248a Product=ff41 Version=0111
+N: Name="QKM1 "
+P: Phys=usb-0000:0b:00.3-2.4/input0
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.4/3-2.4:1.0/0003:248A:FF41.0004/input/input21
+U: Uniq=
+H: Handlers=event21 mouse0 
+B: PROP=0
+B: EV=17
+B: KEY=1f0000 0 0 0 0
+B: REL=1943
+B: MSC=10
+
+I: Bus=0003 Vendor=248a Product=ff41 Version=0111
+N: Name="QKM1  Keyboard"
+P: Phys=usb-0000:0b:00.3-2.4/input2
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.4/3-2.4:1.2/0003:248A:FF41.0006/input/input22
+U: Uniq=
+H: Handlers=sysrq kbd event22 leds 
+B: PROP=0
+B: EV=12001f
+B: KEY=3f00733fff 0 0 483ffff17aff32d bfd4444600000000 1 130ff38b17d007 ffff7bfad941dfff ffbeffdfffefffff fffffffffffffffe
+B: REL=1040
+B: ABS=100000000
+B: MSC=10
+B: LED=1f
+
+I: Bus=0003 Vendor=36b0 Product=3002 Version=0111
+N: Name="RDMCTMZT Wireless 2.4G Dongle"
+P: Phys=usb-0000:0b:00.3-2.2.2/input0
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.0/0003:36B0:3002.0007/input/input23
+U: Uniq=
+H: Handlers=sysrq kbd event23 leds 
+B: PROP=0
+B: EV=120013
+B: KEY=1000000000007 ff9f207ac14057ff febeffdfffefffff fffffffffffffffe
+B: MSC=10
+B: LED=1f
+
+I: Bus=0003 Vendor=36b0 Product=3002 Version=0111
+N: Name="RDMCTMZT Wireless 2.4G Dongle Mouse"
+P: Phys=usb-0000:0b:00.3-2.2.2/input2
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input/input24
+U: Uniq=
+H: Handlers=event24 mouse1 
+B: PROP=0
+B: EV=17
+B: KEY=ff0000 0 0 0 0
+B: REL=1943
+B: MSC=10
+
+I: Bus=0003 Vendor=36b0 Product=3002 Version=0111
+N: Name="RDMCTMZT Wireless 2.4G Dongle System Control"
+P: Phys=usb-0000:0b:00.3-2.2.2/input2
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input/input25
+U: Uniq=
+H: Handlers=kbd event25 
+B: PROP=0
+B: EV=1b
+B: KEY=c000 0 0 40000001000000 1200000000 0 100000800000000 40000010cc00 10168000000000 0
+B: ABS=10000030000
+B: MSC=10
+
+I: Bus=0006 Vendor=2333 Product=6666 Version=0001
+N: Name="ydotoold virtual device"
+P: Phys=
+S: Sysfs=/devices/virtual/input/input29
+U: Uniq=
+H: Handlers=sysrq kbd rfkill event26 mouse2 
+B: PROP=0
+B: EV=7
+B: KEY=ffffffffff 0 ffffff0003007f 1000f7fffffff 7fe001fffff000f 7ffffffffffffff ffffffff0003fdff 7fff8fff00ff03ff 1ffffffffffff07 ffffffffffffffff ffffffffffefffff fffffffffffffffe
+B: REL=147
+
+I: Bus=0003 Vendor=36b0 Product=3002 Version=0111
+N: Name="RDMCTMZT Wireless 2.4G Dongle Consumer Control"
+P: Phys=usb-0000:0b:00.3-2.2.2/input2
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input/input26
+U: Uniq=
+H: Handlers=kbd event27 
+B: PROP=0
+B: EV=1f
+B: KEY=733fff 0 0 483ffff17aff32d bfd4444600000000 1 130ff38b17c000 677bfad9415fed 19ed68000004400 10000002
+B: REL=1040
+B: ABS=100000000
+B: MSC=10
+
+I: Bus=0003 Vendor=36b0 Product=3002 Version=0111
+N: Name="RDMCTMZT Wireless 2.4G Dongle Keyboard"
+P: Phys=usb-0000:0b:00.3-2.2.2/input2
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input/input27
+U: Uniq=
+H: Handlers=sysrq kbd event28 leds 
+B: PROP=0
+B: EV=120013
+B: KEY=1000000000007 ff98007a000007ff febeffdfffefffff fffffffffffffffe
+B: MSC=10
+B: LED=1f
+
+I: Bus=0005 Vendor=0000 Product=0000 Version=0000
+N: Name="BlueZ 5.87 (MCS)"
+P: Phys=00:1a:7d:da:71:0f
+S: Sysfs=/devices/virtual/input/input30
+U: Uniq=
+H: Handlers=kbd event29 
+B: PROP=0
+B: EV=3
+B: KEY=300 6800000000 0 0
+
+I: Bus=0003 Vendor=0c76 Product=1717 Version=0100
+N: Name="USB Condenser Microphone"
+P: Phys=usb-0000:04:00.0-7/input3
+S: Sysfs=/devices/pci0000:00/0000:00:02.1/0000:04:00.0/usb1/1-7/1-7:1.3/0003:0C76:1717.000A/input/input31
+U: Uniq=
+H: Handlers=kbd event18 
+B: PROP=0
+B: EV=13
+B: KEY=7800000000 e000000000000 0
+B: MSC=10
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="OpenTabletDriver Virtual Tablet"
+P: Phys=
+S: Sysfs=/devices/virtual/input/input44
+U: Uniq=
+H: Handlers=event258 mouse4 js1 
+B: PROP=0
+B: EV=f
+B: KEY=1f0000 0 0 0 0
+B: REL=1940
+B: ABS=3
+
+I: Bus=0003 Vendor=3537 Product=103e Version=0110
+N: Name="Generic X-Box pad"
+P: Phys=usb-0000:0b:00.3-2.2.1/input0
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.0/input/input95
+U: Uniq=
+H: Handlers=event30 js0 
+B: PROP=0
+B: EV=20000b
+B: KEY=7cdb000000000000 0 0 0 0
+B: ABS=3003f
+B: FF=107030000 0
+
+I: Bus=0003 Vendor=3537 Product=103e Version=0111
+N: Name="  GameSir-Dongle Keyboard"
+P: Phys=usb-0000:0b:00.3-2.2.1/input1
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.1/0003:3537:103E.0022/input/input96
+U: Uniq=5F00CC46
+H: Handlers=sysrq kbd event31 leds 
+B: PROP=0
+B: EV=120013
+B: KEY=1000000000007 ff9f207ac14057ff febeffdfffefffff fffffffffffffffe
+B: MSC=10
+B: LED=1f
+
+I: Bus=0003 Vendor=3537 Product=103e Version=0111
+N: Name="  GameSir-Dongle Mouse"
+P: Phys=usb-0000:0b:00.3-2.2.1/input1
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.1/0003:3537:103E.0022/input/input97
+U: Uniq=5F00CC46
+H: Handlers=event256 mouse3 
+B: PROP=0
+B: EV=17
+B: KEY=1f0000 0 0 0 0
+B: REL=903
+B: MSC=10
+
+I: Bus=0003 Vendor=3537 Product=103e Version=0111
+N: Name="  GameSir-Dongle"
+P: Phys=usb-0000:0b:00.3-2.2.1/input1
+S: Sysfs=/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.1/0003:3537:103E.0022/input/input98
+U: Uniq=5F00CC46
+H: Handlers=event257 
+B: PROP=0
+B: EV=9
+B: ABS=10000000000
+
+
+Sampling 15 times, every 2s. Keep the game focused and press buttons on the pad.
+
+##### sample 1  19:21:58  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 127   foot                     DP-2       2     984x608+-1055+235    *      ~/Claude/cakeos/os/docs/plans/native-shell/g0> ./pad-holders.sh 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 2  19:22:01  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 3  19:22:04  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 4  19:22:07  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 5  19:22:10  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 6  19:22:13  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 7  19:22:16  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 8  19:22:19  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 9  19:22:22  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 10  19:22:25  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 11  19:22:28  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 12  19:22:31  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 13  19:22:34  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 14  19:22:37  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+##### sample 15  19:22:40  focused: hecate: ID    APP_ID                   OUTPUT     WS    GEOMETRY             STATE  TITLE 136   Celeste.bin.x86_64       DP-1       2     2560x1080+0+0        *F     Celeste 
+--- nodes (node | kind | name | bus:vendor:product | virtual/flag | extra)
+/dev/input/event25 | input | RDMCTMZT Wireless 2.4G Dongle System Control | 0003:36b0:3002 | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.2/input2
+/dev/input/event258 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/js1 | input | OpenTabletDriver Virtual Tablet | 0000:0000:0000 | virtual=yes | uniq= phys=
+/dev/input/event30 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/input/js0 | input | Generic X-Box pad | 0003:3537:103e | virtual=no | uniq= phys=usb-0000:0b:00.3-2.2.1/input0
+/dev/hidraw0 | hidraw | American Power Conversion Back-UPS CS 500 FW:808.q3.I USB FW:q3 | 0003:0000051D:00000002 | other | 
+/dev/hidraw1 | hidraw | USB Condenser Microphone | 0003:00000C76:00001717 | other | 
+/dev/hidraw2 | hidraw | HP SIMGOT GEW1 | 0003:00003206:00000798 | other | 
+/dev/hidraw3 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw4 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw5 | hidraw | QKM1  | 0003:0000248A:0000FF41 | other | 
+/dev/hidraw6 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw7 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw8 | hidraw | RDMCTMZT Wireless 2.4G Dongle | 0003:000036B0:00003002 | other | 
+/dev/hidraw9 | hidraw |   GameSir-Dongle | 0003:00003537:0000103E | other | 
+--- holders (pid | node | rdev | comm | exe | ppid | app id | sandbox | cmdline)
+1722 | /dev/input/event0 | major:minor=d:40 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event1 | major:minor=d:41 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event12 | major:minor=d:4c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event18 | major:minor=d:52 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event20 | major:minor=d:54 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event21 | major:minor=d:55 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event22 | major:minor=d:56 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event23 | major:minor=d:57 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event24 | major:minor=d:58 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event25 | major:minor=d:59 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event256 | major:minor=d:100 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event258 | major:minor=d:102 | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event26 | major:minor=d:5a | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event27 | major:minor=d:5b | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event28 | major:minor=d:5c | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1722 | /dev/input/event29 | major:minor=d:5d | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+820758 | /dev/input/event30 | major:minor=d:5e | steam | ~/.local/share/Steam/steamrt64/steam | ppid=820723 | noappid | sandbox=none | ~/.local/share/Steam/steamrt64/steam -srt-logger-opened 
+841337 | /dev/input/event30 | major:minor=d:5e | Celeste.bin.x86 | ~/.local/share/Steam/steamapps/common/Celeste/Celeste.bin.x86_64 | ppid=841307 | SteamAppId=504230 SteamGameId=504230 STEAM_COMPAT_APP_ID=504230  | sandbox=none | ./Celeste.bin.x86_64 
+1722 | /dev/input/event31 | major:minor=d:5f | .hecate-wrapped | /nix/store/kqk4apf1w22sjh7wx661hfkmycbc3k88-hecate-1.0.0/bin/.hecate-wrapped | ppid=1481 | noappid | sandbox=none | /run/current-system/sw/bin/hecate 
+1809 | /dev/uinput | major:minor=a:df | OpenTabletDrive | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon | ppid=1644 | noappid | sandbox=none | /nix/store/k5dgd858n0n77wxa4sw5m0n39xv1xbk5-OpenTabletDriver-0.6.8.1/lib/OpenTabletDriver/OpenTabletDriver.Daemon 
+
+--- unprivileged view note: processes of other users or in other namespaces may be hidden above ---
+=== done: ~/g0-out/steam.txt ===
