@@ -40,7 +40,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N4 | 1 | Services (D-Bus and system) | in progress | hecate `native/shell-services` (from `native/shell-core` @ `3675052`) |  |  |
 | N5 | 1 | Nix + CI | in progress | hecate `native/nix-ci` (on `native/shell-core` @ `3675052`) |  |  |
 | R1 | 1 | Wave 1 review | not started |  |  | `reviews/R1.md` |
-| N6a | 2 | Image helpers to Rust (no numpy, no opencv) | not started |  |  |  |
+| N6a | 2 | Image helpers to Rust (no numpy, no opencv) | handed back (not merged; needs N3 merged first) | hecate `native/image-helpers` @ `8fa072a` |  | [`handbacks/N6a.md`](handbacks/N6a.md) |
 | N6 | 2 | Bar, OSD, notification popups | not started |  |  |  |
 | N7 | 2 | Launcher, session screen, polkit dialog, share picker, region selector | not started |  |  |  |
 | N8 | 2 | Alt+Tab in hecate (compositor-side, like the overview) | handed back | hecate `native/alt-tab` @ `4400570` | [hecate #18](https://github.com/Kex1016/hecate/pull/18) | [`handbacks/N8.md`](handbacks/N8.md) |
