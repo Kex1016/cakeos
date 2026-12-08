@@ -50,3 +50,5 @@ the same commit when it moves the plan.
   (`winedevice.exe` for Proton); gamescope windows are matched by process tree; Big Picture by
   its command line; browsers are ignored by default. hecate's window list has the pid (R0), so the
   window-to-process map needs no new IPC.
+- **Apple desktop widgets (2026-12-08)**: N10 left them out; N11 ports them with their services
+  (AirPods, iCloud Drive, Lyrics, Up next), into N10's `background` panel like the Claude widgets.

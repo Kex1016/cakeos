@@ -610,7 +610,7 @@ those. David gets a short summary of each review.
 | **Wave 3** | | | | | | |
 | N9 | Quick panel, media, equalizer, notifications list, updater | `src/panels/{quick,media,eq,updater}` | N6 | Sonnet | high | Repeats Wave 2's patterns |
 | N10 | Desktop widgets, free and windowed, drag, per-monitor lock | `src/panels/widgets` | N6 | Opus | high | Largest surface, layout rules |
-| N11 | Claude panels and services (Python bridge kept) | `src/panels/claude`, `src/services/claude` | N6 | Sonnet | high | Clear existing behaviour to port |
+| N11 | Claude panels and services (Python bridge kept); the Claude and Apple desktop widgets (AirPods, iCloud Drive, Lyrics, Up next) and the Apple services they need, added to N10's `background` panel | `src/panels/claude`, `src/services/claude`, `src/services/apple`, new arms in `src/panels/widgets/views.rs` + `PORTED` | N6, N10 | Sonnet | high | Clear existing behaviour to port |
 | N12 | Settings app | `src/panels/settings` | N6 | Sonnet | high | Many pages, mostly forms |
 | R3 | **Wave 3 review**: parity of the remaining panels, an hour-long run for memory growth and steady redraws against N0, settings pages write the same config keys as before | none | N9 to N12 | Sonnet | high | Mostly parity checks with a clear list |
 | **Wave 4** | | | | | | |
