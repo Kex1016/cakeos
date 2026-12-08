@@ -37,7 +37,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | R0 | 0 | Review of the spike | handed back | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`reviews/R0.md`](reviews/R0.md): 2 blocking (N0 typing figure, pad rules before G1) |
 | N2 | 1 | Kit (haiiro-iced) | in progress | hecate `native/haiiro-iced-kit` |  |  |
 | N3 | 1 | Shell core | in progress: skeleton pushed (`hecate-shell` crate builds, panel trait, config, IPC, surfaces; N4, N5, N6a can start on it) | hecate `native/shell-core` @ `3675052` |  |  |
-| N4 | 1 | Services (D-Bus and system) | not started |  |  |  |
+| N4 | 1 | Services (D-Bus and system) | in progress | hecate `native/shell-services` (from `native/shell-core` @ `3675052`) |  |  |
 | N5 | 1 | Nix + CI | not started |  |  |  |
 | R1 | 1 | Wave 1 review | not started |  |  | `reviews/R1.md` |
 | N6a | 2 | Image helpers to Rust (no numpy, no opencv) | not started |  |  |  |
