@@ -67,7 +67,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | RG1 | pad | Gamepad input review | not started |  |  | `reviews/RG1.md` |
 | G8 | pad | Gamepad VM test and budgets (part 12) | not started |  |  |  |
 | G9 | any | Steam in gamescope, SteamOS mode with shims | not started |  |  |  |
-| G10 | any | hecate pointer-lock rule and release bind | not started |  |  |  |
+| G10 | any | hecate pointer-lock rule and release bind | in progress | hecate `native/pointer-lock-rule` |  |  |
 | G11 | any | Decky Loader | not started |  |  |  |
 | RG2 | any | Steam and Decky review | not started |  |  | `reviews/RG2.md` |
 | N21 | any | CakeOS GUI installer in the native kit | not started |  |  |  |
