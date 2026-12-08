@@ -94,3 +94,70 @@
 .icell .row { display: flex; align-items: flex-end; gap: 20px; }
 .icell .nm { font-size: 16px; color: var(--color-subtle); }
 .grid16 { background-image: linear-gradient(var(--ink-track) 1px, transparent 1px), linear-gradient(90deg, var(--ink-track) 1px, transparent 1px); background-size: 3px 3px; }
+
+/* N20 (2026-12-08) */
+/* Pad text field: typed on the real keyboard, focus frame as a row */
+.pfield { display: flex; align-items: center; gap: 0; min-height: 64px; padding: 0 20px; border: 2px solid var(--ink-hairline); background: var(--color-base); }
+.pfield.focus { border: 3px solid var(--color-rose); }
+.caret { display: inline-block; width: 16px; height: 32px; background: var(--color-text); margin-left: 2px; }
+.pad .kbd { font-size: 16px; line-height: 24px; padding: 0 8px; border-width: 2px; }
+/* A chord shown on a row: glyphs joined by + */
+.chord { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; color: var(--color-subtle); }
+/* Game tiles: covers at 2x (192x288), header-only and generated fallbacks */
+.covers6 { display: grid; grid-template-columns: repeat(6, 216px); gap: 20px; padding-left: 32px; }
+.ctile { gap: 8px; width: 216px; overflow: hidden; }
+.ctile .md { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctile .sm { white-space: nowrap; }
+.cov { display: block; width: 192px; height: 288px; image-rendering: pixelated; }
+.ctile.focus .cov { width: 190px; height: 286px; }
+.htile, .gtile { display: flex; align-items: center; justify-content: center; width: 192px; height: 288px; box-sizing: border-box; image-rendering: pixelated; background-color: var(--color-base); background-image: conic-gradient(var(--color-highlight-med) 25%, transparent 0 50%, var(--color-highlight-med) 0 75%, transparent 0); background-size: 4px 4px; }
+.htile img { display: block; width: 192px; height: 120px; object-fit: cover; object-position: 60% 50%; image-rendering: pixelated; }
+.gtile { flex-direction: column; gap: 20px; padding: 16px; text-align: center; }
+.gtile .gname { font-size: 24px; color: var(--color-text); background: var(--color-base); padding: 2px 8px; }
+.gtile.gold { color: var(--color-gold); background-image: conic-gradient(rgba(246,193,119,.28) 25%, transparent 0 50%, rgba(246,193,119,.28) 0 75%, transparent 0); }
+.gtile.iris { color: var(--color-iris); background-image: conic-gradient(rgba(196,167,231,.28) 25%, transparent 0 50%, rgba(196,167,231,.28) 0 75%, transparent 0); }
+.gtile.foam { color: var(--color-foam); background-image: conic-gradient(rgba(156,207,216,.28) 25%, transparent 0 50%, rgba(156,207,216,.28) 0 75%, transparent 0); }
+.shelf { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 24px; padding-top: 4px; }
+.scrollmark { position: absolute; right: 0; top: 4px; bottom: 0; width: 8px; background: var(--ink-track); }
+.scrollmark > i { position: absolute; left: 0; width: 8px; background: var(--color-foam); }
+/* Starting: three cells that step, never spin */
+.dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+.dots > i { width: 8px; height: 8px; background: var(--color-foam); }
+.dots > i.off { background: var(--ink-track); }
+/* A log excerpt */
+.log { padding: 10px 14px; background: var(--color-base); border: 1px solid var(--ink-hairline); font-size: 16px; display: flex; flex-direction: column; gap: 4px; }
+.emptyart { display: flex; align-items: center; justify-content: center; width: 240px; height: 240px; border: 2px dashed var(--ink-hairline); color: var(--color-gold); }
+/* State sheets */
+.srow { display: flex; gap: 20px; align-items: stretch; }
+.sframe { display: flex; flex-direction: column; gap: 8px; }
+.sframe .sbox { display: flex; align-items: center; justify-content: center; min-height: 120px; }
+.sframe .nm { font-size: 16px; color: var(--color-text); }
+.sframe.ring .sbox { width: 160px; height: 120px; border: 2px solid var(--ink-hairline); background: var(--color-surface); }
+/* Settings > gamepad: the live tester */
+.tester { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) minmax(0, 1.6fr) minmax(0, .7fr) minmax(0, 1.7fr); grid-template-areas: "lt lb . rb rt" "ls . mid . face" ". dp . rs ."; gap: 6px 8px; align-items: center; padding: 12px 16px; border: 1px solid var(--ink-hairline); background: var(--color-base); }
+.tcell { display: flex; align-items: center; justify-content: center; }
+.tb { display: inline-flex; padding: 4px; border: 3px solid transparent; color: var(--color-subtle); }
+.tb.down { border-color: var(--color-rose); background: var(--color-overlay); color: var(--color-rose); }
+.tbar { position: relative; display: block; width: 16px; height: 48px; border: 2px solid var(--color-subtle); box-sizing: border-box; }
+.tbar > i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--color-rose); }
+.sbox2 { position: relative; display: block; width: 92px; height: 92px; border: 2px solid var(--color-subtle); box-sizing: border-box; }
+.sbox2 > .dz { position: absolute; left: 30px; top: 30px; width: 28px; height: 28px; border: 1px dashed var(--ink-muted); }
+.sbox2 > i { position: absolute; width: 10px; height: 10px; background: var(--color-rose); }
+.abxy { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); grid-template-areas: ". y ." "x . b" ". a ."; place-items: center; gap: 0; }
+.abxy .tb { padding: 0; }
+/* Settings > controls: chord capture and the square menu editor */
+.capture { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border: 3px solid var(--color-rose); background: var(--color-overlay); max-width: 340px; }
+.slot { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 2px dashed var(--color-rose); color: var(--color-rose); }
+.msq { display: grid; grid-template-columns: repeat(3, 96px); grid-template-rows: repeat(3, 62px); gap: 4px; }
+.mcell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--ink-hairline); background: var(--color-surface); font-size: 12px; }
+.mcell .dir { position: absolute; top: 2px; left: 6px; color: var(--color-muted); }
+.mcell.sel { border: 3px solid var(--color-rose); color: var(--color-rose); background: var(--color-overlay); }
+.mcell.hub { border: 5px double var(--color-pine); background: var(--color-base); }
+/* Settings rows, as on the dashboard settings board */
+.seg { display: inline-flex; gap: 0; }
+.seg > span { padding: 0 1ch; color: var(--color-subtle); }
+.seg > span.on { background: var(--color-pine); color: var(--color-text); }
+.spin { display: inline-flex; gap: 1ch; align-items: center; }
+.spin > b { font-weight: 400; color: var(--color-subtle); }
+.set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; align-items: center; padding: 8px 0; border-top: 1px solid var(--ink-hairline); }
+.set > .d { grid-column: 1; font-size: 12px; color: var(--color-subtle); }

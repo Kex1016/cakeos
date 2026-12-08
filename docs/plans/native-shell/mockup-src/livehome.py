@@ -17,16 +17,16 @@ U = {
 GAMES = [
  ('lantern','Lantern Moth','steam','2h ago','41 h','1.2 GB','2410100'),
  ('saltwind','Saltwind','steam','yesterday','12 h','3.8 GB','2410200'),
- ('orbit','Orbit Café','heroic','3 days ago','6 h','640 MB',''),
+ ('orbit','Orbit Café','steam','3 days ago','6 h','640 MB','2410500'),
  ('deepwell','Deepwell','steam','5 days ago','88 h','9.1 GB','2410300'),
  ('tinknight','Tin Knight','steam','last week','3 h','2.4 GB','2410400'),
- ('nightbus','Night Bus','lutris','last month','19 h','5.0 GB',''),
+ ('nightbus','Night Bus','steam shortcut','last month','19 h','5.0 GB',''),
 ]
 games = []
 for k, name, srcn, last, play, size, appid in GAMES:
     c, d, h = U[k]
     art = (f'librarycache/{appid}/library_600x900.jpg' if srcn == 'steam' else
-           'heroic: the store’s cover, cached by heroic' if srcn == 'heroic' else 'lutris: coverart/<slug>.jpg')
+           'userdata/<id>/config/grid/<shortcut id>p.png (your own art)')
     games.append(dict(key=k, name=name, source=srcn, last=last, play=play, size=size,
                       cover='/_blob/'+c, coverD='/_blob/'+d, hero='/_blob/'+h, art=art))
 
@@ -79,7 +79,7 @@ body = f'''<div style="width: 1920px; height: 1240px; position: relative; backgr
       </sc-if>
 
       <sc-if value="{{{{ isGames }}}}" hint-placeholder-val="{{{{ false }}}}">
-        <div style="display: flex; gap: 16px; align-items: center;"><span class="chip on md">all</span><span class="chip md">steam</span><span class="chip md">heroic</span><span class="chip md">lutris</span><span style="flex: 1 1 auto;"></span><span class="sm c1">sorted by last played &middot; {G('btn-x',1,'X')} sort</span></div>
+        <div style="display: flex; gap: 16px; align-items: center;"><span class="chip on md">all</span><span class="chip md">steam</span><span class="chip md">desktop</span><span style="flex: 1 1 auto;"></span><span class="sm c1">sorted by last played &middot; {G('btn-x',1,'X')} sort</span></div>
         <div class="covers" style="margin-top: 12px;">
           <sc-for list="{{{{ games }}}}" as="g" hint-placeholder-count="6">
             <div class="{{{{ g.cls }}}}" role="button" tabindex="0" aria-label="{{{{ g.name }}}}" onClick="{{{{ g.pick }}}}">
@@ -89,7 +89,7 @@ body = f'''<div style="width: 1920px; height: 1240px; position: relative; backgr
             </div>
           </sc-for>
         </div>
-        <p class="sm c1" style="margin: 8px 0 0 32px;">The games page is the whole library in rows of six. The same rule holds: only the focused cover keeps its colours.</p>
+        <p class="sm c1" style="margin: 8px 0 0 32px;">The games page is the whole library in rows of six (its own board, with the fallbacks, is in the row below). Only the focused cover keeps its colours.</p>
       </sc-if>
 
       <sc-if value="{{{{ isOther }}}}" hint-placeholder-val="{{{{ false }}}}">
@@ -238,7 +238,7 @@ js = '''class Component extends DCLogic {
     };
   }
 }'''
-TABS = [['home',''],['games',''],['apps','apps: the pad launcher with the on-screen keyboard'],['toggles','toggles: the pad quick panel'],['media','media: now playing, at couch size']]
+TABS = [['home',''],['games',''],['apps','apps: the pad launcher, typed on the keyboard'],['toggles','toggles: the pad quick panel'],['media','media: now playing, at couch size']]
 js = 'const GAMES = ' + json.dumps(games, ensure_ascii=False) + ';\nconst TABS = ' + json.dumps(TABS) + ';\n' + js
 
 html = f'''<!doctype html>

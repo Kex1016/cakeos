@@ -1,20 +1,23 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from icons import svg, ICONS
-from controller import glyph, GLYPHS
+from controller import glyph, GLYPHS, ring_glyph
 import re as _re
 root = sys.argv[1]
 
 _PG = {('a','A'):['btn-a'],('b','B'):['btn-b'],('x','X'):['btn-x'],('y','Y'):['btn-y'],
        ('','LB'):['btn-lb'],('','RB'):['btn-rb'],('','LT'):['btn-lt'],('','RT'):['btn-rt'],
-       ('','LB/RB'):['btn-lb','btn-rb'],('','LT/RT'):['btn-lt','btn-rt'],('','&#9776;'):['btn-menu'],
+       ('','LB/RB'):['btn-lb','btn-rb'],('','START'):['btn-start'],('','LT/RT'):['btn-lt','btn-rt'],('','&#9776;'):['btn-menu'],
        ('','&#8592;&#8594;'):['dpad-lr'],('','&#8595;&#8593;'):['dpad-ud'],('','stick / D-pad'):['stick-l','dpad']}
 _LABEL = {'btn-a':'A','btn-b':'B','btn-x':'X','btn-y':'Y','btn-lb':'LB','btn-rb':'RB','btn-lt':'LT','btn-rt':'RT',
-          'btn-menu':'menu button','btn-view':'view button','btn-guide':'Guide','dpad-lr':'D-pad left and right',
+          'btn-menu':'menu button','btn-view':'view button','btn-back':'back button','btn-start':'start button','btn-guide':'Guide','dpad-lr':'D-pad left and right',
           'dpad-ud':'D-pad up and down','stick-l':'stick','dpad':'D-pad'}
 def _pg(m):
     cls = m.group(1).split(); txt = m.group(2)
     scale = 2 if 'big' in cls else 1
+    if 'shell' in cls:
+        g = glyph('btn-shell-360' if '360' in cls else 'btn-shell', scale, 'Back and Start' if '360' in cls else 'View and Menu')
+        return f'<span class="tl">{g}{("<span>" + txt + "</span>") if txt else ""}</span>'
     if 'guide' in cls:
         rest = txt.replace('&#9673;', '').strip()
         g = glyph('btn-guide', scale, 'Guide')
@@ -26,7 +29,7 @@ def _pg(m):
 def _glyphs(html):
     return _re.sub(r'<span class="pg ?([^"]*)">(.*?)</span>', _pg, html)
 
-def page(name, title, body, w=1920, h=1080):
+def page(name, title, body, w=1920, h=1080, head=''):
     body = _glyphs(body)
     html = f'''<!doctype html>
 <html lang="en">
@@ -40,7 +43,7 @@ def page(name, title, body, w=1920, h=1080):
 </head>
 <body>
 <x-dc>
-<helmet>
+<helmet>{head}
 <style>
 body{{margin:0;background:#191724}}
 </style>
@@ -80,7 +83,7 @@ def pbar(crumb=None, tabs=None, bell=3, cells=3, low=False, note=None):
       <span class="st">{I("wifi")}</span>
       <span class="st {bellc}">{I("bell")}<span>{bell or ""}</span></span>
       <span class="st{lowc}"><span class="pnum">1</span>{I("pad")}<span class="cells{lowc}">{bat}</span></span>
-      <span class="pg guide">&#9673; hold</span>
+      <span class="pg shell">hold</span>
     </div>
   </header>'''
 PBAR = pbar()
@@ -108,7 +111,7 @@ page("PadHome.dc.html", "Gamepad mode: controller home", f'''<div class="scr pad
         <div class="tile focus"><span class="dith big pine" style="height: 160px;"></span><span>Hollow Knight</span><span class="sm c1">steam &middot; 2h ago</span></div>
         <div class="tile"><span class="dith big" style="height: 160px;"></span><span>Celeste</span><span class="sm c1">steam &middot; yesterday</span></div>
         <div class="tile"><span class="dith big lo" style="height: 160px;"></span><span>Balatro</span><span class="sm c1">steam &middot; 3 days</span></div>
-        <div class="tile"><span class="dith big" style="height: 160px;"></span><span>FFXIV</span><span class="sm c1">xivlauncher &middot; 5 days</span></div>
+        <div class="tile"><span class="dith big" style="height: 160px;"></span><span>FFXIV</span><span class="sm c1">desktop &middot; 5 days</span></div>
       </div>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; padding-left: 32px;">
@@ -131,38 +134,35 @@ page("PadHome.dc.html", "Gamepad mode: controller home", f'''<div class="scr pad
       </div>
 
       <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center;">
-        {HINTS([("a","A","play"),("b","B","close"),("x","X","options"),("y","Y","search"),("","&#9776;","notifications"),("guide","&#9673;","session")])}
+        {HINTS([("a","A","play"),("b","B","close"),("y","Y","details"),("","&#9776;","options"),("shell","","hold: square menu")])}
         <span class="sm c1">3 notifications</span>
       </div>
     </div>
   </section>
 </div>''')
 
-# 2 Launcher with on-screen keyboard
-page("PadLauncher.dc.html", "Gamepad mode: launcher and keyboard", f'''<div class="scr pad" style="width: 1920px; height: 1080px;">
+# 2 Launcher: typed on the real keyboard (no on-screen keyboard, David 2026-12-07)
+page("PadLauncher.dc.html", "Gamepad mode: launcher", f'''<div class="scr pad" style="width: 1920px; height: 1080px;">
   {pbar(crumb=("search","launcher"))}
   <div class="veil heavy" style="top: 64px;"></div>
 
   <section class="window" style="position: absolute; left: 400px; top: 128px; width: 1120px; display: flex; flex-direction: column;">
     <span class="section-header md">hecate: ~/launch</span>
     <div class="content" style="display: flex; flex-direction: column; gap: 20px; padding: 24px 32px;">
-      <p><span class="c2">@</span> <span class="c6">~</span> <span class="c4">&raquo;</span> stea<span style="display: inline-block; width: 16px; height: 32px; background: var(--color-text); vertical-align: bottom;"></span></p>
+      <div class="pfield focus"><span style="white-space: pre;"><span class="c2">@</span> <span class="c6">~</span> <span class="c4">&raquo;</span> stea</span><span class="caret"></span><span style="flex: 1 1 auto;"></span><span class="kbd md">keyboard</span></div>
       <div class="list" style="gap: 4px;">
-        <div class="prow focus"><span class="dith pine" style="width: 40px; height: 40px;"></span><span class="grow">Steam</span><span class="meta">app</span></div>
-        <div class="prow"><span class="dith" style="width: 40px; height: 40px;"></span><span class="grow">Steam Big Picture</span><span class="meta">app</span></div>
-        <div class="prow"><span class="dith lo" style="width: 40px; height: 40px;"></span><span class="grow">Stardew Valley</span><span class="meta">game</span></div>
+        <div class="prow"><span class="ic c5">{svg("apps",1)}</span><span class="grow">Steam</span><span class="meta">app &middot; on the desktop</span></div>
+        <div class="prow"><span class="ic c3">{svg("games",1)}</span><span class="grow">Steam in gamescope</span><span class="meta">hecate-steam &middot; big screen</span></div>
+        <div class="prow"><span class="ic c3">{svg("games",1)}</span><span class="grow">Saltwind</span><span class="meta">game &middot; steam</span></div>
+        <div class="prow"><span class="ic">{svg("settings",1)}</span><span class="grow">steam settings</span><span class="meta">steam://settings</span></div>
       </div>
-      <div class="hr"></div>
-      <div class="osk" aria-label="On-screen keyboard">
-        <span>q</span><span>w</span><span>e</span><span>r</span><span>t</span><span>y</span><span>u</span><span>i</span><span>o</span><span>p</span>
-        <span>a</span><span class="focus">s</span><span>d</span><span>f</span><span>g</span><span>h</span><span>j</span><span>k</span><span>l</span><span>&#8592;</span>
-        <span>z</span><span>x</span><span>c</span><span>v</span><span>b</span><span>n</span><span>m</span><span>.</span><span>-</span><span>/</span>
-        <span class="wide2">123 &middot; LT</span><span class="wide4">space &middot; Y</span><span class="wide2">&#8592; &middot; X</span><span class="wide2">go &middot; RT</span>
-      </div>
-      {HINTS([("a","A","type key"),("b","B","close"),("x","X","backspace"),("y","Y","space"),("","LB/RB","move caret"),("","&#8595;&#8593;","results")])}
+      <div class="hints"><span><span class="kbd md">type</span>search</span><span><span class="kbd md">enter</span>open the first</span><span><span class="pg">&#8595;&#8593;</span>results</span><span><span class="pg b">B</span>leave the field</span></div>
     </div>
   </section>
-  <p class="c4 md" style="position: absolute; left: 400px; bottom: 32px; width: 1120px;">Y on the controller home opens this. The keyboard sits under the results, so the D-pad moves from keys up into the list without changing mode.</p>
+  <div style="position: absolute; left: 400px; bottom: 48px; width: 1120px; display: flex; flex-direction: column; gap: 12px;">
+    <p class="c4 md">No on-screen keyboard. The launcher opens with the caret in its search field (A puts it back there); you type on the real keyboard and the shell stays in gamepad mode, because the keys go to its own field.</p>
+    <p class="sm c1">Enter opens the first result, D-pad down moves into the list, Escape or B leaves the field. A key pressed anywhere else, or the mouse, leaves gamepad mode.</p>
+  </div>
 </div>''')
 
 # 3 Quick panel simplified
@@ -192,7 +192,7 @@ page("PadQuick.dc.html", "Gamepad mode: quick panel", f'''<div class="scr pad" s
 
   <div style="position: absolute; left: 80px; top: 160px; width: 900px; display: flex; flex-direction: column; gap: 24px;">
     <p class="disp" style="font-size: 96px;">quick, by pad</p>
-    <p class="c4 md">The desktop quick panel is a grid of small chips, three sliders, notifications and a calendar. With a pad it becomes one column of 64px rows. Sliders move with the triggers while focused. Notifications and the calendar leave this panel: notifications go behind the &#9776; button, the calendar stays a desktop thing.</p>
+    <p class="c4 md">The desktop quick panel is a grid of small chips, three sliders, notifications and a calendar. With a pad it becomes one column of 64px rows. Sliders move with the triggers while focused. Notifications and the calendar leave this panel: notifications get their own cell in the square menu, the calendar stays a desktop thing.</p>
     <p class="c1 md">X on a toggle with a list (wifi, bluetooth) opens that list in place, as long-press does on the desktop.</p>
   </div>
 </div>''')
@@ -207,13 +207,12 @@ page("PadSession.dc.html", "Gamepad mode: session menu and notifications", f'''<
     <div class="content" style="display: flex; flex-direction: column; gap: 6px; padding: 24px 32px;">
       <p class="c4 md" style="margin-bottom: 16px;">The computer hums. It seems to be giving you a choice.</p>
       <div class="prow"><span class="ic">{svg("sleep")}</span><span class="grow">sleep</span></div>
-      <div class="prow focus"><span class="ic c3">{svg("reboot")}</span><span class="grow c3">reboot</span></div>
+      <div class="prow focus"><span class="ic c3">{svg("reboot")}</span><span class="grow c3">reboot</span>{ring_glyph(0.42, 'reboot', 1, label='A held, 0.4 of 1 s')}</div>
       <div class="prow"><span class="ic c2">{svg("power")}</span><span class="grow c2">shut down</span></div>
       <div class="prow"><span class="ic">{svg("logout")}</span><span class="grow">log out</span></div>
       <div class="prow"><span class="ic c7">{svg("apps")}</span><span class="grow c7">boot windows</span><span class="meta">asks for your password</span></div>
       <div style="margin-top: 20px;">{HINTS([("a","A","hold to confirm"),("b","B","cancel")])}</div>
-      <div style="margin-top: 8px; height: 8px; border: 2px solid var(--color-gold);"><div style="width: 40%; height: 100%; background: var(--color-gold);"></div></div>
-      <p class="sm c1">Reboot and shut down need A held for one second, so a stray press can't do it.</p>
+      <p class="sm c1">Reboot and shut down need A held for one second, so a stray press can't do it: the ring round the A fills in 24 steps in the action's ink, then the pad rumbles once.</p>
     </div>
   </section>
 
@@ -239,19 +238,21 @@ page("PadSession.dc.html", "Gamepad mode: session menu and notifications", f'''<
 </div>''')
 
 # 5 Controller menu over a game
-page("PadGameMenu.dc.html", "Over a game: Guide menu", f'''<div class="scr pad" style="width: 1920px; height: 1080px; background: #12101b;">
+page("PadGameMenu.dc.html", "Over a game: shell menu", f'''<div class="scr pad" style="width: 1920px; height: 1080px; background: #12101b;">
   <div class="game"><span class="gl">a fullscreen game that holds the pad (detected) &middot; no bar, no gamepad mode</span></div>
 
   <section class="window" style="position: absolute; left: 64px; top: 64px; width: 560px;">
-    <span class="section-header md">guide</span>
+    <span class="section-header md">shell menu</span>
     <div class="content" style="display: flex; flex-direction: column; gap: 4px; padding: 20px 24px;">
       <p class="sm c1" style="margin-bottom: 8px;">Hollow Knight &middot; 1h 12m &middot; pad held by the game</p>
-      <div class="prow focus"><span class="ic">{svg("screenshot")}</span><span class="grow">screenshot</span><span class="pg">RB</span></div>
-      <div class="prow"><span class="ic c2">{svg("record")}</span><span class="grow">record last 30 s</span><span class="pg">LB</span></div>
-      <div class="prow"><span class="ic">{svg("volume")}</span><span class="grow">volume <span class="c6">64</span></span><span class="pg">&#8592;&#8594;</span></div>
-      <div class="prow"><span class="ic">{svg("mic")}</span><span class="grow">mute mic</span></div>
+      <div class="prow focus"><span class="ic">{svg("screenshot")}</span><span class="grow">screenshot</span><span class="chord">{glyph("btn-shell",1,"View and Menu")}+{glyph("btn-rb",1,"RB")}</span></div>
+      <div class="prow"><span class="ic c2">{svg("record")}</span><span class="grow">record last 30 s</span><span class="chord">{glyph("btn-shell",1,"View and Menu")}+{glyph("btn-lb",1,"LB")}</span></div>
+      <div class="prow"><span class="ic">{svg("volume")}</span><span class="grow">volume <span class="c6">64</span></span><span class="chord">{glyph("btn-shell",1,"View and Menu")}+{glyph("dpad-ud",1,"D-pad up and down")}</span></div>
+      <div class="prow"><span class="ic">{svg("mic")}</span><span class="grow">mute mic</span><span class="chord">{glyph("btn-shell",1,"View and Menu")}+{glyph("btn-y",1,"Y")}</span></div>
       <div class="prow"><span class="ic c3">{svg("gamemode")}</span><span class="grow">game mode <span class="c6">on</span></span></div>
-      <div class="prow"><span class="ic c2">{svg("power")}</span><span class="grow c2">quit game</span><span class="meta">hold A</span></div>
+      <div class="prow"><span class="ic c3">{svg("bell")}</span><span class="grow">notifications <span class="c6">3</span></span></div>
+      <div class="prow"><span class="ic c2">{svg("power")}</span><span class="grow c2">quit game</span><span class="meta">hold</span>{ring_glyph(0, 'danger', 1, label='hold A')}</div>
+      <div class="prow"><span class="ic">{svg("logout")}</span><span class="grow">session</span></div>
       <div class="hr"></div>
       <p class="sm c1">your picks, in your order &middot; Settings &rsaquo; gamepad</p>
       <div style="margin-top: 8px;">{HINTS([("a","A","do it"),("b","B","back to game")])}</div>
@@ -262,7 +263,7 @@ page("PadGameMenu.dc.html", "Over a game: Guide menu", f'''<div class="scr pad" 
     <span class="section-header md c6">saved</span>
     <div class="content" style="display: flex; gap: 16px; align-items: center; padding: 16px 20px;">
       <span class="dith pine" style="width: 96px; height: 56px;"></span>
-      <div><p class="md">screenshot</p><p class="sm c1">Guide + RB &middot; ~/pictures/screenshots</p></div>
+      <div><p class="md">screenshot</p><p class="sm c1 tl" style="gap: 6px;">{glyph("btn-shell",1,"View and Menu")}+{glyph("btn-rb",1,"RB")}<span>&middot; ~/pictures/screenshots</span></p></div>
     </div>
   </section>
 
@@ -274,7 +275,7 @@ page("PadGameMenu.dc.html", "Over a game: Guide menu", f'''<div class="scr pad" 
   </section>
 
   <div style="position: absolute; left: 64px; bottom: 120px; width: 1100px; display: flex; flex-direction: column; gap: 16px;">
-    <p class="c4 md">While a game uses the pad there is no gamepad mode, only this menu. Guide opens it and the shell holds the pad until B; the game sees nothing. Chords (Guide + RB) work without opening it and show a small toast top right.</p>
+    <p class="c4 md">While a game uses the pad there is no gamepad mode, only this menu. View and Menu pressed together open it, and the shell holds the pad until B; the game sees nothing more. Chords (View + Menu + RB) work without opening it and show a small toast top right. The Guide button stays Steam&rsquo;s.</p>
   </div>
 </div>''')
 
@@ -285,7 +286,7 @@ page("PadSwitch.dc.html", "Entering and leaving gamepad mode", f'''<div class="s
   <section class="window foam" style="position: absolute; left: 50%; top: 104px; transform: translateX(-50%); width: 760px;">
     <span class="section-header md c6">gamepad mode</span>
     <div class="content" style="display: flex; gap: 20px; align-items: center; padding: 16px 24px;">
-      <span class="pg guide big">&#9673;</span>
+      <span class="c6">{svg("pad",2)}</span>
       <div><p class="md">xbox one controller connected</p><p class="sm c1">the shell follows the pad until you touch the keyboard or mouse</p></div>
     </div>
   </section>
@@ -306,7 +307,7 @@ page("PadSwitch.dc.html", "Entering and leaving gamepad mode", f'''<div class="s
   <div style="position: absolute; left: 160px; top: 760px; width: 1600px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px;">
     <div><p class="lab" style="font-size: 16px;">enters</p><p class="md">any pad input while no game holds the pad</p></div>
     <div><p class="lab" style="font-size: 16px;">leaves</p><p class="md">any key or mouse movement; or a game opens the pad</p></div>
-    <div><p class="lab" style="font-size: 16px;">window picker</p><p class="md">Guide double-tap. Drawn by hecate, like the overview; live previews</p></div>
+    <div><p class="lab" style="font-size: 16px;">window picker</p><p class="md">the square menu&rsquo;s left cell. Drawn by hecate, like the overview; live previews</p></div>
   </div>
 </div>''')
 
@@ -317,12 +318,12 @@ cells=[("&#8598;","media","now playing","media"),("&#8593;","launcher","search",
 grid=''
 for c in cells:
     if c is None:
-        grid+='<div class="hub"><span class="pg guide big">&#9673;</span><span>release: open</span><span>back to centre: cancel</span></div>'
+        grid+=f'<div class="hub">{glyph("btn-shell",2,"View and Menu")}<span>release: open</span><span>back to centre: cancel</span></div>'
         continue
     d,n,k,ic=c
     f=' focus' if n=='quick' else ''
     grid+=f'<div class="cell{f}"><span class="dir">{d}</span>{svg(ic,3)}<span>{n}</span><span class="key">{k}</span></div>'
-page("PadRadial.dc.html","Gamepad mode: square menu (hold Guide)",f'''<div class="scr pad" style="width: 1920px; height: 1080px;">
+page("PadRadial.dc.html","Gamepad mode: square menu (hold View + Menu)",f'''<div class="scr pad" style="width: 1920px; height: 1080px;">
   {pbar()}
   <div class="veil" style="top: 64px;"></div>
 
@@ -335,7 +336,7 @@ page("PadRadial.dc.html","Gamepad mode: square menu (hold Guide)",f'''<div class
 
   <div style="position: absolute; left: 80px; top: 200px; width: 460px; display: flex; flex-direction: column; gap: 28px;">
     <p class="disp" style="font-size: 96px;">square menu</p>
-    <p class="c4 md">The radial menu, made square. Hold Guide and it appears around the middle of the screen; tilt either stick (or press the D-pad) towards a cell, let go of Guide, and that panel opens.</p>
+    <p class="c4 md">The radial menu, made square. Hold View and Menu together and it appears around the middle of the screen; tilt either stick (or press the D-pad) towards a cell, let go, and that panel opens.</p>
     <div style="display: flex; gap: 20px; align-items: center;">
       <span class="stick"><i style="right: 6px; top: 6px;"></i></span>
       <span class="md c1">stick up-right picks <span class="c4">quick</span></span>
@@ -346,11 +347,12 @@ page("PadRadial.dc.html","Gamepad mode: square menu (hold Guide)",f'''<div class
     <p class="lab" style="font-size: 16px;">rules</p>
     <p class="md">Eight cells, eight directions; the centre cancels.</p>
     <p class="md">Cells are yours: Settings &rsaquo; gamepad sets what each direction opens (any panel or action).</p>
-    <p class="md">Tap Guide: controller home. Hold: this. Over a game: the Guide menu instead.</p>
+    <p class="md">Tap View + Menu: controller home. Hold (250 ms): this. Over a game: the shell menu instead.</p>
+    <p class="md c1">On a 360 the same pair is Back + Start. With gamepad.button = "guide" the Guide button does all of this instead.</p>
     <p class="md c1">A quick flick-and-release works without looking: the cell is chosen by direction, not by focus.</p>
   </div>
 
-  <div style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%);">{HINTS([("guide","&#9673;","hold"),("","stick / D-pad","point"),("guide","&#9673;","release to open"),("b","B","cancel")])}</div>
+  <div style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%);">{HINTS([("shell","","hold"),("","stick / D-pad","point"),("shell","","release to open"),("b","B","cancel")])}</div>
 </div>''')
 
 # 8 Icon sheet
@@ -394,13 +396,13 @@ page("PadBar.dc.html","Gamepad mode: the bar",f'''<div class="scr pad" style="wi
       <p class="md c4">In gamepad mode the 40px text bar becomes 64px with icons: where you are on the left, the clock in the middle, status on the right with each pad last. Workspaces, the window title, the tray and the keyboard layout go: a pad can't act on them.</p>
     </div>
     {strip("desktop bar (keyboard and mouse, unchanged)", desk_bar, "For comparison. Any key or mouse movement brings this back.")}
-    {strip("gamepad mode, on the desktop", pbar(), "Nothing open: the crumb says desktop. Guide is the only hint the bar keeps.")}
+    {strip("gamepad mode, on the desktop", pbar(), "Nothing open: the crumb says desktop. The shell button (View + Menu; Back + Start on a 360) is the only hint the bar keeps.")}
     {strip("a panel open", pbar(crumb=("home","controller home"), tabs="home &middot; games &middot; apps"), "The crumb names the panel; LB / RB and the page names show when the panel has pages.")}
-    {strip("a notification arrives", pbar(note="Kuro: are we still on for tonight?", bell=4), "The middle shows it for 4 s instead of the clock, then the bell counts it. Long press of the menu button opens the list.")}
+    {strip("a notification arrives", pbar(note="Kuro: are we still on for tonight?", bell=4), "The middle shows it for 4 s instead of the clock, then the bell counts it. The square menu&rsquo;s bell cell opens the list.")}
     {strip("pad battery low", pbar(cells=1, low=True), "The pad's cells turn love under 20 %; with two pads each gets its player number and its own cells.")}
     <div style="display: flex; gap: 48px;">
       <p class="sm c1" style="flex: 1 1 0;">Height 64px, IBM 8&times;16 at 24px for text and 32px for the clock, icons at 2&times; (32px). Same surface, same 3px overlay rule under it as the desktop bar.</p>
-      <p class="sm c1" style="flex: 1 1 0;">Over a game neither bar shows; chord toasts appear top right instead (see the Guide menu board).</p>
+      <p class="sm c1" style="flex: 1 1 0;">Over a game neither bar shows; chord toasts appear top right instead (see the shell menu board).</p>
     </div>
   </div>
 </div>''', h=1240)
@@ -408,12 +410,13 @@ page("PadBar.dc.html","Gamepad mode: the bar",f'''<div class="scr pad" style="wi
 # 10 Controller glyphs
 groups=[("face buttons",["btn-a","btn-b","btn-x","btn-y"]),("shoulders",["btn-lb","btn-rb","btn-lt","btn-rt"]),
         ("d-pad",["dpad","dpad-up","dpad-down","dpad-left","dpad-right","dpad-ud","dpad-lr"]),
-        ("sticks and centre",["stick-l","stick-r","btn-view","btn-menu","btn-guide"])]
+        ("sticks and centre",["stick-l","stick-r","btn-view","btn-menu","btn-guide"]),
+        ("360 centre and the shell button",["btn-back","btn-start","btn-shell","btn-shell-360"])]
 secs=''
 for title,names in groups:
     cells=''.join(f'<div class="icell"><div class="row">{glyph(n,3)}{glyph(n,2)}{glyph(n,1)}</div><span class="nm">{n}</span></div>' for n in names)
     secs+=f'<div style="display: flex; flex-direction: column; gap: 12px;"><p class="lab" style="font-size: 16px;">{title}</p><div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px;">{cells}</div></div>'
-page("PadButtons.dc.html","haiiro controller glyphs",f'''<div class="scr pad" style="width: 1920px; height: 1240px; background: var(--color-base);">
+page("PadButtons.dc.html","haiiro controller glyphs",f'''<div class="scr pad" style="width: 1920px; height: 1440px; background: var(--color-base);">
   <div style="position: absolute; left: 64px; top: 48px; right: 64px; display: flex; flex-direction: column; gap: 28px;">
     <div style="display: flex; align-items: baseline; gap: 40px;">
       <p class="disp" style="font-size: 96px;">buttons</p>
@@ -422,8 +425,12 @@ page("PadButtons.dc.html","haiiro controller glyphs",f'''<div class="scr pad" st
     {secs}
     <div style="display: flex; gap: 48px; align-items: center;">
       <span class="lab" style="font-size: 16px;">in a hint strip</span>
-      {HINTS([("a","A","play"),("b","B","close"),("x","X","options"),("y","Y","search"),("","LB/RB","pages"),("","LT/RT","adjust"),("","&#9776;","notifications"),("guide","&#9673;","hold: menu")])}
+      {HINTS([("a","A","play"),("b","B","close"),("x","X","sort"),("y","Y","details"),("","LB/RB","pages"),("","LT/RT","adjust"),("","&#9776;","options"),("shell","","hold: square menu")])}
     </div>
-    <p class="sm c1">Drawn here, no third-party art. Guide is a plain ring with a diamond rather than any console maker&rsquo;s logo; the D-pad variants fill the arm that does something on that screen.</p>
+    <div style="display: flex; gap: 48px; align-items: center;">
+      <span class="lab" style="font-size: 16px;">the same, on a 360</span>
+      {HINTS([("a","A","play"),("b","B","close"),("x","X","sort"),("y","Y","details"),("","LB/RB","pages"),("","LT/RT","adjust"),("","START","options"),("shell 360","","hold: square menu")])}
+    </div>
+    <p class="sm c1">Drawn here, no third-party art. Hints follow the pad in use: a 360 shows Back and Start where a One shows View and Menu. The shell button is the pair pressed together, so it gets one glyph of its own. Guide is a plain ring with a diamond rather than any console maker&rsquo;s logo, and shows only when gamepad.button = &quot;guide&quot;. The D-pad variants fill the arm that does something on that screen.</p>
   </div>
-</div>''', h=1240)
+</div>''', h=1440)

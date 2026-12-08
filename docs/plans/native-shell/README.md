@@ -71,5 +71,5 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | G11 | any | Decky Loader | not started |  |  |  |
 | RG2 | any | Steam and Decky review | not started |  |  | `reviews/RG2.md` |
 | N21 | any | CakeOS GUI installer in the native kit | not started |  |  |  |
-| N20 | design | Pad designs in the haiiro design system | mockups done, rest to draw |  |  |  |
+| N20 | design | Pad designs in the haiiro design system | handed back (design-system move waits for David) | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`handbacks/N20.md`](handbacks/N20.md) |
 | N18 | 5 | Final review | not started |  |  | `reviews/N18.md` |
