@@ -35,15 +35,15 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N0 | 0 | Baseline of today's shell | handed back | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`handbacks/N0.md`](handbacks/N0.md), [`results/N0-baseline.md`](results/N0-baseline.md) |
 | N1 | 0 | Two-toolkit spike on hecate | handed back | hecate `native/toolkit-spike` @ `48663ed` | none (throwaway spike) | [`handbacks/N1.md`](handbacks/N1.md), [`results/N1.md`](results/N1.md) |
 | R0 | 0 | Review of the spike | handed back | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`reviews/R0.md`](reviews/R0.md): 2 blocking (N0 typing figure, pad rules before G1) |
-| N2 | 1 | Kit (haiiro-gpui or haiiro-iced) | not started |  |  |  |
-| N3 | 1 | Shell core | not started |  |  |  |
+| N2 | 1 | Kit (haiiro-iced) | in progress | hecate `native/haiiro-iced-kit` |  |  |
+| N3 | 1 | Shell core | in progress | hecate `native/shell-core` |  |  |
 | N4 | 1 | Services (D-Bus and system) | not started |  |  |  |
 | N5 | 1 | Nix + CI | not started |  |  |  |
 | R1 | 1 | Wave 1 review | not started |  |  | `reviews/R1.md` |
 | N6a | 2 | Image helpers to Rust (no numpy, no opencv) | not started |  |  |  |
 | N6 | 2 | Bar, OSD, notification popups | not started |  |  |  |
 | N7 | 2 | Launcher, session screen, polkit dialog, share picker, region selector | not started |  |  |  |
-| N8 | 2 | Alt+Tab in hecate (compositor-side, like the overview) | not started |  |  |  |
+| N8 | 2 | Alt+Tab in hecate (compositor-side, like the overview) | in progress | hecate `native/alt-tab` |  |  |
 | R2 | 2 | Wave 2 review | not started |  |  | `reviews/R2.md` |
 | N9 | 3 | Quick panel, media, equalizer, notifications list, updater | not started |  |  |  |
 | N10 | 3 | Desktop widgets, free and windowed, drag, per-monitor lock | not started |  |  |  |
@@ -67,7 +67,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | RG1 | pad | Gamepad input review | not started |  |  | `reviews/RG1.md` |
 | G8 | pad | Gamepad VM test and budgets (part 12) | not started |  |  |  |
 | G9 | any | Steam in gamescope, SteamOS mode with shims | not started |  |  |  |
-| G10 | any | hecate pointer-lock rule and release bind | not started |  |  |  |
+| G10 | any | hecate pointer-lock rule and release bind | in progress | hecate `native/pointer-lock-rule` |  |  |
 | G11 | any | Decky Loader | not started |  |  |  |
 | RG2 | any | Steam and Decky review | not started |  |  | `reviews/RG2.md` |
 | N21 | any | CakeOS GUI installer in the native kit | not started |  |  |  |
