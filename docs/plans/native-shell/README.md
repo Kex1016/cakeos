@@ -35,7 +35,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N0 | 0 | Baseline of today's shell | handed back | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`handbacks/N0.md`](handbacks/N0.md), [`results/N0-baseline.md`](results/N0-baseline.md) |
 | N1 | 0 | Two-toolkit spike on hecate | handed back | hecate `native/toolkit-spike` @ `48663ed` | none (throwaway spike) | [`handbacks/N1.md`](handbacks/N1.md), [`results/N1.md`](results/N1.md) |
 | R0 | 0 | Review of the spike | handed back | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`reviews/R0.md`](reviews/R0.md): 2 blocking (N0 typing figure, pad rules before G1) |
-| N2 | 1 | Kit (haiiro-iced) | handed back | hecate `native/haiiro-iced-kit` @ `9275bd9` | [hecate #19](https://github.com/Kex1016/hecate/pull/19) | [`handbacks/N2.md`](handbacks/N2.md) |
+| N2 | 1 | Kit (haiiro-iced) | handed back; R1 finding 1 fixed (`default-members` dropped, flake clippy + test now run the kit: 23 tests) | hecate `native/haiiro-iced-kit` @ `4206704` | [hecate #19](https://github.com/Kex1016/hecate/pull/19) | [`handbacks/N2.md`](handbacks/N2.md) |
 | N3 | 1 | Shell core | handed back | hecate `native/shell-core` @ `1afb12d` | none (merges with Wave 1) | [`handbacks/N3.md`](handbacks/N3.md) |
 | N4 | 1 | Services (D-Bus and system) | handed back | hecate `native/shell-services` @ `7cfce17` | none (merges with Wave 1) | [`handbacks/N4.md`](handbacks/N4.md) |
 | N5 | 1 | Nix + CI | handed back | hecate `native/nix-ci` @ `cc2a4e3` | none yet | [`handbacks/N5.md`](handbacks/N5.md) |
