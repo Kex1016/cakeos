@@ -49,7 +49,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N10 | 3 | Desktop widgets, free and windowed, drag, per-monitor lock | handed back | hecate `native/desktop-widgets` @ `44fac43` | [hecate #24](https://github.com/Kex1016/hecate/pull/24) | [`handbacks/N10.md`](handbacks/N10.md): 17 widgets both forms + wallpaper; Claude (N11) and Apple widgets not ported; RSS 370–400 MB on lavapipe |
 | N11 | 3 | Claude panels and services (Python bridge kept) | handed back | hecate `native/claude-panels` @ `ffffbae`; widgets `native/apple-claude-widgets` @ `ef414ed` | [hecate #25](https://github.com/Kex1016/hecate/pull/25), widgets PR on #24 (draft) | [`handbacks/N11.md`](handbacks/N11.md) |
 | N12 | 3 | Settings app | handed back (draft) | hecate `native/settings-app` @ `74b0890` | [hecate #23](https://github.com/Kex1016/hecate/pull/23) | [`handbacks/N12.md`](handbacks/N12.md): 14 pages + home tiles, QML parity test; no screenshots, weather tile open |
-| R3 | 3 | Wave 3 review | not started |  |  | `reviews/R3.md` |
+| R3 | 3 | Wave 3 review | handed back | plan/native-shell | | [`reviews/R3.md`](reviews/R3.md): 3 blocking (second bar layer at start-up, idle redraws/CPU, flaky Claude tests) |
 | N13 | 4 | Lock screen + PAM + idle lock | not started |  |  |  |
 | N14 | 4 | hecate-greetd greeter on the native lock screen | not started |  |  |  |
 | R4 | 4 | Security review, lock and login | not started |  |  | `reviews/R4.md` |
