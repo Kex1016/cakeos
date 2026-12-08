@@ -43,7 +43,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N6a | 2 | Image helpers to Rust (no numpy, no opencv) | not started |  |  |  |
 | N6 | 2 | Bar, OSD, notification popups | not started |  |  |  |
 | N7 | 2 | Launcher, session screen, polkit dialog, share picker, region selector | not started |  |  |  |
-| N8 | 2 | Alt+Tab in hecate (compositor-side, like the overview) | not started |  |  |  |
+| N8 | 2 | Alt+Tab in hecate (compositor-side, like the overview) | in progress | hecate `native/alt-tab` |  |  |
 | R2 | 2 | Wave 2 review | not started |  |  | `reviews/R2.md` |
 | N9 | 3 | Quick panel, media, equalizer, notifications list, updater | not started |  |  |  |
 | N10 | 3 | Desktop widgets, free and windowed, drag, per-monitor lock | not started |  |  |  |
