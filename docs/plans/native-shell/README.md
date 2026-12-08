@@ -38,7 +38,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N2 | 1 | Kit (haiiro-iced) | in progress | hecate `native/haiiro-iced-kit` |  |  |
 | N3 | 1 | Shell core | in progress: skeleton pushed (`hecate-shell` crate builds, panel trait, config, IPC, surfaces; N4, N5, N6a can start on it) | hecate `native/shell-core` @ `3675052` |  |  |
 | N4 | 1 | Services (D-Bus and system) | in progress | hecate `native/shell-services` (from `native/shell-core` @ `3675052`) |  |  |
-| N5 | 1 | Nix + CI | not started |  |  |  |
+| N5 | 1 | Nix + CI | in progress | hecate `native/nix-ci` (on `native/shell-core` @ `3675052`) |  |  |
 | R1 | 1 | Wave 1 review | not started |  |  | `reviews/R1.md` |
 | N6a | 2 | Image helpers to Rust (no numpy, no opencv) | not started |  |  |  |
 | N6 | 2 | Bar, OSD, notification popups | not started |  |  |  |
