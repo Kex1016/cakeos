@@ -60,6 +60,13 @@
         home-manager.follows = "home-manager";
       };
     };
+    # The haiiro QML kit, for the graphical installer only (systems/installer/gui.nix).
+    # hecate's shell is native and its QML tree is gone, so this pins the last hecate
+    # commit that still has the kit. N21 (the installer in the native kit) removes it.
+    hecate-qml-kit = {
+      url = "github:Kex1016/hecate/b11326bb1c45780a264ba17891d92d51be3b7642";
+      flake = false;
+    };
     # hecate's login screen (the shell's lock screen as a greetd greeter). It runs the
     # same hecate and shell as the session, so it follows that input.
     # Build against a local checkout with HECATE_GREETD_SRC=... ./build-vm.sh hecate.

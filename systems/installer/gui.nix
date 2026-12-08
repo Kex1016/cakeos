@@ -1,6 +1,6 @@
 # The graphical installer: gui/ (Quickshell) in cage, in haiiro. Its parts are
-# hecate's haiiro kit, copied in from the hecate input rather than kept twice, and
-# it is set in the same bundled fonts. It drives the same backend as
+# hecate's haiiro QML kit, copied in from a pinned hecate commit rather than kept twice,
+# and it is set in the bundled fonts of the hecate input. It drives the same backend as
 # install-tui.sh, which is still there as the fallback and behind "text installer".
 { pkgs, inputs, ... }:
 let
@@ -12,13 +12,14 @@ let
       or (pkgs.callPackage "${hecate}/nix/fonts.nix" { });
 
   # gui/ imports the kit as qs.modules.common.widgets.haiiro, so it goes where
-  # the shell keeps it. gui/modules/common/Appearance.qml stands in for the
-  # shell's token source.
+  # the shell kept it. gui/modules/common/Appearance.qml stands in for the
+  # shell's token source. hecate's shell is native now: the kit comes from the
+  # last hecate commit that has it (the hecate-qml-kit input, which N21 removes).
   gui = pkgs.runCommand "cakeos-installer-gui" { } ''
     cp -r ${./gui} $out
     chmod -R u+w $out
     mkdir -p $out/modules/common/widgets
-    cp -r ${hecate}/shell/end4-pC/modules/common/widgets/haiiro $out/modules/common/widgets/haiiro
+    cp -r ${inputs.hecate-qml-kit}/shell/end4-pC/modules/common/widgets/haiiro $out/modules/common/widgets/haiiro
     chmod -R u+w $out/modules/common/widgets/haiiro
     rm -f $out/modules/common/widgets/haiiro/Gallery.qml
   '';
