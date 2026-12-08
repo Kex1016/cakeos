@@ -84,11 +84,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796026689,
-        "narHash": "sha256-D95UsazXHYGv3cCKoiKAdkWttY+IewbtrCy1IB/b7rQ=",
+        "lastModified": 1796676218,
+        "narHash": "sha256-EyuYIgWgkbFl8xgHlIFr/5bZLhodge8AYVWKnc/bGm8=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "b4b178f363e2e301a6137d734414b1c0182690aa",
+        "rev": "4c5311618475463ea759d4a6f8db95e135e665e4",
         "type": "github"
       },
       "original": {
@@ -265,11 +265,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795766295,
-        "narHash": "sha256-hvy2xW+xk1B4cJzuZxVbnTcHQJwVu1WuExi2DylQMIk=",
+        "lastModified": 1796705041,
+        "narHash": "sha256-Rmw7nOqPW/6CSY1w88FW3xpRwwuIqP7Vyv8EVPowEWs=",
         "owner": "Kex1016",
         "repo": "hecate",
-        "rev": "62d5fcdef3d486aa825b00921b3984c94f586dd5",
+        "rev": "b11326bb1c45780a264ba17891d92d51be3b7642",
         "type": "github"
       },
       "original": {
@@ -290,11 +290,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795196203,
-        "narHash": "sha256-loWTQC6yQWq03m64i0Mxa7lXBFa/rYM2lxCQjmBMITs=",
+        "lastModified": 1796705046,
+        "narHash": "sha256-8JmNsAEA9I9EVjqhHC3BRqMOo+nOZ2uhaIyftqMuZQ0=",
         "owner": "Kex1016",
         "repo": "hecate-greetd",
-        "rev": "2057558078835fd79fc1c21a5dfd055ec8b7254f",
+        "rev": "16e0e40cd41cad8bf5b17a0525ce8a5ec75a529f",
         "type": "github"
       },
       "original": {
@@ -558,11 +558,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796655866,
-        "narHash": "sha256-uyzChEB1b+DbrnAKZe2pzVIOLGYX11kOYrKmDY/pGfo=",
+        "lastModified": 1796704731,
+        "narHash": "sha256-dZ+Hy5n9B8z/tLiDGcNYcj6Ayezv4YIfV253hlIqtMA=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "964bfd99f4df051f48d7d64c112d29428bf05fc2",
+        "rev": "0d136ffcb2349a9f59f1ec9dc656229f21d025d0",
         "type": "github"
       },
       "original": {
@@ -755,11 +755,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796646410,
-        "narHash": "sha256-QhWB7NEePvmSVMjOca6+cJ2uPwyeornal205URIovYI=",
+        "lastModified": 1796702469,
+        "narHash": "sha256-5XVtyHKdi5x6iI9y3EofUB8Xehaen1ptBTUDZxH5kQo=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "10dbd3781f1b91e97444e0483947843763ca8e39",
+        "rev": "07fce4ada14b362d95807a6acaaadd70401e5335",
         "type": "github"
       },
       "original": {
