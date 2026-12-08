@@ -253,21 +253,32 @@ program that reads a pad holds its device node open. The shell knows each pad's 
 focused window changes (from hecate's event stream) and every few seconds while a pad is
 connected (an inotify watch can't see opens). Rules:
 
-- A process other than the shell holding a pad node open, whose window is **focused**: a game
-  is using the pad. The shell steps back (see below).
-- **Steam** keeps every pad open all the time (Steam Input, through hidraw) and hands games a
-  *virtual* pad it creates with uinput. So Steam's own client process doesn't count; the
-  check looks at who holds **Steam's virtual pad** open, which is the game. Big Picture counts
-  as a game (it is a pad UI of its own).
-- **Browsers** only open pads when a page uses the Gamepad API, so a browser game counts while
-  it's focused, and a normal browser doesn't.
+- A process other than the shell holding a **pad node** open, whose window is **focused**: a game
+  is using the pad. The shell steps back (see below). A pad node is one whose capabilities have
+  `BTN_GAMEPAD` (0x130) and sticks (`ABS`), read from sysfs; udev's joystick tag is not used (on
+  David's PC it also tags a dongle's keyboard-style node, which Wine and Zen hold). Virtual
+  nodes under `/devices/virtual/` count only when they are Steam's (vendor `28de`).
+- **Steam** keeps every pad it manages open all the time, so Steam's own client process never
+  counts. It makes a virtual pad (`28de:11ff`, "Microsoft X-Box 360 pad 0") **only for some
+  games** (Proton, Big Picture); a native game opens the real pad next to Steam. So the rule is:
+  any holder of a pad node, real or Steam's virtual, other than the Steam client. For Proton the
+  holder is `winedevice.exe` (the Wine service of that prefix), which carries the game's
+  `SteamAppId`/`STEAM_COMPAT_APP_ID` in its environment.
+- **Big Picture** counts as a game but has no holder of its own (the client is excluded), so it is
+  matched by its gamescope window and `-tenfoot` on the client's command line.
+- **gamescope** windows (Proton games, Big Picture) are app id `gamescope`, not the game's
+  process: a holder belongs to the focused window when it is a **descendant of the window's
+  process** (walk `ppid`) or shares its Steam app id; otherwise the fallback applies.
+- **Browsers** open a pad once a page has used the Gamepad API and keep it until restarted, and
+  a normal browser doesn't (G0, David's PC). A browser never counts by holding alone: browsers are
+  in `gamepad.ignore` by default, and `gamepad.games` opts one in.
 - Programs listed in the config (`gamepad.ignore`, e.g. input remappers, `antimicrox`) never
   count; programs in `gamepad.games` always count while focused, for anything the check misses.
 - **Fallback**: if no process can be matched (a sandbox hiding `/proc`, Flatpak games), a
   focused fullscreen window counts as a game, as David described.
 
-G0 checks this detection on David's PC (Steam, a Proton game, a native SDL game, a browser game)
-before the gamepad tasks start.
+G0 checked this detection on David's PC (Steam, a Proton game, a native SDL game, a browser
+game; results in `docs/plans/native-shell/results/G0/`) and the rules above follow it.
 
 **Gamepad mode (no game using the pad).**
 
@@ -363,14 +374,14 @@ finishes (reboot, quit game). Hotplug comes from gilrs.
 function with one answer: `Free`, `Game { pid, app_id }` or `Fullscreen { window }` (the
 fallback). Details settled now:
 
-- Steam's virtual pads are uinput devices with Valve's vendor id (28de); the check follows
-  those to the process that holds them, and Steam's own client is never the answer. G0 confirms
-  the ids and the holders on David's PC before G1 starts.
+- Steam's virtual pad is a uinput device with Valve's vendor id (28de, product 11ff), made only
+  for some games; the check takes any holder of a pad node (see the rules above) except the Steam
+  client, and for Proton that holder is `winedevice.exe`. G0 measured this on David's PC.
 - The scan reads `/proc/<pid>/fd` of the user's processes only, about a few hundred symlinks,
   every 3 s while a pad is connected and right away on a pad hotplug or a focus change. That is
   a millisecond of work; no scan runs with no pad connected.
 - A process counts only while one of its windows is focused (hecate's window list maps pid to
-  window), so a game left in the background doesn't block the desktop.
+  window; a gamescope window is matched through the process tree), so a game left in the background doesn't block the desktop.
 - `gamepad.ignore` and `gamepad.games` (config) override the answer, as above.
 
 **3. Mode switch** (`src/services/gamepad/mode.rs`). Three states, one place that decides them:
@@ -612,7 +623,7 @@ those. David gets a short summary of each review.
 | N17 | Docs: `docs/shell.md`, cakeos CLAUDE.md | docs | all | Haiku | low | Text only |
 | **Gamepad** (after Wave 3; G0 runs with Wave 0) | | | | | | |
 | G0 | **Who holds the pad, on David's PC**: a script David runs that lists every pad node, its ids and the processes holding it, while he plays a Steam game, a Proton game, a non-Steam SDL game and a browser game; report confirms or corrects part 2 | `docs/plans/native-shell/` (script and results) | — | Sonnet | medium | A script and a short report |
-| G1 | **Pad service, owner check, mode switch** (parts 1 to 3), with the uinput test pads and fake games | `src/services/gamepad` | N3, N4, G0 | Opus | high | Input ownership between shell, games and Steam |
+| G1 | **Pad service, owner check, mode switch** (parts 1 to 3), with the uinput test pads and fake games | `src/services/gamepad` | N3, N4, G0 | Opus | high | Input ownership between shell, games and Steam; rules per G0's results: `BTN_GAMEPAD` nodes, any holder but the Steam client, `winedevice.exe` for Proton, gamescope by process tree, Big Picture by command line, browsers ignored |
 | G2 | **hecate side**: `input-activity` IPC event, hide the pointer in pad mode | `crates/hecate/src/ipc`, pointer code | — | Opus | medium | Small compositor change, must not leak keys |
 | G3 | **Kit pad layer** (part 4): directional focus, repeat, hints from declared actions, glyphs for 360 and One, pad icons as bitmaps, held-A ring; gallery page + screenshots | `crates/haiiro-*/src/pad` | N2, N20 | Opus | high | Shared by every panel; visual fidelity |
 | G4 | **Games library and art** (part 6 sources and art cache): Steam VDF and binary VDF, desktop entries; dither pipeline shared with N6a; fixture-based tests | `src/services/games` | N3, N6a | Sonnet | high | Well-specified parsing |

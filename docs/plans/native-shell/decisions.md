@@ -43,3 +43,10 @@ the same commit when it moves the plan.
 - **Mouse-only game focused**: a pad press does not switch the desktop into gamepad mode over
   it; View + Menu still opens the shell menu. Gamepad mode starts on the next pad press once
   the game is no longer focused.
+- **Toolkit (2026-12-08)**: iced. N2 builds `haiiro-iced`.
+- **Pad holder rules (2026-12-08)**: part 2 of the plan and the G1 row follow G0's results on
+  David's PC: pad nodes are chosen by `BTN_GAMEPAD`, not udev's joystick tag; Steam's virtual pad
+  exists only for Proton and Big Picture, so any holder except the Steam client counts
+  (`winedevice.exe` for Proton); gamescope windows are matched by process tree; Big Picture by
+  its command line; browsers are ignored by default. hecate's window list has the pid (R0), so the
+  window-to-process map needs no new IPC.
