@@ -63,12 +63,12 @@
 
     # Unlock the login keyring with the login password. hecate-greetd sets the first
     # one by default; stated here so the keyring keeps working if that default moves.
-    # The shell's lock screen (PAM service "quickshell") gets it too, which unlocks a
+    # The shell's lock screen (PAM service "hecate-shell") gets it too, which unlocks a
     # keyring that is still locked after an auto-login the moment the password is typed
     # there. Auto-login itself never types one, so that keyring starts locked.
     security.pam.services = {
       greetd.enableGnomeKeyring = true;
-      quickshell.enableGnomeKeyring = true;
+      hecate-shell.enableGnomeKeyring = true;
     };
 
     # librepods runs through a cap_net_admin wrapper only its group may execute
