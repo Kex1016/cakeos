@@ -46,7 +46,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N8 | 2 | Alt+Tab in hecate (compositor-side, like the overview) | merged (`9b19b91`) (R2 #1 fixed) | hecate `native/alt-tab` @ `1d34400`; the fix adds `crates/hecate-shell/src/panels/alt_tab.rs` + one line in `panels/mod.rs` (N3's) | [hecate #18](https://github.com/Kex1016/hecate/pull/18) | [`handbacks/N8.md`](handbacks/N8.md) |
 | R2 | 2 | Wave 2 review | handed back | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`reviews/R2.md`](reviews/R2.md): 1 blocking, fixed in N8 `1d34400` (listing `altTab` left Alt+Tab dead); Wave 2 merged into hecate `feat/native-shell` @ `9b19b91`; 11 not blocking (RSS ~240 MB, kit focus while pixelating before N13, IME caret, notify/polkit switch-back untested) |
 | N9 | 3 | Quick panel, media, equalizer, notifications list, updater | not started |  |  |  |
-| N10 | 3 | Desktop widgets, free and windowed, drag, per-monitor lock | not started |  |  |  |
+| N10 | 3 | Desktop widgets, free and windowed, drag, per-monitor lock | in progress | hecate `native/desktop-widgets` |  |  |
 | N11 | 3 | Claude panels and services (Python bridge kept) | not started |  |  |  |
 | N12 | 3 | Settings app | not started |  |  |  |
 | R3 | 3 | Wave 3 review | not started |  |  | `reviews/R3.md` |
