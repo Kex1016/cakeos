@@ -47,7 +47,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | R2 | 2 | Wave 2 review | handed back | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`reviews/R2.md`](reviews/R2.md): 1 blocking, fixed in N8 `1d34400` (listing `altTab` left Alt+Tab dead); Wave 2 merged into hecate `feat/native-shell` @ `9b19b91`; 11 not blocking (RSS ~240 MB, kit focus while pixelating before N13, IME caret, notify/polkit switch-back untested) |
 | N9 | 3 | Quick panel, media, equalizer, notifications list, updater | in progress | hecate `native/quick-media-panels` |  |  |
 | N10 | 3 | Desktop widgets, free and windowed, drag, per-monitor lock | in progress | hecate `native/desktop-widgets` |  |  |
-| N11 | 3 | Claude panels and services (Python bridge kept) | not started |  |  |  |
+| N11 | 3 | Claude panels and services (Python bridge kept) | handed back | hecate `native/claude-panels` @ `ffffbae` | [hecate #25](https://github.com/Kex1016/hecate/pull/25) | [`handbacks/N11.md`](handbacks/N11.md) |
 | N12 | 3 | Settings app | handed back (draft) | hecate `native/settings-app` @ `74b0890` | [hecate #23](https://github.com/Kex1016/hecate/pull/23) | [`handbacks/N12.md`](handbacks/N12.md): 14 pages + home tiles, QML parity test; no screenshots, weather tile open |
 | R3 | 3 | Wave 3 review | not started |  |  | `reviews/R3.md` |
 | N13 | 4 | Lock screen + PAM + idle lock | not started |  |  |  |
