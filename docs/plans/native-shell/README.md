@@ -36,7 +36,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N1 | 0 | Two-toolkit spike on hecate | handed back | hecate `native/toolkit-spike` @ `48663ed` | none (throwaway spike) | [`handbacks/N1.md`](handbacks/N1.md), [`results/N1.md`](results/N1.md) |
 | R0 | 0 | Review of the spike | handed back | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`reviews/R0.md`](reviews/R0.md): 2 blocking (N0 typing figure, pad rules before G1) |
 | N2 | 1 | Kit (haiiro-gpui or haiiro-iced) | not started |  |  |  |
-| N3 | 1 | Shell core | not started |  |  |  |
+| N3 | 1 | Shell core | in progress | hecate `native/shell-core` |  |  |
 | N4 | 1 | Services (D-Bus and system) | not started |  |  |  |
 | N5 | 1 | Nix + CI | not started |  |  |  |
 | R1 | 1 | Wave 1 review | not started |  |  | `reviews/R1.md` |
