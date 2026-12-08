@@ -48,7 +48,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N9 | 3 | Quick panel, media, equalizer, notifications list, updater | not started |  |  |  |
 | N10 | 3 | Desktop widgets, free and windowed, drag, per-monitor lock | in progress | hecate `native/desktop-widgets` |  |  |
 | N11 | 3 | Claude panels and services (Python bridge kept) | not started |  |  |  |
-| N12 | 3 | Settings app | not started |  |  |  |
+| N12 | 3 | Settings app | handed back (draft) | hecate `native/settings-app` @ `74b0890` | [hecate #23](https://github.com/Kex1016/hecate/pull/23) | [`handbacks/N12.md`](handbacks/N12.md): 14 pages + home tiles, QML parity test; no screenshots, weather tile open |
 | R3 | 3 | Wave 3 review | not started |  |  | `reviews/R3.md` |
 | N13 | 4 | Lock screen + PAM + idle lock | not started |  |  |  |
 | N14 | 4 | hecate-greetd greeter on the native lock screen | not started |  |  |  |
