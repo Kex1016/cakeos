@@ -52,7 +52,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | R3 | 3 | Wave 3 review | handed back | plan/native-shell | | [`reviews/R3.md`](reviews/R3.md): 3 blocking (second bar layer at start-up, idle redraws/CPU, flaky Claude tests), all fixed and re-checked on the merge; Wave 3 merged into hecate `feat/native-shell` @ `f566139` (without #27) |
 | R3b | 3 | Review of N11's Claude and Apple widgets (hecate #27, R3 #4) | handed back | plan/native-shell | | [`reviews/R3b.md`](reviews/R3b.md): 1 blocking (the idle service spins a core while the brief or digest widget watches it, N4's `services/idle.rs`); merge with N10's change-only polling right, 9 other widgets add no idle redraws, tests 6/6 green |
 | N13 | 4 | Lock screen + PAM + idle lock | handed back | hecate `native/lock-screen` @ `fc0c680` | [hecate #30](https://github.com/Kex1016/hecate/pull/30) (draft) | [`handbacks/N13.md`](handbacks/N13.md): session lock on every output, PAM in a subprocess, fprintd/keyring, idle and pre-sleep lock; R3b #1 (idle spin) fixed in `services/idle.rs`; open: hecate lets a second lock client unlock (`handlers/mod.rs:453`), other panels' key handlers see lock keys |
-| N14 | 4 | hecate-greetd greeter on the native lock screen | not started |  |  |  |
+| N14 | 4 | hecate-greetd greeter on the native lock screen | in progress | hecate-greetd `native/native-greeter`, hecate `native/lock-greeter-mode` |  |  |
 | R4 | 4 | Security review, lock and login | not started |  |  | `reviews/R4.md` |
 | N15 | 5 | Remove Quickshell, end4-pC, unused Qt modules and Python packages | not started |  |  |  |
 | N16 | 5 | End-to-end VM test in hecate | not started |  |  |  |
