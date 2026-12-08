@@ -141,10 +141,22 @@ def parse_run(root, name):
         opens.append({"id": k, "first_ms": ms(first[0], t0), "first_after_ipc_ms": ms(first[0], ipcs[k]),
                       "settled_ms": ms(max(burst), t0), "ipc_ms": ms(ipcs[k], t0), "frames": len(burst)})
     r["opens"] = opens
-    # typing
+    # typing. wtype's real spacing is its delay plus a constant per-key overhead (about 5 ms),
+    # so the nominal delay drifts: measure the overhead from a pass where the client is not
+    # stalled (the slow ones: every key arrives when it is injected) and add it to each delay.
+    overhead = []
     for tag_t, detail in raw.get("type-start", []):
         tag, delay_ms, text = detail.split("|", 2)
-        delay = float(delay_ms) * 1000
+        if tag.endswith("slow"):
+            end = next(t for t, _ in raw["type-quiet"] if (t - tag_t) % DAY < DAY // 2)
+            ks = [k for k in keys if (k - tag_t) % DAY < (end - tag_t) % DAY]
+            if len(ks) > 2:
+                overhead.append(ms(ks[-1], ks[0]) / (len(ks) - 1) - float(delay_ms))
+    over_us = (statistics.median(overhead) if overhead else 0.0) * 1000
+    r["key_overhead_ms"] = over_us / 1000
+    for tag_t, detail in raw.get("type-start", []):
+        tag, delay_ms, text = detail.split("|", 2)
+        delay = float(delay_ms) * 1000 + over_us
         end = next(t for t, _ in raw["type-quiet"] if (t - tag_t) % DAY < DAY // 2)
         typed_end = next(t for t, _ in raw["type-end"] if (t - tag_t) % DAY < DAY // 2)
         ks = [k for k in keys if (k - tag_t) % DAY < (end - tag_t) % DAY]
@@ -318,6 +330,7 @@ def main():
             ("Key to frame, median (ms)", lambda r, t=tag: med(r["typing"][t]["latency_ms"]), 0),
             ("Key to frame, p95 (ms)", lambda r, t=tag: pct(r["typing"][t]["latency_ms"], 0.95), 0),
             ("Key to frame, worst (ms)", lambda r, t=tag: max(r["typing"][t]["latency_ms"]), 0),
+            ("Client side only: key dispatched to frame, median (ms)", lambda r, t=tag: med(r["typing"][t]["dispatch_to_frame_ms"]), 0),
             ("Frames drawn while typing", lambda r, t=tag: r["typing"][t]["frames"], 0),
             ("Last key to last frame (ms)", lambda r, t=tag: r["typing"][t]["settle_ms"], 0),
         ], title)

@@ -15,7 +15,7 @@ Where cold and warm differ the range is given.
 | Measure | N1's pass mark | Today's shell |
 | --- | --- | --- |
 | Start to bar drawn | ≤ 0.5 s, and faster than N0 | bar's first frame **1.23 s** (warm 0.89 to 1.24 s, cold 1.23 to 1.38 s); its content is final 40 ms later. First layer surface requested at 0.62 s |
-| Launcher: key to frame | ≤ 16 ms | **52 ms** median per key typed one at a time (p95 76 ms, worst 79 ms); 48 ms when typing fast once warm |
+| Launcher: key to frame | ≤ 16 ms | **18 ms** median per key typed one at a time (p95 23 ms, worst 30 ms); 17 ms typing fast once warm. The client's own dispatch-to-frame figure, which is what N1 reports, is 19 ms |
 | Launcher: shortcut to first frame | – | **108 ms** (first open 156 ms), of which 42 ms is the `hecate-shell-ipc` process; the open animation then runs 26 frames for about **0.63 s** |
 | Idle (nothing changing) | 0 redraws | the background draws once every 3 s (**11 frames in 30 s**), the bar 0 to 1; **0.8 %** of a core for the shell, **1.0 %** with its helpers. Same with the launcher left open (0.4 frames/s, 1.1 %) |
 | RSS, bar + launcher | ≤ 150 MB, and below N0 | **286 MB** at idle (bar, background and widgets, launcher never opened); **523 MB** peak after using the launcher and **332 MB** after closing it (PSS with helpers 338 MB) |
@@ -24,7 +24,8 @@ Where cold and warm differ the range is given.
 
 For comparison, N1 measured (on a hecate with a measuring patch, two outputs, 400 launcher entries,
 28 keys at 120 ms, so not exactly the same set-up): iced bar at 137 ms, launcher key to frame 6.3 ms,
-138 MB, 0 idle redraws; gpui 225 ms, 2.1 ms, 178 MB, 0. Both halves of the bar that were waiting on
+138 MB, 0 idle redraws; gpui 225 ms, 2.1 ms, 178 MB, 0. N1's key-to-frame is the client's dispatch of
+the key to its next commit, so the like-for-like N0 figure is the 19 ms client-side row, not an injection-to-frame one. Both halves of the bar that were waiting on
 N0 ("faster than N0", "below N0") hold for both toolkits: 0.9 to 1.2 s here against 0.14 to 0.23 s
 there, and 286 to 523 MB against 138 to 178 MB. N0's RSS also carries the wallpaper layer, the
 desktop widgets and everything else the shell loads, which N1's spike has no counterpart for.
@@ -41,7 +42,7 @@ desktop widgets and everything else the shell loads, which N1's spike has no cou
    My first two hour runs were this, not an idle desktop; one is kept below as the locked-hour result.
 3. **The launcher's first typing stalls.** Typing `sample app 07` at 80 ms per key into a launcher with
    100 matching apps froze it for about **1.2 s** after the first key (the 12 later keys were all
-   delivered together when it came back). Once warm, the same typing costs 48 ms per key. How long
+   delivered together when it came back). Once warm, the same typing costs 17 ms per key. How long
    the stall is depends on how many entries match; the PC run uses your own app list.
 4. **Memory after use stays up.** Opening and using the launcher takes the shell from 286 MB to a 523 MB
    peak, and it settles back to only 332 MB: lazy loaders don't give their memory back.
@@ -80,7 +81,7 @@ real defaults are 300 s, 600 s and 3 h):
 - **Steady redraws, as at the start:** the background committed 1,381 frames in the hour (0.38 per second)
   and the bar 60 (one a minute, the clock). CPU: **0.9 %** of a core for the shell, **1.1 %** with helpers.
 - **Launcher before / after the hour:** first open 241 ms / 101 ms to the first frame, later opens 118 and 128 ms / 83 and 94 ms,
-  settled in about 640 / 610 ms; one key at a time 47 ms / 47 ms; fast typing 1,101 ms (the first-typing stall) / 45 ms.
+  settled in about 640 / 610 ms; one key at a time 20 ms / 21 ms; fast typing 1,066 ms (the first-typing stall) / 15 ms.
 
 **Locked screen** (the shell's default: it locked itself 4 min 55 s into the run and stayed locked for
 the other 55 minutes; measured once by accident, then kept): the bar's surface is destroyed and not
@@ -106,6 +107,8 @@ and it is where a PC left alone spends its time.
 already downloads only what its system doesn't have in common; this is the whole closure.
 
 ## Full tables
+
+*Corrected 2026-12-08 (R0 finding 1): key times now use wtype's measured spacing, not its nominal delay; the first version said 52 and 48 ms.*
 
 Headless hecate, lavapipe, 1920x1080, `bench.sh headless` (3 cold, then 3 warm runs). The first
 typing pass is the one that stalls; "slow" is one key at a time; "fast again" is the same typing
@@ -152,29 +155,32 @@ once the shell has done it before.
 | Typing, first time in this shell process (a key every 80 ms) | cold-1 | cold-2 | cold-3 | warm-1 | warm-2 | warm-3 | median |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Keys typed | 13 | 13 | 13 | 13 | 13 | 13 | **13** |
-| Key to frame, median (ms) | 845 | 581 | 736 | 984 | 753 | 826 | **789** |
-| Key to frame, p95 (ms) | 1245 | 981 | 1136 | 1384 | 1153 | 1226 | **1189** |
-| Key to frame, worst (ms) | 1325 | 1061 | 1216 | 1464 | 1233 | 1306 | **1269** |
+| Key to frame, median (ms) | 809 | 546 | 700 | 948 | 717 | 791 | **754** |
+| Key to frame, p95 (ms) | 1235 | 971 | 1126 | 1374 | 1143 | 1216 | **1179** |
+| Key to frame, worst (ms) | 1320 | 1056 | 1211 | 1459 | 1228 | 1301 | **1264** |
+| Client side only: key dispatched to frame, median (ms) | 13 | 8 | 25 | 14 | 13 | 11 | **13** |
 | Frames drawn while typing | 4 | 4 | 4 | 4 | 4 | 4 | **4** |
-| Last key to last frame (ms) | 1035 | 612 | 881 | 1083 | 880 | 930 | **905** |
+| Last key to last frame (ms) | 974 | 552 | 819 | 1021 | 818 | 871 | **845** |
 
 | Typing slowly (a key every 400 ms: the cost of one key) | cold-1 | cold-2 | cold-3 | warm-1 | warm-2 | warm-3 | median |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Keys typed | 13 | 13 | 13 | 13 | 13 | 13 | **13** |
-| Key to frame, median (ms) | 51 | 44 | 52 | 53 | 52 | 45 | **52** |
-| Key to frame, p95 (ms) | 78 | 76 | 76 | 74 | 78 | 74 | **76** |
-| Key to frame, worst (ms) | 79 | 78 | 79 | 87 | 88 | 77 | **79** |
+| Key to frame, median (ms) | 20 | 17 | 17 | 22 | 19 | 15 | **18** |
+| Key to frame, p95 (ms) | 24 | 21 | 22 | 26 | 28 | 23 | **23** |
+| Key to frame, worst (ms) | 31 | 25 | 31 | 28 | 31 | 26 | **30** |
+| Client side only: key dispatched to frame, median (ms) | 20 | 17 | 18 | 21 | 19 | 15 | **19** |
 | Frames drawn while typing | 23 | 23 | 23 | 23 | 23 | 23 | **23** |
-| Last key to last frame (ms) | 283 | 290 | 284 | 308 | 286 | 275 | **285** |
+| Last key to last frame (ms) | 222 | 230 | 221 | 246 | 224 | 216 | **223** |
 
 | Typing fast again (a key every 80 ms, shell warm) | cold-1 | cold-2 | cold-3 | warm-1 | warm-2 | warm-3 | median |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Keys typed | 13 | 13 | 13 | 13 | 13 | 13 | **13** |
-| Key to frame, median (ms) | 45 | 41 | 60 | 52 | 46 | 49 | **48** |
-| Key to frame, p95 (ms) | 70 | 65 | 77 | 70 | 74 | 70 | **70** |
-| Key to frame, worst (ms) | 80 | 70 | 80 | 78 | 79 | 90 | **79** |
+| Key to frame, median (ms) | 19 | 11 | 22 | 17 | 18 | 16 | **17** |
+| Key to frame, p95 (ms) | 26 | 15 | 31 | 22 | 23 | 26 | **24** |
+| Key to frame, worst (ms) | 34 | 17 | 36 | 24 | 33 | 31 | **32** |
+| Client side only: key dispatched to frame, median (ms) | 20 | 14 | 23 | 19 | 19 | 15 | **19** |
 | Frames drawn while typing | 14 | 14 | 14 | 14 | 14 | 14 | **14** |
-| Last key to last frame (ms) | 298 | 273 | 300 | 287 | 292 | 311 | **295** |
+| Last key to last frame (ms) | 237 | 213 | 238 | 225 | 230 | 252 | **233** |
 
 | Memory after using the launcher | cold-1 | cold-2 | cold-3 | warm-1 | warm-2 | warm-3 | median |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

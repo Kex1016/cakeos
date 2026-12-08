@@ -73,3 +73,5 @@ the rest of the system.
 - **The shell locks itself** after 300 s of no input (screen off at 600 s, suspend at 3 h). Short runs never
   get there; `HOUR=1` writes a config that turns all three off (`NO_IDLE_LOCK=0` keeps them: that is the
   locked-screen hour in the report).
+- **Key spacing.** `wtype -d N` really spaces keys by N plus about 5 ms; `parse.py` measures that from the slow
+  typing pass and adds it, rather than trusting the nominal delay (R0 finding 1).
