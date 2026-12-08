@@ -42,7 +42,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | R1 | 1 | Wave 1 review | handed back | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`reviews/R1.md`](reviews/R1.md): 2 blocking, both fixed; Wave 1 merged into hecate `feat/native-shell` @ `4a3adcf` (CI skips the shell and kit tests via `default-members`; packaged shell has no haiiro fonts) |
 | N6a | 2 | Image helpers to Rust (no numpy, no opencv) | merged with Wave 1 (`a772898`); call sites not wired yet | hecate `native/image-helpers` @ `8fa072a` | [hecate #20](https://github.com/Kex1016/hecate/pull/20) | [`handbacks/N6a.md`](handbacks/N6a.md) |
 | N6 | 2 | Bar, OSD, notification popups | not started |  |  |  |
-| N7 | 2 | Launcher, session screen, polkit dialog, share picker, region selector | in progress | hecate `native/launcher-session-dialogs` |  |  |
+| N7 | 2 | Launcher, session screen, polkit dialog, share picker, region selector | handed back | hecate `native/launcher-session-dialogs` @ `4d56527` | [hecate #22](https://github.com/Kex1016/hecate/pull/22) | [`handbacks/N7.md`](handbacks/N7.md): IME passes, key to frame median ~10 ms, RSS 240 MB on lavapipe (over 150 MB); kit: Pixelate blocks focus while animating |
 | N8 | 2 | Alt+Tab in hecate (compositor-side, like the overview) | handed back | hecate `native/alt-tab` @ `4400570` | [hecate #18](https://github.com/Kex1016/hecate/pull/18) | [`handbacks/N8.md`](handbacks/N8.md) |
 | R2 | 2 | Wave 2 review | not started |  |  | `reviews/R2.md` |
 | N9 | 3 | Quick panel, media, equalizer, notifications list, updater | not started |  |  |  |
