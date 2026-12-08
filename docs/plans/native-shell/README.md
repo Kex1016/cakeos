@@ -41,7 +41,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | N5 | 1 | Nix + CI | merged (`39c1227`); R1 findings 1–3 fixed | hecate `native/nix-ci` @ `4e5f02b` | [hecate #20](https://github.com/Kex1016/hecate/pull/20) | [`handbacks/N5.md`](handbacks/N5.md) |
 | R1 | 1 | Wave 1 review | handed back | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`reviews/R1.md`](reviews/R1.md): 2 blocking, both fixed; Wave 1 merged into hecate `feat/native-shell` @ `4a3adcf` (CI skips the shell and kit tests via `default-members`; packaged shell has no haiiro fonts) |
 | N6a | 2 | Image helpers to Rust (no numpy, no opencv) | merged with Wave 1 (`a772898`); call sites not wired yet | hecate `native/image-helpers` @ `8fa072a` | [hecate #20](https://github.com/Kex1016/hecate/pull/20) | [`handbacks/N6a.md`](handbacks/N6a.md) |
-| N6 | 2 | Bar, OSD, notification popups | not started |  |  |  |
+| N6 | 2 | Bar, OSD, notification popups | in progress | hecate `native/bar-osd-notifications` |  |  |
 | N7 | 2 | Launcher, session screen, polkit dialog, share picker, region selector | in progress | hecate `native/launcher-session-dialogs` |  |  |
 | N8 | 2 | Alt+Tab in hecate (compositor-side, like the overview) | handed back | hecate `native/alt-tab` @ `4400570` | [hecate #18](https://github.com/Kex1016/hecate/pull/18) | [`handbacks/N8.md`](handbacks/N8.md) |
 | R2 | 2 | Wave 2 review | not started |  |  | `reviews/R2.md` |
