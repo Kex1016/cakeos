@@ -56,7 +56,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | R4 | 4 | Security review, lock and login | handed back; Wave 4 merged into hecate `feat/native-shell` @ `ec979dc` and hecate-greetd `feat/native-shell` @ `9131d5a` | plan/native-shell | | [`reviews/R4.md`](reviews/R4.md): 4 blocking at review, 2 at the first re-check; after re-check 2: 0 blocking (#4 and #15 hold, as do #1 to #3, #5 and #16 to #18); 13 not blocking (#6 to #14, #19, #20, and new #21: an app's drag icon over the lock screen, #22: a slow QML shell's widgets under the native lock) |
 | N15 | 5 | Remove Quickshell, end4-pC, unused Qt modules and Python packages | in progress | hecate and cakeos `native/remove-quickshell` |  |  |
 | N16 | 5 | End-to-end VM test in hecate | in progress | hecate `native/e2e-vm-test` |  |  |
-| N17 | 5 | Docs (shell.md, CLAUDE.md) | not started |  |  |  |
+| N17 | 5 | Docs (shell.md, CLAUDE.md) | handed back | hecate `native/shell-docs` @ `b77a3b6`, cakeos `native/shell-docs` @ `bde3c64` | none (branches only) | [`handbacks/N17.md`](handbacks/N17.md): hecate `docs/shell.md` rewritten for the native shell, cakeos CLAUDE.md hecate shell parts updated; open: the end state is not yet true until N15 removes the QML fallback, the greetd sync sentence is unverified |
 | G0 | 0 | Who holds the pad, on David's PC | handed back | `plan/native-shell` | #17 | `handbacks/G0.md`, `results/G0/` |
 | G1 | pad | Pad service, owner check, mode switch | not started |  |  |  |
 | G2 | pad | hecate: input-activity event, pointer hiding | handed back | hecate `native/input-activity` @ `3d1926a` | none yet (merges with the pad wave) | [`handbacks/G2.md`](handbacks/G2.md) |
