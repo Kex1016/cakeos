@@ -694,11 +694,11 @@ All answered 2026-12-07 (see Decided). None open.
 - [ ] N12 settings
 - [ ] N13 lock screen
 - [ ] N14 greeter
-- [ ] N15 Quickshell removed
-- [ ] N16 end-to-end test
-- [ ] N17 docs
-- [ ] N22 QML leftovers ported
-- [ ] R5 Wave 5 review
+- [x] N15 Quickshell removed
+- [x] N16 end-to-end test
+- [x] N17 docs
+- [x] N22 QML leftovers ported
+- [x] R5 Wave 5 review
 - [ ] R0 spike review
 - [ ] R1 Wave 1 review
 - [ ] R2 Wave 2 review
