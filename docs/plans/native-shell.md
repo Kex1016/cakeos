@@ -523,6 +523,10 @@ on. It doesn't need the native shell, so it can ship before any of the waves (G9
   `steamos-update` and `steamos-update-os` report "up to date" and point to the CakeOS updater
   (G9 checks the exit codes Steam expects), and the polkit helpers it calls (`steamos-polkit-
   helpers/*`: timezone, hostname, format SD card, ...) do the safe ones and refuse the rest.
+  Steam calls those polkit helpers by absolute path (`/usr/bin/steamos-polkit-helpers/...`,
+  G9's PC run), so they are also put inside Steam's FHS sandbox through
+  `programs.steam.extraPackages` (David, 2026-12-09); `jupiter-biosupdate` and
+  `jupiter-dock-updater` report "no update" (exit 0) there instead of refusing.
   Jovian-NixOS is not used: it is a whole login session that also changes system settings and
   pins its own Steam. G9 tries every Deck-only menu on David's PC and lists what works.
 - *Decky Loader* (David asked, 2026-12-07): possible. Decky is a root service (PluginLoader) that
