@@ -132,8 +132,10 @@ without `ui.prefersReducedMotion`. `hecate/home.nix` must not enable Home Manage
 fight those templates over `gtk.css`). `hecate/system.nix` also puts the haiiro mono stack first in
 `fonts.fontconfig.defaultFonts.monospace`. The window frame is hecate's haiiro double frame: don't
 set `border.width` or `border.radius` in `hecate/home.nix`, its `settings` override the frame.
+The desktop shell is the native `hecate-shell` (iced, in hecate's repo; see its `docs/shell.md`).
+It has no Quickshell and no QML.
 Its login screen is not SDDM but `hecate-greetd` (the `hecate-greetd` flake input, which
-follows `hecate`): greetd running the bundled shell's lock screen inside hecate, always over the blob background,
+follows `hecate`): greetd running the native shell's lock screen in greeter mode (`hecate-shell greeter`) inside hecate, always over the blob background,
 with the monitor layout, keyboard, input and cursor of the user being logged in. Each user's shell
 shares those by itself (`hecate-greetd sync` into `/var/lib/hecate-greetd/users/<user>`) and
 configures it under Settings → hecate-greetd. `cakeos.autoLogin` becomes greetd's
@@ -214,8 +216,9 @@ import everything unconditionally and let the install-time choice decide.
   (Rosé Pine's terminal colours), a PSF2 console font (`theme.consoleFont`), and root's prompt.
   GRUB's PNG loader rejects palette PNGs, hence `png32:`/`png24:`.
 - `gui.nix` + `gui/` are the graphical installer, which is what tty1 starts: a Quickshell app
-  (`gui/shell.qml`) in `cage`, drawn in haiiro. `gui.nix` copies the haiiro kit
-  (`modules/common/widgets/haiiro`) from the hecate input and takes its fonts from hecate's
+  (`gui/shell.qml`) in `cage`, drawn in haiiro. It still uses the QML haiiro kit
+  (`modules/common/widgets/haiiro`), now copied from a separate pinned input rather than the
+  hecate input, until N21 ports the installer to the native kit. Its fonts come from hecate's
   `haiiro-fonts`. `gui/modules/common/Appearance.qml` stands in for the shell's token source, so
   the kit must not import anything else from `qs.modules.common`. cage has no background, so
   `gui/components/Blobs.qml` runs the blob simulation on the CPU. `cake-install-gui` launches it,
