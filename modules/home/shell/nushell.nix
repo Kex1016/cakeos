@@ -62,7 +62,8 @@
 
       # A command that fails after running 10 s or more is written to
       # failed-command.json for the hecate shell's "ask Claude" toast. The
-      # shell's state dir only exists under hecate, so elsewhere this does nothing.
+      # shell's state dir (named after Quickshell's, which the shell kept) only exists
+      # under hecate, so elsewhere this does nothing.
       $env.config.hooks.pre_execution = (
           ($env.config.hooks?.pre_execution? | default [])
           | append {||

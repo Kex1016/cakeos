@@ -20,7 +20,7 @@
   config = lib.mkIf (osConfig.cakeos.desktop == "hecate") {
     wayland.windowManager.hecate = {
       enable = true;
-      # The bundled end-4 shell: bar, sidebars, launcher, lock screen, its
+      # The bundled shell (hecate-shell): bar, sidebars, launcher, lock screen, its
       # keybind and layer-rule profiles (docs/keybinds.md in hecate).
       shell.enable = true;
       settings = {
@@ -68,7 +68,7 @@
       in
       {
         hooks = {
-          script = lib.mkDefault "${shell}/${shell.config}/scripts/claude/hook.py";
+          script = lib.mkDefault "${shell.scripts}/claude/hook.py";
           python = lib.mkDefault "${shell.pythonEnv}/bin/python3";
         };
         mcp.package = lib.mkDefault mcpPackage;

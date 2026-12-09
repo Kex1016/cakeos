@@ -4,8 +4,12 @@
   paths = [
     ".config/hecate" # shell.toml, calendars.toml (config.toml and mcp.toml are Home Manager's)
     ".config/illogical-impulse" # the shell's settings
-    ".local/state/quickshell" # widgets, calendars, wallpaper choice, first-run marker
-    ".cache/quickshell" # wallpaper previews (dithered), notification history
+    # The shell keeps the directory names Quickshell's shell used, so what an older
+    # install wrote carries over: widgets, calendars, idle and Claude state under
+    # state/quickshell/user, notification history and dithered wallpaper previews
+    # under cache/quickshell.
+    ".local/state/quickshell"
+    ".cache/quickshell"
     ".local/share/hecate" # the shell's local calendar (calendars/local.ics)
     # Qt colours and fonts, seeded once from hecate's haiiro template and then the
     # shell's (icons, fonts). gtk.css and the colour scheme are Home Manager's links.
