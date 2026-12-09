@@ -52,3 +52,4 @@ the same commit when it moves the plan.
   window-to-process map needs no new IPC.
 - **Apple desktop widgets (2026-12-08)**: N10 left them out; N11 ports them with their services
   (AirPods, iCloud Drive, Lyrics, Up next), into N10's `background` panel like the Claude widgets.
+- **QML leftovers (2026-12-09)**: the five QML features N15 found with no native version (wallpaper selector, screen translator, the launcher's Apple cards, iCloud Photos/Contacts/Cider library, greeter sync) are ported before the QML shell is deleted. New task N22 does it, with N16's shell bugs; R5 reviews it; Wave 5 merges after R5.

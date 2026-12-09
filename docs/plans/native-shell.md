@@ -621,6 +621,8 @@ those. David gets a short summary of each review.
 | N15 | Remove Quickshell, end4-pC, unused Qt modules and Python packages | `shell/`, `nix/shell-package.nix` | all | Sonnet | medium | Deletion with checks |
 | N16 | End-to-end VM test in hecate: every panel screenshotted, perf vs N0 | `nix/tests/` | all | Opus | high | Integration |
 | N17 | Docs: `docs/shell.md`, cakeos CLAUDE.md | docs | all | Haiku | low | Text only |
+| N22 | **Port the QML leftovers N15 found** (David, 2026-12-09): wallpaper selector (picking, random, dithered previews, its binds and IPC), screen translator, the launcher's Apple cards and Contacts search, iCloud Photos (album rotation, Photos widget), Cider library, the `airpods`/`icloudDrive`/`cliphistService`/`cider`/`icloudPhotos`/`wallpapers` IPC targets, and greeter sync (`hecate-greetd sync`, `greeter.share`); plus N16's shell bugs: blob desk draws no widgets (N10), focus race in the Claude ask and polkit fields (N11, N7) | `src/panels/wallpapers`, `src/services/{wallpapers,greeter_sync,photos}`, new arms in launcher, widgets, `ipc/targets.rs`, plus the N16 bug lines | N15, N16 | Opus | high | Ports across several panels, one touches the login handover |
+| R5 | **Review of N22 and Wave 5**: each port next to its QML original (from `ec979dc`), greeter sync writes only what hecate-greetd reads, nothing of the QML shell left, the VM test passes on the merged tree | none | N15, N16, N17, N22 | Opus | high | New code after the parity reviews |
 | **Gamepad** (after Wave 3; G0 runs with Wave 0) | | | | | | |
 | G0 | **Who holds the pad, on David's PC**: a script David runs that lists every pad node, its ids and the processes holding it, while he plays a Steam game, a Proton game, a non-Steam SDL game and a browser game; report confirms or corrects part 2 | `docs/plans/native-shell/` (script and results) | — | Sonnet | medium | A script and a short report |
 | G1 | **Pad service, owner check, mode switch** (parts 1 to 3), with the uinput test pads and fake games | `src/services/gamepad` | N3, N4, G0 | Opus | high | Input ownership between shell, games and Steam; rules per G0's results: `BTN_GAMEPAD` nodes, any holder but the Steam client, `winedevice.exe` for Proton, gamescope by process tree, Big Picture by command line, browsers ignored |
@@ -695,6 +697,8 @@ All answered 2026-12-07 (see Decided). None open.
 - [ ] N15 Quickshell removed
 - [ ] N16 end-to-end test
 - [ ] N17 docs
+- [ ] N22 QML leftovers ported
+- [ ] R5 Wave 5 review
 - [ ] R0 spike review
 - [ ] R1 Wave 1 review
 - [ ] R2 Wave 2 review
