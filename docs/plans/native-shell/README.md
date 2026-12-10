@@ -63,7 +63,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | G0 | 0 | Who holds the pad, on David's PC | handed back | `plan/native-shell` | #17 | `handbacks/G0.md`, `results/G0/` |
 | G1 | pad | Pad service, owner check, mode switch | not started |  |  |  |
 | G2 | pad | hecate: input-activity event, pointer hiding | handed back | hecate `native/input-activity` @ `3d1926a` | none yet (merges with the pad wave) | [`handbacks/G2.md`](handbacks/G2.md) |
-| G3 | pad | Kit pad layer (part 4) | not started |  |  |  |
+| G3 | pad | Kit pad layer (part 4) | handed back | hecate `native/kit-pad-layer` @ `93bb93d` | none yet (merges with the pad wave after RG1) | [`handbacks/G3.md`](handbacks/G3.md): `haiiro_iced::pad` (input and repeat, focus by screen position, Item/perform, hints from Actions, glyphs for One and 360, 24/48/72 icons, held-A ring), 21 tests, gallery `pad`/`padfocus`, shots in `native-shell/G3/`; API frozen and used by G5/G6 |
 | G4 | pad | Games library and art (part 6 sources and art cache) | handed back | hecate `native/games-library` @ `aa5e005` | none yet (merges with the pad wave) | [`handbacks/G4.md`](handbacks/G4.md) |
 | G5 | pad | Controller home, games page, launch flow, square menu (parts 6 and 7) | in progress (G1, G3, G4 run alongside; built on a local adapter) | hecate `native/controller-home` |  |  |
 | G6 | pad | Pad layouts of the panels, keyboard typing in pad mode | in progress (on G3 `native/kit-pad-layer`; G1 mode API pending) | hecate `native/pad-layouts` | none yet |  |
