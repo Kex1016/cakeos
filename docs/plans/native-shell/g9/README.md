@@ -103,3 +103,25 @@ script first (`curl -LO https://raw.githubusercontent.com/Kex1016/cakeos/plan/na
    popup any more.
 6. `./steam-session-check.sh stop`, `./steam-session-check.sh shims`, `./steam-session-check.sh pack`,
    and send the archive with a line per step (worked / what you saw).
+
+## Run 3 (after `65845ed`)
+
+About 10 minutes. Only the frame limit and the window look are open. Fetch the script again
+(same `curl` line as above).
+
+1. Activate the new build until the next reboot (needed again: gamescope's Vulkan WSI layer,
+   which the frame limit uses, is a system package):
+
+   ```
+   sudo nixos-rebuild test --refresh --flake /etc/cakeos#cakeos \
+     --override-input hecate github:Kex1016/hecate/native/steam-gamescope
+   nix shell --refresh github:Kex1016/hecate/native/steam-gamescope#hecate-steam
+   ```
+
+2. Quit Steam, focus a window on DP-1, `./steam-session-check.sh start`. Does the UI fill the
+   screen and look sharp? Either way, run `./steam-session-check.sh xinfo` while it is up.
+3. Start a game, turn the performance overlay on, set a frame limit (30, then half rate): does
+   the overlay's FPS follow? Run `./steam-session-check.sh xinfo` again with the limit set.
+4. `stop`, `pack`, and send the archive with a line for steps 2 and 3 (a screenshot if the
+   window still looks wrong).
+

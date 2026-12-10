@@ -9,6 +9,9 @@
 #                                          /usr/bin/steamos-polkit-helpers/ (needs the rebuilt system)
 #   steam-session-check.sh overlay         while the session runs: mangoapp, the overlay preset
 #                                          Steam wrote, the session's environment
+#   steam-session-check.sh xinfo           while the session runs: the size of Steam's X screen and
+#                                          window inside gamescope, and the GAMESCOPE_* atoms Steam
+#                                          set (frame limit, scaling filter)
 #   steam-session-check.sh shims           which SteamOS helpers Steam called so far (from the journal)
 #   steam-session-check.sh stop            end the session
 #   steam-session-check.sh pack            bundle everything into one file to send back
@@ -93,6 +96,28 @@ overlay)
     grep -iE 'mango|fps ?limit|framerate|perf.?overlay' \
         "$HOME/.local/share/Steam/logs/console-linux.txt" 2>/dev/null | tail -25 || echo "no console log"
     ;;
+xinfo)
+    phase "xinfo-$(date +%H%M%S)"
+    pid=$(systemctl --user show hecate-steam.service -p MainPID --value)
+    [ -n "$pid" ] && [ "$pid" != 0 ] || die "the session is not running"
+    # gamescope's own Xwayland is a child of the unit's main process.
+    disp=$(pgrep -a -P "$pid" Xwayland | grep -o ' :[0-9]*' | head -1 | tr -d ' ')
+    echo "gamescope Xwayland display: ${disp:-NOT FOUND}"
+    [ -n "$disp" ] || exit 0
+    x="nix shell nixpkgs#xprop nixpkgs#xwininfo nixpkgs#xrandr nixpkgs#xdpyinfo -c"
+    echo "## X screen size"
+    DISPLAY=$disp $x xdpyinfo 2>&1 | grep -E 'dimensions|resolution'
+    DISPLAY=$disp $x xrandr 2>&1 | head -5
+    echo "## top-level windows (size, name)"
+    DISPLAY=$disp $x xwininfo -root -children 2>&1 | grep -E '^ +0x' | head -20
+    echo "## GAMESCOPE_* atoms on the root window (FPS limit, scaler, focus)"
+    DISPLAY=$disp $x xprop -root 2>&1 | grep -i gamescope | head -40
+    echo "## gamescope's arguments"
+    pgrep -af '^[^ ]*gamescope' | grep -v reaper | head -2
+    echo "## Vulkan WSI layer (needed by the frame limit)"
+    ls /run/opengl-driver/share/vulkan/implicit_layer.d/ 2>&1 | grep -i gamescope || echo "NO gamescope WSI layer"
+    ls /run/opengl-driver-32/share/vulkan/implicit_layer.d/ 2>&1 | grep -i gamescope || echo "NO 32-bit gamescope WSI layer"
+    ;;
 shims)
     phase shims
     echo "## every SteamOS helper Steam called (stderr of the unit)"
@@ -110,6 +135,6 @@ pack)
     echo "Skim the files for anything private first."
     ;;
 *)
-    die "usage: $0 env | start [args] | fhs | overlay | shims | stop | pack"
+    die "usage: $0 env | start [args] | fhs | overlay | xinfo | shims | stop | pack"
     ;;
 esac
