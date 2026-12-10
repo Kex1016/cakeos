@@ -12,6 +12,7 @@ Home paths are `~`, the user name in one PATH entry is `<user>`.
 | `shims.txt` | step 4: shims Steam called (unit journal) and Steam's console lines about helpers |
 | `notes.txt` | David's notes for steps 2 to 7, as sent |
 | [`run2/`](run2/README.md) | the re-run after the first fixes (2026-12-10) |
+| [`run3/`](run3/README.md) | the re-run after `65845ed` (2026-12-10): everything passes |
 
 Analysis and what needs fixing: [`../../handbacks/G9.md`](../../handbacks/G9.md), section "PC run".
 
