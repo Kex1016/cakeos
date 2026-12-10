@@ -64,3 +64,42 @@ The hand-back (`../handbacks/G9.md`) lists, per Deck-only menu, whether it works
 what Steam really calls (and whether it uses the absolute `/usr/bin/steamos-polkit-helpers/...`
 path, which the shims cannot answer on NixOS), and whether the window rule, output choice and
 mouse behaviour match part 13. Results go in `../results/G9/`.
+
+## Re-run after the fixes (2026-12-10)
+
+Checks the three fixes from the first run: the update popup (SteamOS helpers now inside Steam's
+FHS), the performance overlay and frame limiter (gamescope now runs `mangoapp`), and the output
+choice (the focused window's output, at its logical size). About 15 minutes. Fetch the updated
+script first (`curl -LO https://raw.githubusercontent.com/Kex1016/cakeos/plan/native-shell/docs/plans/native-shell/g9/steam-session-check.sh && chmod +x steam-session-check.sh`).
+
+1. **Activate the fixed system until the next reboot** (the helpers live in Steam's FHS, which
+   only a system build changes; `test` does not add a boot entry, a reboot undoes it). Use the
+   config name your machine has in `/etc/cakeos/gen/` (`cakeos`, or `universe`/`tarot` on older
+   installs):
+
+   ```
+   sudo nixos-rebuild test --refresh --flake /etc/cakeos#cakeos \
+     --override-input hecate github:Kex1016/hecate/native/steam-gamescope
+   ```
+
+   This branch is not in the cache, so it may compile hecate (and hecate-greetd, which follows
+   it) first. Then the session script, in the terminal you run the steps from:
+
+   ```
+   nix shell --refresh github:Kex1016/hecate/native/steam-gamescope#hecate-steam
+   ```
+
+2. `./steam-session-check.sh fhs`: lists `/usr/bin/steamos-polkit-helpers/` in Steam's FHS root;
+   both firmware helpers must say exit 0.
+3. Quit Steam. **Focus a window on DP-2** (the rotated one), then `./steam-session-check.sh start`.
+   It should open fullscreen on DP-2, upright, filling it (1080x1920). `./steam-session-check.sh stop`,
+   focus a window on DP-1, `start` again: it should open on DP-1 at 2560x1080.
+4. In that session (DP-1), start any game, then in the `...` quick access menu → Performance:
+   - performance overlay level 1, then 3: a bar or box with FPS appears over the game;
+   - framerate limit (e.g. 30 or half rate): the overlay's FPS follows it.
+   With the overlay on, run `./steam-session-check.sh overlay` from the desktop (or another
+   output) and note what you saw.
+5. Settings → System → **Check for updates**: there should be no "An error was encountered"
+   popup any more.
+6. `./steam-session-check.sh stop`, `./steam-session-check.sh shims`, `./steam-session-check.sh pack`,
+   and send the archive with a line per step (worked / what you saw).

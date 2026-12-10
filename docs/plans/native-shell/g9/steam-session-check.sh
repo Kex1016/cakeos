@@ -4,6 +4,11 @@
 #
 #   steam-session-check.sh env             what is installed, what hecate says about the outputs
 #   steam-session-check.sh start [args]    start the session (args go to hecate-steam), then record
+#                                          (each run in its own start-<time>.txt)
+#   steam-session-check.sh fhs             which SteamOS helpers Steam's FHS root has at
+#                                          /usr/bin/steamos-polkit-helpers/ (needs the rebuilt system)
+#   steam-session-check.sh overlay         while the session runs: mangoapp, the overlay preset
+#                                          Steam wrote, the session's environment
 #   steam-session-check.sh shims           which SteamOS helpers Steam called so far (from the journal)
 #   steam-session-check.sh stop            end the session
 #   steam-session-check.sh pack            bundle everything into one file to send back
@@ -36,7 +41,7 @@ env)
     systemctl --user is-active hecate-steam.service
     ;;
 start)
-    phase start
+    phase "start-$(date +%H%M%S)"
     shift
     echo "## command"
     "$HS" --dry-run "$@" 2>&1
@@ -51,7 +56,9 @@ start)
     echo "window: ${w:-NONE after 40 s}"
     [ -n "${w:-}" ] || { echo "## unit"; systemctl --user status hecate-steam.service --no-pager 2>&1 | tail -20; exit 0; }
     echo "## output it is on vs the window"
-    hecate msg --json focused-output | jq -c '{name, mode: .modes[.current_mode], vrr_enabled}'
+    hecate msg --json focused-output | jq -c '{name, mode: .modes[.current_mode], logical, vrr_enabled}'
+    echo "## gamescope's arguments"
+    pgrep -af '^[^ ]*gamescope' | grep -v reaper | head -2
     echo "## matched rules (expect fullscreen, border 0, no_animations, tearing)"
     hecate msg rules --app-id gamescope 2>&1
     echo "## gaming state (tearing, direct scanout, pointer constraints)"
@@ -59,12 +66,39 @@ start)
     echo "## processes in the unit"
     systemctl --user status hecate-steam.service --no-pager 2>&1 | sed -n 1,25p
     ;;
+fhs)
+    phase fhs
+    steam=$(readlink -f "$(command -v steam)")
+    echo "steam: $steam"
+    root=$(grep -ao '/nix/store/[a-z0-9]*-steam[^ "/]*-fhsenv-rootfs' "$steam" 2>/dev/null | head -1)
+    [ -n "$root" ] || root=$(nix-store -qR "$steam" 2>/dev/null | grep -- '-fhsenv-rootfs$' | head -1)
+    echo "FHS root: ${root:-NOT FOUND}"
+    ls -l "$root/usr/bin/steamos-polkit-helpers/" 2>&1
+    for h in jupiter-biosupdate jupiter-dock-updater; do
+        "$root/usr/bin/steamos-polkit-helpers/$h" --check-only; echo "$h exit $? (expect 0)"
+    done
+    ;;
+overlay)
+    phase "overlay-$(date +%H%M%S)"
+    echo "## mangoapp (gamescope starts it with --mangoapp)"
+    pgrep -af mangoapp || echo "NOT RUNNING"
+    echo "## the overlay preset Steam wrote (no_display until you pick a level)"
+    cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hecate-steam/mangohud.config" 2>&1
+    echo "## the session's environment (Steam reads these to show the controls)"
+    systemctl --user show hecate-steam.service -p Environment --value 2>&1 | tr ' ' '\n' |
+        grep -E '^(STEAM_|MANGOHUD|GAMESCOPE_)' | redact
+    echo "## gamescope's arguments"
+    pgrep -af '^[^ ]*gamescope' | grep -v reaper | head -2
+    echo "## Steam's console: mangoapp, limiter, overlay lines"
+    grep -iE 'mango|fps ?limit|framerate|perf.?overlay' \
+        "$HOME/.local/share/Steam/logs/console-linux.txt" 2>/dev/null | tail -25 || echo "no console log"
+    ;;
 shims)
     phase shims
     echo "## every SteamOS helper Steam called (stderr of the unit)"
     journalctl --user -u hecate-steam.service --no-pager -o cat 2>&1 | grep -F '[hecate-steam]' | sort | uniq -c | sort -rn
     echo "## Steam's console log: helper and update lines"
-    grep -iE 'steamos|polkit|pkexec|session-select|update-os|steamos-update' \
+    grep -iE 'steamos|polkit|pkexec|session-select|update-os|steamos-update|jupiter|update process' \
         "$HOME/.local/share/Steam/logs/console-linux.txt" 2>/dev/null | tail -40 || echo "no console log"
     ;;
 stop)
@@ -76,6 +110,6 @@ pack)
     echo "Skim the files for anything private first."
     ;;
 *)
-    die "usage: $0 env | start [args] | shims | stop | pack"
+    die "usage: $0 env | start [args] | fhs | overlay | shims | stop | pack"
     ;;
 esac

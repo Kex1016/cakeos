@@ -70,7 +70,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | G7 | pad | Over a game: shell button, shell menu, binds, settings page | not started |  |  |  |
 | RG1 | pad | Gamepad input review | not started |  |  | `reviews/RG1.md` |
 | G8 | pad | Gamepad VM test and budgets (part 12) | not started |  |  |  |
-| G9 | any | Steam in gamescope, SteamOS mode with shims | PC run done 2026-12-09, fixes 1-2 open (helpers at absolute path, perf overlay) | hecate `native/steam-gamescope` @ `07ffa29` | none yet | [`handbacks/G9.md`](handbacks/G9.md), [`g9/`](g9/README.md), [`results/G9/`](results/G9/README.md) |
+| G9 | any | Steam in gamescope, SteamOS mode with shims | fixes 1-4 done 2026-12-10, waiting on David's re-run (overlay, update popup, output) | hecate `native/steam-gamescope` @ `089f571` | none yet | [`handbacks/G9.md`](handbacks/G9.md), [`g9/`](g9/README.md), [`results/G9/`](results/G9/README.md) |
 | G10 | any | hecate pointer-lock rule and release bind | handed back | hecate `native/pointer-lock-rule` @ `34f0b55` | none yet (merges with RG2) | [`handbacks/G10.md`](handbacks/G10.md) |
 | G11 | any | Decky Loader | ready to start (G9 runs on the PC) |  |  |  |
 | RG2 | any | Steam and Decky review | not started |  |  | `reviews/RG2.md` |
