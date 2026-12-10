@@ -12,6 +12,8 @@
   imports = [
     inputs.hecate.homeManagerModules.default
     ./groups.nix
+    # Steam in gamescope with the gaming group.
+    ./steam-session.nix
     ./theme
     ../../home/apps/apple.nix
     ../../home/apps/claude.nix

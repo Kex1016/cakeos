@@ -14,6 +14,8 @@
     inputs.hecate-greetd.nixosModules.default
     # The app set and its desktop entries, and the MIME defaults that point at them.
     ./apps.nix
+    # Decky Loader with the gaming group.
+    ./decky.nix
   ];
 
   config = lib.mkIf (config.cakeos.desktop == "hecate") {
