@@ -1,5 +1,12 @@
 <p align="center">
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/cakeos-lockup-dark.svg">
+  <img alt="cakeos" src="assets/logo/cakeos-lockup-light.svg" width="390">
+</picture>
+</p>
+
+<p align="center">
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.png">
   <img alt="cakeos: a personal nixos, set in pixels" src="docs/readme/hero-light.png" width="888">
 </picture>
