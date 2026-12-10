@@ -1,0 +1,33 @@
+# The graphical CakeOS installer: an iced app in cage, drawn with hecate's haiiro kit.
+#
+# The kit (haiiro-iced) is not kept here: gui.nix copies it from the hecate flake input into
+# kit/haiiro-iced, where it inherits the [workspace.package] fields below. For `cargo run`,
+# copy it there yourself (see harness/kit.sh). kit/ and target/ are ignored by git.
+[workspace]
+resolver = "3"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Kex1016/cakeos"
+rust-version = "1.89"
+
+[package]
+name = "cakeos-installer"
+description = "The graphical CakeOS installer, in haiiro"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+haiiro-iced = { path = "kit/haiiro-iced" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["process", "io-util", "time", "fs"] }
+
+[profile.release]
+debug = "line-tables-only"

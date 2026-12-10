@@ -303,23 +303,6 @@
         "type": "github"
       }
     },
-    "hecate-qml-kit": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796705041,
-        "narHash": "sha256-Rmw7nOqPW/6CSY1w88FW3xpRwwuIqP7Vyv8EVPowEWs=",
-        "owner": "Kex1016",
-        "repo": "hecate",
-        "rev": "b11326bb1c45780a264ba17891d92d51be3b7642",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Kex1016",
-        "repo": "hecate",
-        "rev": "b11326bb1c45780a264ba17891d92d51be3b7642",
-        "type": "github"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -650,7 +633,6 @@
         "flake-utils": "flake-utils",
         "hecate": "hecate",
         "hecate-greetd": "hecate-greetd",
-        "hecate-qml-kit": "hecate-qml-kit",
         "home-manager": "home-manager",
         "millennium": "millennium",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
