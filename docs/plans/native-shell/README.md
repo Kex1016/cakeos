@@ -63,16 +63,16 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | G0 | 0 | Who holds the pad, on David's PC | handed back | `plan/native-shell` | #17 | `handbacks/G0.md`, `results/G0/` |
 | G1 | pad | Pad service, owner check, mode switch | not started |  |  |  |
 | G2 | pad | hecate: input-activity event, pointer hiding | handed back | hecate `native/input-activity` @ `3d1926a` | none yet (merges with the pad wave) | [`handbacks/G2.md`](handbacks/G2.md) |
-| G3 | pad | Kit pad layer (part 4) | not started |  |  |  |
-| G4 | pad | Games library and art (part 6 sources and art cache) | not started |  |  |  |
-| G5 | pad | Controller home, games page, launch flow, square menu (parts 6 and 7) | not started |  |  |  |
-| G6 | pad | Pad layouts of the panels, keyboard typing in pad mode | not started |  |  |  |
-| G7 | pad | Over a game: shell button, shell menu, binds, settings page | not started |  |  |  |
+| G3 | pad | Kit pad layer (part 4) | handed back | hecate `native/kit-pad-layer` @ `93bb93d` | none yet (merges with the pad wave after RG1) | [`handbacks/G3.md`](handbacks/G3.md): `haiiro_iced::pad` (input and repeat, focus by screen position, Item/perform, hints from Actions, glyphs for One and 360, 24/48/72 icons, held-A ring), 21 tests, gallery `pad`/`padfocus`, shots in `native-shell/G3/`; API frozen and used by G5/G6 |
+| G4 | pad | Games library and art (part 6 sources and art cache) | handed back | hecate `native/games-library` @ `aa5e005` | none yet (merges with the pad wave) | [`handbacks/G4.md`](handbacks/G4.md) |
+| G5 | pad | Controller home, games page, launch flow, square menu (parts 6 and 7) | in progress (G1, G3, G4 run alongside; built on a local adapter) | hecate `native/controller-home` |  |  |
+| G6 | pad | Pad layouts of the panels, keyboard typing in pad mode | in progress (on G3 `native/kit-pad-layer`; G1 mode API pending) | hecate `native/pad-layouts` | none yet |  |
+| G7 | pad | Over a game: shell button, shell menu, binds, settings page | in progress | hecate `native/pad-shell-menu` |  |  |
 | RG1 | pad | Gamepad input review | not started |  |  | `reviews/RG1.md` |
 | G8 | pad | Gamepad VM test and budgets (part 12) | not started |  |  |  |
 | G9 | any | Steam in gamescope, SteamOS mode with shims | fixes 1-4 done 2026-12-10, waiting on David's re-run (overlay, update popup, output) | hecate `native/steam-gamescope` @ `089f571` | none yet | [`handbacks/G9.md`](handbacks/G9.md), [`g9/`](g9/README.md), [`results/G9/`](results/G9/README.md) |
 | G10 | any | hecate pointer-lock rule and release bind | handed back | hecate `native/pointer-lock-rule` @ `34f0b55` | none yet (merges with RG2) | [`handbacks/G10.md`](handbacks/G10.md) |
-| G11 | any | Decky Loader | ready to start (G9 runs on the PC) |  |  |  |
+| G11 | any | Decky Loader | handed back; PC run waiting on David | hecate `native/decky-loader` @ `43b90ec` | none yet (merges with RG2) | [`handbacks/G11.md`](handbacks/G11.md), [`g11/`](g11/README.md) |
 | RG2 | any | Steam and Decky review | not started |  |  | `reviews/RG2.md` |
 | N21 | any | CakeOS GUI installer in the native kit | not started |  |  |  |
 | N20 | design | Pad designs in the haiiro design system | handed back (design-system move waits for David) | `plan/native-shell` | [#17](https://github.com/Kex1016/cakeos/pull/17) | [`handbacks/N20.md`](handbacks/N20.md) |
