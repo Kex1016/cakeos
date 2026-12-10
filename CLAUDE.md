@@ -261,6 +261,13 @@ the boot loaders, the console). `haiiro.nix` is the palette, named as the design
 { inherit pkgs; }` exports `haiiro`, `blobs { width, height, seed }`, `grubTheme`, `consoleFont` and `fonts`.
 `cursor/` is the haiiro pixel cursor theme.
 
+`logo.py` reads the CakeOS logo (`assets/logo/`, The Cake tarot card) back as pixels; `theme.logo`
+is everything built from it: hicolor `cakeos` icons (os-release's `LOGO=cakeos`), the card and
+lockup PNGs, fastfetch's half-block logo and the `cakeos` Plymouth theme.
+`modules/system/core/branding.nix` installs it and sets os-release and Plymouth; the boot menus
+use the lockup as their title, GDM shows it under the user list, and the hecate desktop hands the
+card to hecate's generic `programs.hecate.distroLogo` (hecate itself carries no CakeOS logo).
+
 ### Options added with the haiiro shell
 
 - `cakeos.hecate.defaultApps` (hecate, `apps.nix`): one role per default app, each a desktop-file

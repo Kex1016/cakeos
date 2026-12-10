@@ -2,10 +2,13 @@
   pkgs,
   lib,
   config,
+  options,
   inputs,
   ...
 }:
-
+let
+  theme = import ../../../theme { inherit pkgs; };
+in
 {
   # The module only declares options; everything it does is behind
   # programs.hecate.enable, which is gated below like every other desktop.
@@ -23,6 +26,12 @@
       # upower, NetworkManager, bluetooth, ddcutil, ydotool, keyring.
       shell.enable = true;
       gaming.enable = builtins.elem "gaming" config.cakeos.groups;
+    }
+    # The CakeOS card in the shell (Settings › about, the login screen) through
+    # hecate's generic distro-logo hook: hecate itself carries no CakeOS logo.
+    # Guarded until the locked hecate has the option.
+    // lib.optionalAttrs (options.programs.hecate ? distroLogo) {
+      distroLogo = "${theme.logo}/share/cakeos/logo/card.png";
     };
 
     # The login screen is hecate-greetd on greetd: the haiiro login screen over
