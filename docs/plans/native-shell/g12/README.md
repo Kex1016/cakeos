@@ -37,7 +37,7 @@ second node) are root-only. Run them from the folder with the script.
 1. `sudo "$(command -v python3)" pad-map.py list`
    Shows each pad as `[N]`, with its other nodes under it. Note which N is yours (usually 0).
 2. `sudo "$(command -v python3)" pad-map.py map --pad N`
-   It first asks which letter is on the bottom face button (you said A). Then press each button
+   It first asks which letter is on the bottom one of the four letter buttons (you said A), then names those four by their letters. Then press each button
    it names, once. Sticks: push all the way in the named direction, then let go. A button your
    pad doesn't have: press `s` to skip it. `q` stops early and keeps what it has. At the end,
    press any button it didn't ask for (each once), then `s`.

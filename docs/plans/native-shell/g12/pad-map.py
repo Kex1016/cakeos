@@ -87,10 +87,10 @@ STEPS = [
     ("minus", "the - button (Select)", "View", "back"),
     ("home", "the Home button", "Guide", "guide"),
     ("capture", "the Capture button (square, under the d-pad side; Share on some pads)", "Capture", "misc1"),
-    ("face_bottom", "the BOTTOM face button", "A", "a"),
-    ("face_right", "the RIGHT face button", "B", "b"),
-    ("face_left", "the LEFT face button", "X", "x"),
-    ("face_top", "the TOP face button", "Y", "y"),
+    ("face_bottom", "the letter button at the BOTTOM of the four (A/B/X/Y) on the right side", "A", "a"),
+    ("face_right", "the letter button on the RIGHT of the four", "B", "b"),
+    ("face_left", "the letter button on the LEFT of the four", "X", "x"),
+    ("face_top", "the letter button at the TOP of the four", "Y", "y"),
     ("l", "the left shoulder (L)", "LB", "leftshoulder"),
     ("r", "the right shoulder (R)", "RB", "rightshoulder"),
     ("zl", "the left trigger (ZL), all the way", "LT", "lefttrigger"),
@@ -425,7 +425,8 @@ def cmd_map(args):
             print(f"  also reading {describe(n)}")
     bottom = ""
     while bottom not in ("a", "b"):
-        bottom = input("Which letter is printed on the BOTTOM face button, A or B? ").strip().lower()
+        bottom = input("Of the four letter buttons on the right (A, B, X, Y), which letter is on the\n"
+                       "one at the BOTTOM, nearest you: A or B? ").strip().lower()
     layout = "plusminus" if bottom == "a" else "nintendo"
     reader = Reader(fam)
     if p["node"] in reader.denied or not reader.fds:
@@ -441,7 +442,13 @@ def cmd_map(args):
     try:
         if old:
             tty.setcbreak(sys.stdin.fileno())
+        # Name the four letter buttons by the letters printed on this pad.
+        letters = ({"face_bottom": "A", "face_right": "B", "face_left": "X", "face_top": "Y"}
+                   if bottom == "a" else
+                   {"face_bottom": "B", "face_right": "A", "face_left": "Y", "face_top": "X"})
         for key, text, _, _ in STEPS:
+            if key in letters:
+                text = f"the {letters[key]} button ({text.split(' ', 1)[1]})"
             print(f"  {text} ... ", end="", flush=True)
             rec = capture(reader, key, key.startswith(("lstick_r", "lstick_d", "rstick_r", "rstick_d")))
             results[key] = rec
