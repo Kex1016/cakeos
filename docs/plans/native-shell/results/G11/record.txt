@@ -1,0 +1,195 @@
+## unit
+● decky-g11.service - Decky Loader (G11 test)
+     Loaded: loaded (/run/systemd/transient/decky-g11.service; transient)
+  Transient: yes
+     Active: active (running) since Thu 2026-12-10 20:01:57 CET; 5min ago
+ Invocation: c89048d09b524a2799bcaccc72c7a513
+   Main PID: 1242568 (Decky Loader)
+         IP: 10.1M in, 7.4M out
+         IO: 2.5M read, 12.6M written
+      Tasks: 13 (limit: 57492)
+     Memory: 128.3M (peak: 159.7M)
+        CPU: 2.539s
+     CGroup: /system.slice/decky-g11.service
+             ├─1242568 "Decky Loader v3.3.1 (/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/bin/python3.14 /nix/store/jwrhpyl36rjx1f6hmza67xc5v8giyjm4-python3.14-decky-loader-3.3.1/bin/.decky-loader-wrapped)"
+             ├─1246118 /nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/bin/python3.14 -s -c "from multiprocessing.resource_tracker import main;main(17)"
+             ├─1246119 /nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/bin/python3.14 -s -c "import sys; from multiprocessing.forkserver import main; main(17, 19, ['__main__'], sys_argv=sys.argv[1:], **{'sys_path': ['/nix/store/jwrhpyl36rjx1f6hmza67xc5v8giyjm4-python3.14-decky-loader-3.3.1/bin', '/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/lib/python314.zip', '/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/lib/python3.14', '/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/lib/python3.14/lib-dynload', '/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/lib/python3.14/site-packages', '/nix/store/jwrhpyl36rjx1f6hmza67xc5v8giyjm4-python3.14-decky-loader-3.3.1/lib/python3.14/site-packages', '/nix/store/rj460wvgpz7d0dpd3klyfp6qz2r8q9zn-python3.14-aiohttp-3.14.3/lib/python3.14/site-packages', '/nix/store/c9i7ml2lwj1g6c4f496j9m9w2lakbb84-python3.14-aiohappyeyeballs-2.7.1/lib/python3.14/site-packages', '/nix/store/xz1dcliibj0w67ns6is5349km0j923dj-python3.14-aiosignal-1.4.0/lib/python3.14/site-packages', '/nix/store/as2wy9xkiizjy7g0cw7w414d3n6xwzdb-python3.14-frozenlist-1.8.0/lib/python3.14/site-packages', '/nix/store/d6bbf6mw7wgm7a6c75xzhjyhd72807zs-python3.14-attrs-26.1.0/lib/python3.14/site-packages', '/nix/store/ipiv3fn2arfi8zgf4qhwrl0ghdm8wyih-python3.14-multidict-6.7.1/lib/python3.14/site-packages', '/nix/store/nfvwg5i7whjz0c54y9x709ayg6yns9y4-python3.14-propcache-0.5.2/lib/python3.14/site-packages', '/nix/store/zc16iwaiicqhzspgqbidw1vw8wqxagv6-python3.14-yarl-1.24.5/lib/python3.14/site-packages', '/nix/store/3wfkjzcjdnxjy4nic8k6g8nr35brmpy4-python3.14-idna-3.18/lib/python3.14/site-packages', '/nix/store/kcmwxd7jwln54q8cmyl3fsms0mwa4ipn-python3.14-aiodns-4.0.4/lib/python3.14/site-packages', '/nix/store/23479zdfxq6kffq82kmm0mi8ngd87pac-python3.14-pycares-5.0.1/lib/python3.14/site-packages', '/nix/store/9qz7dnr5pha2nz1x9hxp28fd0895pdbx-python3.14-cffi-2.1.0/lib/python3.14/site-packages', '/nix/store/ynn53wlsgskk1zli1jw163apxmiyj7ny-python3.14-pycparser-3.00/lib/python3.14/site-packages', '/nix/store/f7bpjfpqhaaya02029i444lvrp70353z-python3.14-brotli-1.2.0/lib/python3.14/site-packages', '/nix/store/49if3rm0abip48izxjc8fdc2n5kafmg4-python3.14-aiohttp-cors-0.8.1/lib/python3.14/site-packages', '/nix/store/08lr8c4ykwla5d44ahv3189mxwyxyqz2-python3.14-aiohttp-jinja2-1.6/lib/python3.14/site-packages', '/nix/store/frjpgbyhlsnzr8hnvzwl55nvia7nl7b4-python3.14-jinja2-3.1.6/lib/python3.14/site-packages', '/nix/store/89swybvv6vdc69xqlszpgfsqkg4fq2q6-python3.14-markupsafe-3.0.3/lib/python3.14/site-packages', '/nix/store/p6vf82l56myrsdc6mpqb66akrlc6996y-python3.14-certifi-2026.06.17/lib/python3.14/site-packages', '/nix/store/jpx1f0ilwsl2jjzkmqy40lfij433x1s4-python3.14-packaging-26.2/lib/python3.14/site-packages', '/nix/store/49mdvx2aprjj4155h1pdz6cvsgmk1blm-python3.14-setproctitle-1.3.7/lib/python3.14/site-packages', '/nix/store/8xpscjfwi3h3jjih8gv7cw89brlnrhwp-python3.14-watchdog-6.0.0/lib/python3.14/site-packages'], 'main_path': '/nix/store/jwrhpyl36rjx1f6hmza67xc5v8giyjm4-python3.14-decky-loader-3.3.1/bin/.decky-loader-wrapped', 'authkey_r': 21})" /nix/store/jwrhpyl36rjx1f6hmza67xc5v8giyjm4-python3.14-decky-loader-3.3.1/bin/decky-loader
+             ├─1246121 "ProtonDB Badges (/var/lib/decky-g11/plugins/protondb-decky/main.py)"
+             └─1246184 "SteamGridDB (/var/lib/decky-g11/plugins/decky-steamgriddb/main.py)"
+
+dec 10 20:07:20 universe decky-loader[1242568]: [utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/57300.json
+dec 10 20:07:20 universe decky-loader[1242568]: [utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/57300?user_gpu_vendor=amd&user_proton_version=10
+dec 10 20:07:20 universe decky-loader[1242568]: [utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/57690.json
+dec 10 20:07:20 universe decky-loader[1242568]: [utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/57690?user_gpu_vendor=amd&user_proton_version=10
+dec 10 20:07:23 universe decky-loader[1242568]: [utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/65800.json
+dec 10 20:07:23 universe decky-loader[1242568]: [utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/65800?user_gpu_vendor=amd&user_proton_version=10
+dec 10 20:07:23 universe decky-loader[1242568]: [utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/65930.json
+dec 10 20:07:24 universe decky-loader[1242568]: [utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/65930?user_gpu_vendor=amd&user_proton_version=10
+dec 10 20:07:24 universe decky-loader[1242568]: [utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/67370.json
+dec 10 20:07:24 universe decky-loader[1242568]: [utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/67370?user_gpu_vendor=amd&user_proton_version=10
+## processes in it (user, pid, command)
+root     1242568 Decky Loader v3.3.1 (/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/bin/python3.14 /nix/store/jwrhpyl36rjx1f6hmza67xc5v8giyjm4-python3.14-decky-loader-3.3.1/bin/.decky-loader-wrapped)
+root     1246118 /nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/bin/python3.14 -s -c from multiprocessing.resource_tracker import main;main(17)
+root     1246119 /nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/bin/python3.14 -s -c import sys; from multiprocessing.forkserver import main; main(17, 19, ['__main__'], sys_argv=sys.argv[1:], **{'sys_path': ['/nix/store/jwrhpyl36rjx1f6hmza67xc5v8giyjm4-python3.14-decky-loader-3.3.1/bin', '/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/lib/python314.zip', '/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/lib/python3.14', '/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/lib/python3.14/lib-dynload', '/nix/store/lb41b0anx1f98y9y5s9mdv97gjgsq740-python3-3.14.7/lib/python3.14/site-packages', '/nix/store/jwrhpyl36rjx1f6hmza67xc5v8giyjm4-python3.14-decky-loader-3.3.1/lib/python3.14/site-packages', '/nix/store/rj460wvgpz7d0dpd3klyfp6qz2r8q9zn-python3.14-aiohttp-3.14.3/lib/python3.14/site-packages', '/nix/store/c9i7ml2lwj1g6c4f496j9m9w2lakbb84-python3.14-aiohappyeyeballs-2.7.1/lib/python3.14/site-packages', '/nix/store/xz1dcliibj0w67ns6is5349km0j923dj-python3.14-aiosignal-1.4.0/lib/python3.14/site-packages', '/nix/store/as2wy9xkiizjy7g0cw7w414d3n6xwzdb-python3.14-frozenlist-1.8.0/lib/python3.14/site-packages', '/nix/store/d6bbf6mw7wgm7a6c75xzhjyhd72807zs-python3.14-attrs-26.1.0/lib/python3.14/site-packages', '/nix/store/ipiv3fn2arfi8zgf4qhwrl0ghdm8wyih-python3.14-multidict-6.7.1/lib/python3.14/site-packages', '/nix/store/nfvwg5i7whjz0c54y9x709ayg6yns9y4-python3.14-propcache-0.5.2/lib/python3.14/site-packages', '/nix/store/zc16iwaiicqhzspgqbidw1vw8wqxagv6-python3.14-yarl-1.24.5/lib/python3.14/site-packages', '/nix/store/3wfkjzcjdnxjy4nic8k6g8nr35brmpy4-python3.14-idna-3.18/lib/python3.14/site-packages', '/nix/store/kcmwxd7jwln54q8cmyl3fsms0mwa4ipn-python3.14-aiodns-4.0.4/lib/python3.14/site-packages', '/nix/store/23479zdfxq6kffq82kmm0mi8ngd87pac-python3.14-pycares-5.0.1/lib/python3.14/site-packages', '/nix/store/9qz7dnr5pha2nz1x9hxp28fd0895pdbx-python3.14-cffi-2.1.0/lib/python3.14/site-packages', '/nix/store/ynn53wlsgskk1zli1jw163apxmiyj7ny-python3.14-pycparser-3.00/lib/python3.14/site-packages', '/nix/store/f7bpjfpqhaaya02029i444lvrp70353z-python3.14-brotli-1.2.0/lib/python3.14/site-packages', '/nix/store/49if3rm0abip48izxjc8fdc2n5kafmg4-python3.14-aiohttp-cors-0.8.1/lib/python3.14/site-packages', '/nix/store/08lr8c4ykwla5d44ahv3189mxwyxyqz2-python3.14-aiohttp-jinja2-1.6/lib/python3.14/site-packages', '/nix/store/frjpgbyhlsnzr8hnvzwl55nvia7nl7b4-python3.14-jinja2-3.1.6/lib/python3.14/site-packages', '/nix/store/89swybvv6vdc69xqlszpgfsqkg4fq2q6-python3.14-markupsafe-3.0.3/lib/python3.14/site-packages', '/nix/store/p6vf82l56myrsdc6mpqb66akrlc6996y-python3.14-certifi-2026.06.17/lib/python3.14/site-packages', '/nix/store/jpx1f0ilwsl2jjzkmqy40lfij433x1s4-python3.14-packaging-26.2/lib/python3.14/site-packages', '/nix/store/49mdvx2aprjj4155h1pdz6cvsgmk1blm-python3.14-setproctitle-1.3.7/lib/python3.14/site-packages', '/nix/store/8xpscjfwi3h3jjih8gv7cw89brlnrhwp-python3.14-watchdog-6.0.0/lib/python3.14/site-packages'], 'main_path': '/nix/store/jwrhpyl36rjx1f6hmza67xc5v8giyjm4-python3.14-decky-loader-3.3.1/bin/.decky-loader-wrapped', 'authkey_r': 21}) /nix/store/jwrhpyl36rjx1f6hmza67xc5v8giyjm4-python3.14-decky-loader-3.3.1/bin/decky-loader
+<user>     1246121 ProtonDB Badges (/var/lib/decky-g11/plugins/protondb-decky/main.py)
+<user>     1246184 SteamGridDB (/var/lib/decky-g11/plugins/decky-steamgriddb/main.py)
+## plugins: flags, backend or not, owner
+decky-steamgriddb  flags=["debug"]  backend: main.py 151 lines  owner=root
+protondb-decky  flags=[]  backend: main.py 60 lines  owner=root
+## plugin logs (last lines each)
+### /var/lib/decky-g11/logs/decky-steamgriddb/2026-12-10 20.05.31.log
+### /var/lib/decky-g11/logs/protondb-decky/2026-12-10 20.05.03.log
+## listening on 1337 (Decky) and 8080 (Steam's CEF debugging)
+LISTEN 0      10     127.0.0.1:8080 0.0.0.0:* users:(("steamwebhelper",pid=1243085,fd=92))
+LISTEN 0      128    127.0.0.1:1337 0.0.0.0:* users:(("Decky Loader",pid=1242568,fd=14))
+## Decky's log
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/3480?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/3540.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/3540?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/3830.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/3830?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.steamgriddb.com/api/v2/logos/steam/3357650?page=0&styles=official,white,black,custom&dimensions=&mimes=image/png,image/webp&nsfw=false&humor=any&epilepsy=any&oneoftag=&types=
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/4000.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/4000?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/7000.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/7000?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/8000.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/8000?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/8140.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/8140?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/8190.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/8190?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/8500.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/8500?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/contribute
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/8980.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/8980?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/11020.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/11020?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/12900.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/12900?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/contribute
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/15700.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/15700?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/15710.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/15710?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/15740.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/15740?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://steamcommunity.com/actions/SearchApps/Arknights
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/2406770.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/2406770?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/5436300.json
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/5573140.json
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/contribute
+[utilities][INFO]: Preparing GET request to https://store.steampowered.com/api/appdetails/?appids=504230
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/504230.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/504230?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/15750.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/15750?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/16700.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/16700?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/17390.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/17390?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/4312190.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/4312190?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/218620.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/218620?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/431960.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/431960?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/contribute
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/17410.json
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/5503090.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/17410?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/17500.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/17500?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/19680.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/19680?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/21000.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/21000?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/21130.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/21130?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/21690.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/21690?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/21780.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/21780?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/22230.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/22230?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/22350.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/22350?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/24740.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/24740?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/24780.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/24780?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/24960.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/24960?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/25830.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/25830?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/32330.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/32330?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/32440.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/32440?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/32450.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/32450?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/32510.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/32510?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/34270.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/34270?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/34330.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/34330?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/34830.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/34830?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/34870.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/34870?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/35140.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/35140?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/35420.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/35420?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/38400.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/38400?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/38410.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/38410?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/38420.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/38420?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/39000.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/39000?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/39120.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/39120?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/40970.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/40970?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/40990.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/40990?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/41070.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/41070?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/42170.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/42170?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/43110.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/43110?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/43160.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/43160?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/44350.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/44350?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/49520.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/49520?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/50300.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/50300?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/55100.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/55100?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/55150.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/55150?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/55230.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/55230?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/57300.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/57300?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/57690.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/57690?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/65800.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/65800?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/65930.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/65930?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/67370.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/67370?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/105600.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/105600?user_gpu_vendor=amd&user_proton_version=10
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/107900.json
+[utilities][INFO]: Preparing GET request to https://www.protondb.com/api/v1/reports/summaries/108600.json
+[utilities][INFO]: Preparing GET request to https://protondb.schelstraete.org/api/v1/analysis/108600?user_gpu_vendor=amd&user_proton_version=10
