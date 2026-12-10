@@ -512,49 +512,61 @@ def cmd_hidraw(args):
     """Raw HID reports while each missed button is held: for grips the kernel driver drops."""
     all_nodes = nodes()
     p = pick(all_nodes, args.pad)
-    root = None
-    for seg in p["sysfs"].split("/"):
-        if seg.count(":") == 2 and "." in seg:
-            root = p["sysfs"].split(seg)[0] + seg
-    hid = sorted(glob.glob(os.path.join(root, "hidraw", "hidraw*"))) if root else []
+    # Every HID device of the pad: a dongle's pad node is often xpad (no HID at all) while its
+    # second interface (keyboard, mouse, vendor reports) is HID and may carry the grips.
+    hid = []
+    for n in family(all_nodes, p):
+        parts = n["sysfs"].split("/")
+        for i, seg in enumerate(parts):
+            if seg.count(":") == 2 and "." in seg:
+                root = "/".join(parts[: i + 1])
+                for h in sorted(glob.glob(os.path.join(root, "hidraw", "hidraw*"))):
+                    if (h, root) not in hid:
+                        hid.append((h, root))
     if not hid:
-        print("This pad has no hidraw node (not a HID device, e.g. xpad over USB). Nothing to do.")
+        print("This pad has no hidraw node at all. Nothing to do.")
         return 0
-    dev = "/dev/" + os.path.basename(hid[0])
-    try:
-        fd = os.open(dev, os.O_RDONLY | os.O_NONBLOCK)
-    except OSError as e:
-        sys.exit(f"Can't open {dev} ({e.strerror}). Run it with sudo.")
+    if len(hid) > 1:
+        print("HID devices of this pad: " + ", ".join("/dev/" + os.path.basename(h) for h, _ in hid))
+    fds = []
+    for h, root in hid:
+        dev = "/dev/" + os.path.basename(h)
+        try:
+            fds.append((os.open(dev, os.O_RDONLY | os.O_NONBLOCK), dev, root))
+        except OSError as e:
+            sys.exit(f"Can't open {dev} ({e.strerror}). Run it with sudo.")
     out = args.out
     os.makedirs(out, exist_ok=True)
-    log = {"device": dev, "pad": p["name"], "captures": {}}
+    log = {"devices": [d for _, d, _ in fds], "pad": p["name"], "captures": {}}
 
     def grab(seconds):
         reports, end = [], time.time() + seconds
+        by_fd = {fd: dev for fd, dev, _ in fds}
         while time.time() < end:
-            r, _, _ = select.select([fd], [], [], 0.05)
-            if r:
+            r, _, _ = select.select(list(by_fd), [], [], 0.05)
+            for fd in r:
                 try:
-                    reports.append(os.read(fd, 512).hex())
+                    reports.append(f"{by_fd[fd]}:{os.read(fd, 512).hex()}")
                 except BlockingIOError:
                     pass
         return reports
 
-    print(f"Reading {dev}. Each capture is 3 seconds: hold the button for all of it.")
+    print("Each capture is 3 seconds: hold the button for all of it.")
     for label in ["nothing (hands off)", "the LEFT upper grip", "the LEFT lower grip",
                   "the RIGHT upper grip", "the RIGHT lower grip", "the Capture button",
                   "nothing again (hands off)"]:
         input(f"  Enter, then hold {label} ... ")
         reps = grab(3)
-        log["captures"][label] = {"count": len(reps), "distinct": sorted(set(reps))[:40]}
+        log["captures"][label] = {"count": len(reps), "distinct": sorted(set(reps))[:60]}
         print(f"    {len(reps)} reports, {len(set(reps))} distinct")
-    os.close(fd)
-    report_desc = os.path.join(root, "report_descriptor")
-    try:
-        with open(report_desc, "rb") as f:
-            log["report_descriptor"] = f.read().hex()
-    except OSError:
-        pass
+    log["report_descriptors"] = {}
+    for fd, dev, root in fds:
+        os.close(fd)
+        try:
+            with open(os.path.join(root, "report_descriptor"), "rb") as f:
+                log["report_descriptors"][dev] = f.read().hex()
+        except OSError:
+            pass
     with open(os.path.join(out, "hidraw.json"), "w") as f:
         json.dump(log, f, indent=2)
     print(f"Wrote {out}/hidraw.json. Now run `pack`.")
