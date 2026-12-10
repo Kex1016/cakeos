@@ -67,7 +67,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | G4 | pad | Games library and art (part 6 sources and art cache) | started | hecate `native/games-library` |  |  |
 | G5 | pad | Controller home, games page, launch flow, square menu (parts 6 and 7) | in progress (G1, G3, G4 run alongside; built on a local adapter) | hecate `native/controller-home` |  |  |
 | G6 | pad | Pad layouts of the panels, keyboard typing in pad mode | not started |  |  |  |
-| G7 | pad | Over a game: shell button, shell menu, binds, settings page | not started |  |  |  |
+| G7 | pad | Over a game: shell button, shell menu, binds, settings page | in progress | hecate `native/pad-shell-menu` |  |  |
 | RG1 | pad | Gamepad input review | not started |  |  | `reviews/RG1.md` |
 | G8 | pad | Gamepad VM test and budgets (part 12) | not started |  |  |  |
 | G9 | any | Steam in gamescope, SteamOS mode with shims | PC run done 2026-12-09, fixes 1-2 open (helpers at absolute path, perf overlay) | hecate `native/steam-gamescope` @ `07ffa29` | none yet | [`handbacks/G9.md`](handbacks/G9.md), [`g9/`](g9/README.md), [`results/G9/`](results/G9/README.md) |
