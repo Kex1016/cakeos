@@ -70,7 +70,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | G6 | pad | Pad layouts of the panels, keyboard typing in pad mode | in progress (on G3 `native/kit-pad-layer`; G1 mode API pending) | hecate `native/pad-layouts` | none yet |  |
 | G7 | pad | Over a game: shell button, shell menu, binds, settings page | handed back | hecate `native/pad-shell-menu` @ `d0655b4` (stacked on G1) | none yet (merges with the pad wave after RG1) | [`handbacks/G7.md`](handbacks/G7.md): shell button recognizer and chords, evdev reader with EVIOCGRAB released on close/watchdog/30 s/unplug, `padMenu` shell menu over a game, Settings › gamepad, 517 shell tests pass, shots in `native-shell/G7/` |
 | RG1 | pad | Gamepad input review | not started |  |  | `reviews/RG1.md` |
-| G8 | pad | Gamepad VM test and budgets (part 12) | not started |  |  |  |
+| G8 | pad | Gamepad VM test and budgets (part 12) | in progress (harness steps run now; shell steps run on a trial merge of G1/G5/G7) | hecate `native/gamepad-vm-test` | none yet |  |
 | G9 | any | Steam in gamescope, SteamOS mode with shims | fixes 1-4 done 2026-12-10, waiting on David's re-run (overlay, update popup, output) | hecate `native/steam-gamescope` @ `089f571` | none yet | [`handbacks/G9.md`](handbacks/G9.md), [`g9/`](g9/README.md), [`results/G9/`](results/G9/README.md) |
 | G10 | any | hecate pointer-lock rule and release bind | handed back | hecate `native/pointer-lock-rule` @ `34f0b55` | none yet (merges with RG2) | [`handbacks/G10.md`](handbacks/G10.md) |
 | G11 | any | Decky Loader | handed back; PC run waiting on David | hecate `native/decky-loader` @ `43b90ec` | none yet (merges with RG2) | [`handbacks/G11.md`](handbacks/G11.md), [`g11/`](g11/README.md) |
