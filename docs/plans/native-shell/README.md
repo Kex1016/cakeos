@@ -68,7 +68,7 @@ Wave `pad` starts after Wave 3 (G0 runs with Wave 0); `any` can run whenever its
 | G4 | pad | Games library and art (part 6 sources and art cache) | handed back | hecate `native/games-library` @ `aa5e005` | none yet (merges with the pad wave) | [`handbacks/G4.md`](handbacks/G4.md) |
 | G5 | pad | Controller home, games page, launch flow, square menu (parts 6 and 7) | handed back | hecate `native/controller-home` @ `2b15a0c` (stacked on G4, G3, G1) | none yet (merges with the pad wave) | [`handbacks/G5.md`](handbacks/G5.md) |
 | G6 | pad | Pad layouts of the panels, keyboard typing in pad mode | in progress (on G3 `native/kit-pad-layer`; G1 mode API pending) | hecate `native/pad-layouts` | none yet |  |
-| G7 | pad | Over a game: shell button, shell menu, binds, settings page | in progress | hecate `native/pad-shell-menu` |  |  |
+| G7 | pad | Over a game: shell button, shell menu, binds, settings page | handed back | hecate `native/pad-shell-menu` @ `d0655b4` (stacked on G1) | none yet (merges with the pad wave after RG1) | [`handbacks/G7.md`](handbacks/G7.md): shell button recognizer and chords, evdev reader with EVIOCGRAB released on close/watchdog/30 s/unplug, `padMenu` shell menu over a game, Settings › gamepad, 517 shell tests pass, shots in `native-shell/G7/` |
 | RG1 | pad | Gamepad input review | not started |  |  | `reviews/RG1.md` |
 | G8 | pad | Gamepad VM test and budgets (part 12) | not started |  |  |  |
 | G9 | any | Steam in gamescope, SteamOS mode with shims | fixes 1-4 done 2026-12-10, waiting on David's re-run (overlay, update popup, output) | hecate `native/steam-gamescope` @ `089f571` | none yet | [`handbacks/G9.md`](handbacks/G9.md), [`g9/`](g9/README.md), [`results/G9/`](results/G9/README.md) |
