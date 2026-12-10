@@ -534,7 +534,9 @@ on. It doesn't need the native shell, so it can ship before any of the waves (G9
   when `~/.local/share/Steam/.cef-enable-remote-debugging` exists. Its installer script doesn't
   work on NixOS (it writes units into /etc and downloads a binary), so it comes as a NixOS
   option, `programs.hecate.gaming.decky.enable`, using Jovian's `decky-loader` package (just the
-  package, not Jovian's modules), with plugins kept in `/var/lib/decky-loader`. Plugins that are
+  package, not Jovian's modules), with plugins kept in `/var/lib/decky-loader`. CakeOS turns it on by default on the hecate
+  desktop with the gaming group, plugins running as the primary user (David, 2026-12-10, after
+  G11's PC run). Plugins that are
   only UI and CSS (themes, SteamGridDB art, ProtonDB badges) should work; plugins with native
   backends or Deck hardware controls (TDP, fan, battery) may not. Two costs to accept: plugins
   run with root's power, and the debugging port lets any local program drive Steam's UI.
