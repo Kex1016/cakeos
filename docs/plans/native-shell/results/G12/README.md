@@ -18,3 +18,15 @@ and a vendor node, and `hidraw9`. Kernel 7.3.6-cachyos. A is printed at the bott
 
 The `hidraw` step found no HID device because it only looked at the pad node (xpad); the script
 now looks at every node of the pad, so `hidraw9` gets captured on a re-run.
+
+## Run 2 (2026-12-10), `run2/hidraw.json`
+
+Raw reports of the dongle's HID interface (`hidraw9`) while each button was held 3 s:
+
+- **Capture** = keyboard report `01 08 00 00 46 ...`: modifier Left GUI, key 0x46 PrintScreen,
+  i.e. **Super+Print** (Windows' screenshot key). hecate binds `Mod+Print` to the shell's
+  `padCapture` (a whole-screen screenshot) on `native/pad-mapping` @ `cfca903`. Pressing it also
+  briefly shows the workspace numbers (holding Super does that), since Super goes down first.
+- **The four grips**: no report differs from hands-off (only the idle `02 00..` mouse and `06 00..`
+  vendor reports). In XInput mode the grips never leave the pad unless they are assigned to
+  another button on the pad itself (GameSir's own button-mapping combo or app).
