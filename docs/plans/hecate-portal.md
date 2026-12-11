@@ -1,0 +1,524 @@
+# Plan: hecate's portal and system services
+
+Status: **draft, waiting for David** (written 2026-12-11). Nothing is built yet. Progress will be
+tracked in [hecate-portal/](hecate-portal/README.md) the same way as the native shell: the status
+of every task, the decisions log, hand-backs and reviews.
+
+## What David asked for
+
+(2026-12-11) A plan, not code, for:
+
+1. **A hecate xdg-desktop-portal backend** with interfaces for the file picker, screen cast,
+   screenshot, open URI, settings, inhibit, global shortcuts "etc.".
+2. **Idle and lock handling rules.**
+3. **Clipboard history.**
+4. **Auto-mounting removable drives.**
+5. **Screen recording.**
+6. **Display management.**
+7. **A file manager made from yazi's example**: native, in iced, keyboard first like yazi.
+8. **"The screencast program".** Read here as the user-facing capture app (see open question 1).
+
+## Already decided (from the native shell plan and its decisions log)
+
+- The toolkit is **iced 0.14** with the **haiiro-iced** kit; layer surfaces go through
+  `iced_exwlshell` (native-shell `decisions.md`, 2026-12-08).
+- Everything is drawn in the **haiiro design system**: new UI is drawn as boards first (task D0),
+  like the gamepad boards were (N20).
+- **No QML, no Quickshell, no Python where a crate does the job** (2026-12-07): new services are
+  Rust in hecate's workspace.
+- Gamepad mode, the pad block API (`services::gamepad::block`), Game Mode (`hecate msg set
+  animations.enable false`) and the lock screen already exist and these parts must fit them.
+- Commits: author and committer `Kex1016 <cakes@haiiro.moe>`, one conventional-commit subject, no
+  body, no co-authors, no trailers. Nothing merges into `master`/`main` without David.
+
+## Summary
+
+- **One new D-Bus service, `xdg-desktop-portal-hecate`**, a small Rust program in hecate's
+  workspace (`crates/hecate-portal`). It answers the portal backend interfaces and does no
+  drawing of its own: every dialog is a hecate-shell panel or the new file manager, reached over
+  IPC. It replaces xdg-desktop-portal-wlr (screen cast, screenshot) and most of
+  xdg-desktop-portal-gtk (file chooser, settings, app chooser, ...). GTK stays only for what we
+  don't write (Print, Email), and gnome-keyring keeps Secret.
+- **One capture library, `crates/hecate-capture`**, shared by four users: the ScreenCast portal
+  (PipeWire), the Screenshot portal, the recorder and the share picker's live previews. It is a
+  Wayland client of `ext-image-copy-capture-v1`, which hecate already serves for outputs and
+  windows, with dmabuf and shm. The compositor work is small and listed below.
+- **A native file manager, `hecate-files`**, keyboard first like yazi (three columns, the same
+  keys), with mouse support, previews drawn natively and drag and drop in and out. It is also the
+  portal's file chooser. Lua plugins are **deferred** (reason below). Wayland drag and drop out
+  of an iced window is the one real unknown: a spike (F0) settles it before anything is built.
+- **Shell services and panels** for clipboard history (on `ext-data-control`, no cliphist),
+  removable drives (udisks2 over D-Bus), screen recording (`hecate-record`, GStreamer with VA-API,
+  no wf-recorder or `pactl` modules), display management (a page in Settings with a layout
+  editor and per-monitor-set profiles) and the idle and lock rules.
+- About **24 tasks in five waves** (0 to 4), each wave followed by a review, then a final review.
+  Wave 0 is two spikes, the design boards and a script for David's PC.
+
+## What hecate has today (master `417f4e9`, 2026-12-11)
+
+| Area | Today | Gap |
+| --- | --- | --- |
+| Portals | `resources/hecate-portals.conf`: `default=gtk`, ScreenCast and Screenshot from **wlr**, Secret from gnome-keyring. `nix/nixos-module.nix` adds xdpw and xdpg | GTK's file chooser and dialogs aren't haiiro; xdpw needs a chooser script, can't do window capture on its own, no restore tokens |
+| Share picker | shell `panels/share`, called by `hecate-share-picker` from xdpw; previews are **grim stills** taken on open | no live previews, no screencopy client in the shell |
+| Capture (compositor) | `ext-image-capture-source` + `ext-image-copy-capture` (outputs and toplevels, shm + dmabuf, `handlers/image_copy_capture.rs`), `wlr-screencopy` v3, `hyprland-toplevel-export` (QML leftover) | see "Compositor work" |
+| Screenshots | region panel: one `grim` per output into `$XDG_RUNTIME_DIR/hecate-shell/capture`, then crop | grim is an extra process per output |
+| Recording | `scripts/videos/record.sh`: wf-recorder, `pactl load-module` null sinks to mix mic + system audio, writes `~/.local/state/quickshell/states.json` | a bash script, QML-era state file, wlr-screencopy only, no GPU encode choice |
+| Clipboard | launcher shells out to `cliphist list/decode/delete`; `cliphist` + `wl-paste --watch` run beside | no panel, images as text, secrets stored |
+| Removable drives | `gvfs.enable` in cakeos (for GTK's file chooser) | nothing mounts or tells you |
+| Idle | `services/idle.rs` (ext-idle-notify, three times: lock, screen off, suspend; keep-awake inhibitor), `panels/lock/idle.rs`, `panels/lock/sleep.rs` (logind delay inhibitor, lock before sleep) | pad input isn't activity, logind `idle` inhibitors are ignored, Game Mode has no say, no portal Inhibit |
+| Displays | `[outputs."<name>"]` in `config.toml` (written by Home Manager, read-only), `wlr-output-management`, `msg outputs`, `msg identify`, runtime `msg set` overrides | no UI, nothing survives a restart, no profiles |
+| Files | yazi (in kitty) is `defaultApps.fileManager`; Dolphin installed | no native file manager, no haiiro file chooser |
+| Global shortcuts | binds in `config.toml` only | apps can't register shortcuts (Discord push-to-talk, OBS) |
+
+## Design
+
+### 1. The portal backend (`crates/hecate-portal`)
+
+**Shape.** One binary, `xdg-desktop-portal-hecate`, D-Bus activated as
+`org.freedesktop.impl.portal.desktop.hecate` (a `hecate.portal` file with `UseIn=hecate` and the
+interfaces it serves, a D-Bus service file and a systemd user unit, as every backend ships).
+It uses `zbus` for the interfaces and keeps per-request and per-session objects
+(`org.freedesktop.impl.portal.Request` / `Session`) the frontend expects.
+
+It is **a separate process, not part of the shell**: the frontend starts portals before the shell
+may be up, and a shell crash must not take every app's open dialog with it. It draws nothing:
+
+- dialogs and pickers are shell panels, opened over the shell's socket
+  (`hecate-shell msg portal.<what> ...`), with answers coming back on the same connection;
+- the file chooser is `hecate-files --portal`, an xdg toplevel parented to the app's window
+  through xdg-foreign (hecate serves v1 and v2);
+- when the shell isn't running, requests that need a person **are refused** (response 2), never
+  answered with a guess, and a notification says why. Settings, Inhibit and Notification work
+  without the shell.
+
+**Interfaces, in the order they are built.**
+
+| Interface | What hecate does | UI | Task |
+| --- | --- | --- | --- |
+| **Settings** | `org.freedesktop.appearance`: `color-scheme` (haiiro is dark: 1, unless open question 11 adds a light mode), `accent-color` (the haiiro accent from `theme/haiiro.nix`, as RGB doubles), `contrast` (0, or 1 when the shell's high-contrast setting exists), `reduced-motion` (shell `motion.reduced`). A `moe.haiiro.hecate` namespace adds `game-mode` (on while `animations.enable` is off) and `gamepad-mode`, so our own apps can follow them. `SettingChanged` fires from the shell config watch and hecate's event stream | none | P2 |
+| **Inhibit** | `Inhibit` flags: idle → a Wayland idle inhibitor held by the portal for the request's life; suspend → a logind `sleep` block inhibitor; logout / user switch → a list the session menu reads ("Zen is keeping the session: <reason>"). `CreateMonitor` + `SessionStateChanged` (running, query-end, ending) driven by the session menu, `QueryEndResponse` waits up to 5 s | session menu shows who blocks | P2 (+ S3) |
+| **Notification** | `AddNotification` / `RemoveNotification` forwarded to the shell's notification server (buttons, default action, icon bytes or files, priority, category); `ActionInvoked` back | shell popups | P2 |
+| **AppChooser** | what OpenURI uses when the frontend has to ask: candidates in `defaultApps` order, last choice first, "always use this" writes mimeapps.list. OpenURI itself lives in the frontend; with `defaultApps` set most links never ask | shell "open with" panel | P2 |
+| **Access** | the generic yes/no the frontend asks for camera, location, ... | shell dialog | P2 |
+| **Screenshot** | `Screenshot` (non-interactive: the whole output under the app, through `hecate-capture`, no grim; interactive: the region panel), saved to `$XDG_RUNTIME_DIR/hecate-portal/` and handed back as a URI; `PickColor` through `hecate msg pick color`, which exists | region panel | P3 |
+| **ScreenCast** | `SelectSources` (monitor, window, virtual; `multiple`; cursor hidden / embedded / metadata; `persist_mode` with restore tokens), `Start` returns PipeWire nodes made by `hecate-capture` | share picker with live previews | P3 |
+| **GlobalShortcuts** | `CreateSession`, `BindShortcuts` (a dialog lists what the app asks for, the person accepts or changes each trigger), `ListShortcuts`, `ConfigureShortcuts`, `Activated`/`Deactivated` from hecate | shell dialog + a Settings page | P4 |
+| **Background** | apps running with no window: `GetAppState` from hecate's window list; `NotifyBackground` asks once per app (allow / close) and remembers | shell dialog | P4 |
+| **Wallpaper** | `SetWallpaperURI` into the shell's wallpaper service, with its preview | shell dialog | P4 |
+| **FileChooser** | `OpenFile`, `SaveFile`, `SaveFiles`: filters, current filter, choices, current folder/name/file, directory mode, multiple; returns URIs, choices and filter | `hecate-files --portal` | F3 |
+| RemoteDesktop, InputCapture | **optional** (open question 10): need an EIS server in hecate (`reis`), the frontend's `ConnectToEIS`, and for InputCapture pointer barriers. Not in the waves unless David says so | — | P5 (optional) |
+| Print, Email, Account, Lockdown, Usb, DynamicLauncher | left to GTK or the frontend's defaults | — | — |
+| Secret | gnome-keyring, unchanged | — | — |
+
+**portals.conf** (`resources/hecate-portals.conf`, installed by hecate's package; cakeos only
+turns it on):
+
+```ini
+[preferred]
+default=hecate;gtk
+org.freedesktop.impl.portal.Settings=hecate;gtk
+org.freedesktop.impl.portal.Secret=gnome-keyring
+org.freedesktop.impl.portal.Print=gtk
+org.freedesktop.impl.portal.Email=gtk
+```
+
+`Settings` lists both so GTK's `org.gnome.desktop.interface` keys stay readable while ours win
+for the appearance keys (the frontend merges Settings from every listed backend). Each wave moves
+the interfaces it finishes to `hecate`; until then the file keeps `wlr`/`gtk` lines for the
+rest, so no state in between loses a working portal. xdg-desktop-portal-wlr is dropped from
+`nix/nixos-module.nix` when P3 merges.
+
+**Permissions and restore.** The frontend's permission store keeps grants for screenshot and
+screen cast. Restore tokens for ScreenCast are kept by the backend in
+`$XDG_STATE_HOME/hecate-portal/restore.json`: an opaque id mapped to "this output by
+make/model/serial" or "this window by app id + title", so a reboot or a renamed connector still
+restores. A window that is gone asks again.
+
+**Testing without a person.** A test client built on `ashpd` calls each interface on headless
+hecate; the shell side answers from `HECATE_PORTAL_ANSWERS=<file>` (a test-only switch, refused
+outside `cfg(test)`/the VM test) so pickers can be driven. A ScreenCast stream is consumed by
+`gst-launch-1.0 pipewiresrc ! fakesink` and counted.
+
+### 2. Capture: library, compositor work, privacy
+
+**`crates/hecate-capture`** (library + a tiny `hecate-capture` CLI for tests):
+
+- sources: output, toplevel (by `ext-foreign-toplevel-list` handle), region (an output with a
+  crop, done in the copy or by the consumer);
+- buffers: dmabuf first (formats and modifiers the compositor offers, matched to what PipeWire
+  consumers accept), shm as the fallback (VMs, lavapipe);
+- damage-driven frames at the source's own rate, with a cap; cursor as metadata (a cursor
+  session) or embedded;
+- a PipeWire producer (`pipewire-rs`): one stream per source with DMA-BUF + modifier
+  negotiation and `SPA_META_Cursor`/`SPA_META_VideoDamage`;
+- one-shot stills to PNG (screenshots, share picker previews).
+
+**Compositor work (hecate, P1a):**
+
+- check and fix what P0 finds in `ext-image-copy-capture`: dmabuf modifier lists per output,
+  **cursor capture sessions** (for metadata mode), frame timing under VRR;
+- **hidden windows**: a window on another workspace or minimized still gets frame callbacks while
+  a capture session holds it, else a shared window freezes when you switch away;
+- **while locked**, captures of outputs get the lock surface (or black) and window captures get
+  no new frames: nothing behind the lock can be recorded or shared;
+- a **capture event on hecate's IPC** (`capture-sessions`: client, pid, what it captures) so the
+  bar shows a red dot with the app's name and the quick panel can stop a session (hecate ends it
+  with the protocol's `stopped`);
+- `hyprland-toplevel-export` is removed once the share picker uses `hecate-capture` (the QML
+  shell was its only user);
+- the **virtual** source type uses WoL's virtual output when it lands (branch
+  `wol/virtual-output-core`, not on master yet); until then `AvailableSourceTypes` leaves it out.
+
+### 3. Idle and lock rules
+
+The pieces exist (idle service, idle panel, logind sleep inhibitor, lock, pad block). These are
+the rules they follow, gathered in one place; S3 builds what is missing and tests each row.
+
+**What counts as activity.**
+
+| Input | Counts? | How |
+| --- | --- | --- |
+| keyboard, pointer, touch, tablet on any surface | yes | ext-idle-notify (today) |
+| **pad input**, game or desktop | **yes** (new) | the pad service sees every pad event (it reads, it doesn't grab), and calls a new hecate IPC action `notify-activity` at most once per second; without it a pad-only game locks after `idle.lock` |
+| pad input **while locked** | wakes the screens, doesn't unlock | same call; the pad stays blocked by the lock (`gamepad::block("lock")`) |
+| media playing (MPRIS `Playing`) | no, by itself (open question 5) | players and browsers inhibit for video themselves |
+
+**What holds idle off.**
+
+| Source | Holds | Notes |
+| --- | --- | --- |
+| Wayland idle inhibitor on a visible surface (mpv, games) | lock, screen off, suspend | today |
+| fullscreen window with `gaming.fullscreen_inhibits_idle` | all three | today (compositor) |
+| keep-awake toggle | all three | today |
+| portal `Inhibit` with the idle flag | all three | new (P2) |
+| logind inhibitors with `idle` (`systemd-inhibit --what=idle`) | all three | new: the idle service reads logind's `BlockInhibited` |
+| a game holding the pad (owner check says `Game`) | all three | new: pad activity already covers it while playing; this covers a cutscene |
+| **Game Mode** on | lock and screen off; suspend still follows its timer (open question 5) | new |
+| a screen cast or recording running | screen off only (sharing a screen that went black is useless; locking while presenting is still allowed) | new (open question 5) |
+| Steam in gamescope (`hecate-steam` unit active) | all three | covered by the owner check (Steam inside gamescope holds the pads) |
+
+**When the screen locks.**
+
+- the `idle.lock` time passes (today);
+- **before any sleep**: suspend, hibernate, hybrid sleep, lid close (logind `PrepareForSleep`
+  with the delay inhibitor, today) and suspend from the session menu, the pad shell menu or the
+  idle suspend timer: all of these go through logind, so the one inhibitor covers them. The
+  machine never sleeps unlocked unless `idle.lock = 0` *and* `lock.beforeSleep = false` (new key,
+  default true);
+- `loginctl lock-session` and Mod+L (today);
+- **not** when a screen is turned off by hand or by `screenOff`.
+
+**While locked.**
+
+- screens turn off after `idle.lockedScreenOff` seconds without input (new key, default 30);
+  any input wakes them;
+- the pad is blocked (today), clipboard history pauses (part 4), new removable drives are not
+  mounted until unlock (part 5), captures show the lock (part 2), portal requests that need a
+  person wait for unlock (their dialogs open after it) or time out;
+- Game Mode doesn't change any of this.
+
+**Order on suspend from idle**: lock → wait for the compositor to confirm the lock (≤ 3 s, today)
+→ release the delay inhibitor → sleep. On wake the lock is already up, so no frame of the desktop
+shows.
+
+### 4. Clipboard history
+
+- **Service** (`services/clipboard`): a Wayland client of `ext-data-control-v1` (hecate serves it
+  and the wlr one). On each new selection it reads the offered types it keeps: text
+  (`text/plain;charset=utf-8`), URIs, and images (`image/png`, first one offered) up to 10 MB.
+  Primary selection is not kept.
+- **Secrets are never stored**: an offer that carries `x-kde-passwordManagerHint` = `secret`,
+  or comes from an app in `clipboard.ignore` (password managers by default), is skipped. History
+  pauses while locked.
+- **Store**: `$XDG_STATE_HOME/hecate/clipboard/`, one file per entry plus an index, user-only
+  (0700); limits `clipboard.max` (default 200 entries) and `clipboard.days` (default 7), pinned
+  entries never expire. No cliphist, no `wl-paste --watch`.
+- **Panel** (`panels/clipboard`, Mod+V and `clipboard toggle` over IPC): newest first, type-ahead
+  search, image thumbnails, pin, delete, clear; Enter puts the entry back on the clipboard
+  (the service becomes the source) and, with `clipboard.paste = true`, sends Ctrl+V through
+  virtual-keyboard. A pad layout (G6's pattern). The launcher's clipboard mode reads the same
+  service instead of cliphist.
+
+### 5. Removable drives
+
+- **Service** (`services/udisks`): udisks2 over `zbus` (`ObjectManager`): drives, blocks,
+  filesystems, LUKS. A new removable filesystem (USB stick, SD card, external disk, optical disc
+  with media) is **mounted with `Filesystem.Mount`** (the active session may mount removable
+  media through polkit already), unless it is in `mounts.never` (by UUID) or the session is
+  locked (then on unlock).
+- **LUKS**: a shell dialog asks for the passphrase (`Encrypted.Unlock`), then mounts; "remember"
+  hands it to the keyring, never to a file.
+- **UI**: a toast ("<label> mounted · Open · Eject"), a devices list in the quick panel (and the
+  bar's tray area while any is mounted) with eject (unmount, then `Drive.PowerOff` when the drive
+  allows it) and "busy" with the processes holding it when unmount fails. The file manager's
+  places list reads the same service.
+- Phones (MTP) and network shares stay with gvfs for now.
+- cakeos turns on `services.udisks2` (already pulled in by gvfs) and a polkit rule only if H0's
+  run shows the stock rules ask for a password on David's PC.
+
+### 6. Screen recording (`hecate-record`)
+
+- A small binary (and a `recorder` service in the shell for its state), replacing
+  `scripts/videos/record.sh`:
+  - video from `hecate-capture` (output, window or region), encoded with **GStreamer**:
+    VA-API (`vah264enc`, `vah265enc`, `vaav1enc` where the GPU has it; the RX 7600 does AV1),
+    `x264enc` as the fallback, into MP4 or MKV;
+  - audio from PipeWire directly: the default sink's monitor and/or the default source, mixed in
+    the pipeline (no `pactl load-module` null sinks to clean up);
+  - state on the shell's IPC (`recorder status/start/stop/pause`), not in a QML state file.
+- **Starting and stopping**: the existing `record` action (keybind, the region panel's record
+  mode, the pad chord View+Menu+LB and the pad shell menu's "record a clip") calls the recorder.
+  While recording the bar shows a red dot with the time; click, the same bind or the same chord
+  stops. A toast offers "Open" and "Show in folder".
+- **Replay buffer** (open question 8): an optional mode that keeps the last N seconds in memory
+  and saves them on a chord, which is what "record a clip" means on a console.
+- Settings › recording: folder, container, codec, quality, audio sources, replay length.
+
+### 7. Display management
+
+- **Settings › displays** (a page in the settings app): the outputs drawn to scale as tiles you
+  drag (snapping to edges), and per output mode, refresh, scale, rotation, VRR
+  (`adaptive_sync`), HDR when hecate has it, enabled, "focus at startup"; "identify" calls
+  `hecate msg identify`. Mirroring only if hecate grows it (open question 9).
+- **Apply** goes through `wlr-output-management` (hecate serves it), then a "keep these
+  settings?" bar that reverts after 15 s, as every desktop does.
+- **Persisting**: `config.toml` is written by Home Manager and read-only, so hecate gains an
+  **output state file**, `$XDG_STATE_HOME/hecate/outputs.toml`, merged over the config's
+  `[outputs]` at load and on hotplug (P1b). It holds **profiles**: one per set of connected
+  monitors, keyed by make/model/serial (not connector names), applied when that set appears
+  (kanshi's idea, inside hecate). Nix-declared outputs stay the defaults (open question 9 asks
+  which wins).
+- hecate-greetd's per-user sync already copies the monitor layout for the greeter; it reads the
+  state file too, so the login screen matches.
+
+### 8. The file manager (`hecate-files`)
+
+**What it is.** An iced app (an xdg toplevel, not a layer surface) modelled on yazi, drawn with
+haiiro-iced. Default `defaultApps.fileManager` once it ships (open question 2), with yazi and
+Dolphin still installed.
+
+**Keyboard (yazi's model).** Three columns (parent, current, preview), `h j k l` and arrows,
+`gg`/`G`, `/` and `n`/`N` find, `f` filter, `s`/`S` search by name and content (fd/rg), `z`
+zoxide jump, `Space` select, `v` visual mode, `y`/`x`/`p` yank, cut, paste, `d` trash, `D`
+delete, `r` rename, bulk rename in `$EDITOR`, `a` create, `.` hidden, `,` sort, tabs (`t`, `1`-`9`),
+`o`/`Enter` open, `O` open with, `:`/`;` shell command, `w` tasks, `~` help. The keymap file
+reads **yazi's `keymap.toml` format** (the subset whose commands exist here), so a user's yazi
+keys carry over; unknown commands are listed, not fatal.
+
+**Mouse.** Click to focus/select, Ctrl/Shift click, double click to open, scroll, column resize,
+right-click menu (a popup), drag to select, back/forward buttons.
+
+**Capabilities kept from yazi**: async listing of huge folders, tasks with progress (copy, move,
+delete, trash with the freedesktop spec, extract), conflict prompts, symlink handling, mime by
+content (`file`/`xdg-mime`), openers by mime with `defaultApps`, bookmarks/marks, zoxide,
+fd/rg search, "cd on quit" for `hecate-files --chooser-file` (yazi's flag, for shells).
+
+**Previews, native**: text with syntax highlighting (`syntect`), images (the `image` crate;
+dithered to haiiro or in colour, a setting), video frames (`ffmpegthumbnailer`), PDF first page
+(`pdftoppm`), archives (listing), fonts (a sample), audio tags and cover, folders, JSON/TOML
+pretty. Thumbnails follow the freedesktop thumbnail cache, so Dolphin and GTK share them. All
+off the UI thread, cancelled when focus moves.
+
+**Drag and drop.**
+
+- *In*: accept `text/uri-list` from any app, copy or move by the modifier, into the folder under
+  the pointer.
+- *Out*: be a `wl_data_source` with `text/uri-list` (and `text/plain`), a drag icon of the
+  thumbnails, copy/move/ask actions.
+- iced 0.14's winit backend doesn't do Wayland drag and drop out of the box, so **F0 picks a
+  route** before F2: (a) libcosmic's iced fork, which has Wayland DnD through sctk, used only in
+  `hecate-files`; (b) our own data-device code on winit's Wayland connection, beside winit (the
+  pointer serial for `start_drag` is the catch); (c) a patch to winit/iced upstream. The bar: a
+  file dragged from `hecate-files` into Zen and Dolphin, and from Dolphin in, on headless hecate
+  and on David's PC. If only (a) works, David decides whether a second iced is acceptable for
+  one app (decision after F0).
+
+**Reusing yazi.** yazi is MIT, and its crates (`yazi-fs`, `yazi-shared`, `yazi-scheduler`,
+`yazi-config`, ...) are published, but they are internal crates versioned with yazi (26.x) with
+no stable API, and some pull the TUI stack. F0 checks whether `yazi-fs` and `yazi-scheduler`
+build without ratatui and do what we need; if yes, they are pinned and wrapped; if not, the logic
+is ported with credit. Either way the keymap format is yazi's.
+
+**Lua plugins: deferred.** yazi's plugins are written against its TUI (`ui.*` widgets, the `cx`
+context, `ya.*` with terminal previews). Running them in a GUI means emulating a terminal UI
+API, and most popular plugins are previewers we draw natively anyway. Deferred until after
+Wave 4; if David wants it, a later task can host "functional" plugins only (entry and fetcher
+plugins through `mlua` with a small `ya` subset), never the UI ones (open question 3).
+
+**As the portal's file chooser** (`hecate-files --portal`, F3): the same browser with a bottom
+row: file name field (save), the filters as a select, the portal's `choices` as toggles and
+selects, and Open/Save; Enter chooses, Escape cancels, overwrite asks. Directory mode picks
+folders. It opens as a dialog child of the app's window (xdg-foreign), starts in
+`current_folder` or the last folder for that app, and returns through the portal. Places: XDG
+folders, GTK bookmarks, mounted drives from part 5.
+
+### 9. "The screencast program" (open question 1)
+
+Read as **one place for everything the capture path does**, `hecate-cast`, a panel in the shell
+(an app window if it grows):
+
+- **record**: start a recording of a screen, window or region with audio choices; the replay
+  buffer switch;
+- **who is capturing now**: every live capture from the compositor's `capture-sessions` event and
+  every portal ScreenCast session, with "stop" (privacy control);
+- **library**: recent recordings and screenshots with thumbnails, open, show in files, delete;
+- optional: **stream** to an RTMP URL (Twitch, YouTube) with the same pipeline (`rtmp2sink`), if
+  open question 1 says so.
+
+The other readings, casting the screen to a TV (Chromecast, Miracast) or a full OBS-like
+studio, are out of this plan unless David picks them.
+
+## Design references
+
+- The haiiro shell mockups canvas: https://claude.ai/artifact/JhLjPHf6N7PTanp8mfus2t. D0 adds a
+  "**Portal and services**" row: file manager (browse, preview, tasks, help), file chooser (open,
+  save, folder), clipboard panel (desktop and pad), drives toast and devices list, LUKS dialog,
+  displays page, recorder bar state and `hecate-cast`, share picker with live previews, portal
+  dialogs (access, global shortcuts, background app, wallpaper, open with), capture indicator.
+- The haiiro design system (tokens in `theme/haiiro.nix`, the kit's parts in hecate's
+  `haiiro-iced` gallery). New kit parts D0 is expected to need: a tree/column list with
+  selection, a path crumb, a progress row for tasks, a monitor-layout canvas.
+- Mockup scripts go in [`hecate-portal/mockup-src/`](hecate-portal/mockup-src/).
+
+## Tasks
+
+Same way of working as the native shell: a central branch `feat/portal-services` in every repo a
+wave touches (hecate from `master`, cakeos and hecate-greetd from `main`), task branches
+`portal/<short-description>` (never `claude/...` or a bare task id), merged into the central
+branch with `--no-ff` a wave at a time after `nix flake check` passes and the wave's review has no
+open blocking finding. One draft PR per repo for the central branch. Each task edits only the
+paths it owns plus its README row. Hand-backs go to `docs/plans/hecate-portal/handbacks/<id>.md`,
+reviews to `reviews/<id>.md`, measurements to `results/`, decisions to `decisions.md` the day
+they are made. Screenshots go to project files `hecate-portal/<id>/`, not git. Every UI task ships
+screenshots from the headless harness (hecate headless + lavapipe), and every task that can be
+tested headless is.
+
+**Reviews** (X0 to X4, X9) are fresh agents that wrote none of the code, change nothing, and mark
+each finding blocking or not; fixes go back to the owning task. David gets three lines per review.
+
+Paths are in hecate unless marked cakeos.
+
+| ID | Task | Owns | Needs | Model | Effort | Why this model |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Wave 0** | | | | | | |
+| P0 | **Capture spike**: an `ext-image-copy-capture` client feeding a PipeWire stream (dmabuf + shm), consumed by `gst pipewiresrc`, OBS and Zen on headless hecate; hidden-window frames, cursor sessions, modifiers; numbers: CPU per 1080p60 stream, frame latency | `spike/capture/` (deleted after) | — | Opus | high | Unknowns across protocol, compositor and PipeWire |
+| F0 | **File manager spike**: an iced window on hecate with drag and drop in and out by routes (a), (b), (c); `yazi-fs`/`yazi-scheduler` without the TUI; listing 100k files; one image and one text preview | `spike/files/` (deleted after) | — | Opus | high | Decides the riskiest route of the plan |
+| D0 | **Design boards** for every new surface (list under Design references), desktop and pad where the part has a pad layout | `docs/plans/hecate-portal/mockup-src/` (cakeos), the canvas | — | **Fable** | high | Visual fidelity; the one Fable task |
+| H0 | **David's PC script**: dmabuf formats/modifiers per output, `vainfo` encoders, a `dbus-monitor` log of the portal calls while he uses Zen, Discord, OBS and Steam, what happens on plugging a USB stick (polkit asks or not) | `docs/plans/hecate-portal/h0/` (cakeos) | — | Sonnet | medium | A script and a short report |
+| X0 | **Wave 0 review**: rerun P0's and F0's measurements, check the DnD claim on a second client, D0 against the design system | none | P0, F0, D0 | Opus | high | Independent check before the routes are fixed |
+| **Decision**: David approves the boards and the DnD route | | | | | | |
+| **Wave 1** | | | | | | |
+| P1a | **Compositor capture work** (part 2): P0's fixes, frames for hidden windows, captures under lock, `capture-sessions` IPC event and stop | `crates/hecate/src/handlers/image_copy_capture.rs`, `protocols/screencopy.rs`, capture arms in `crates/hecate/src/ipc` | P0 | Opus | high | Compositor rendering and a privacy rule |
+| P1b | **Compositor glue**: client-registered binds with press/release events (for GlobalShortcuts), `notify-activity` action, the output state file and profiles | `crates/hecate/src/config/`, bind and idle arms in `crates/hecate/src/ipc`, `crates/hecate/src/input` (binds) | — | Opus | high | Input and config in the compositor; must not leak keys |
+| C1 | **`hecate-capture`** library + CLI (part 2) | `crates/hecate-capture/` | P0 | Opus | high | Shared by four users; PipeWire negotiation |
+| P2 | **Portal skeleton** + Settings, Inhibit (portal side), Notification, AppChooser, Access; `hecate.portal`, D-Bus + systemd files, portals.conf, Nix | `crates/hecate-portal/` (core + those interfaces), `resources/hecate-portals.conf`, `nix/portal.nix` | — | Opus | high | The D-Bus contract every later portal task hangs on |
+| F1 | **Files core**: listing, sorting, filters, tasks and progress, trash, openers, mime, keymap (yazi format), config; the yazi crates or ports per F0 | `crates/hecate-files/src/core/` | F0 | Sonnet | high | Well-specified logic with tests |
+| S1 | **Clipboard and udisks services** (parts 4 and 5, no UI) with fixtures | `crates/hecate-shell/src/services/{clipboard,udisks}` | — | Sonnet | high | Two D-Bus/Wayland services, clear specs |
+| X1 | **Wave 1 review**: capture under lock, bind registration can't see other keys, portal object paths and request lifetimes, clipboard secrets, udisks never mounts while locked | none | P1a to S1 | Opus | high | Security-relevant foundations |
+| **Wave 2** | | | | | | |
+| P3 | **ScreenCast + Screenshot portals**, restore tokens, share picker with live previews, capture dot in the bar, xdpw removed | `crates/hecate-portal/src/{screencast,screenshot}`, `crates/hecate-shell/src/panels/share`, bar capture arm | C1, P1a, P2 | Opus | high | The most used portal; picker + PipeWire |
+| P4 | **GlobalShortcuts, Background, Wallpaper portals** + their dialogs and the Settings › shortcuts page | `crates/hecate-portal/src/{global_shortcuts,background,wallpaper}`, `crates/hecate-shell/src/panels/portal/`, settings page | P1b, P2 | Opus | medium | Assembly on P1b's contract |
+| F2 | **File manager UI**: columns, previews, mouse, tabs, tasks view, help, DnD by F0's route, `hecate-files` binary and desktop entry | `crates/hecate-files/src/{ui,preview,dnd}` | F1, D0 | Opus | high | Large UI, keyboard model, DnD |
+| S2 | **Clipboard panel, drives UI** (toast, devices list, LUKS dialog), launcher clipboard mode on the new service, pad layouts | `crates/hecate-shell/src/panels/{clipboard,devices}`, launcher clipboard arm | S1, D0 | Sonnet | high | Repeats existing panel patterns |
+| S3 | **Idle and lock rules** (part 3): pad activity, logind idle inhibitors, Game Mode, portal Inhibit, capture holds screen off, `lock.beforeSleep`, `idle.lockedScreenOff`, the session menu's inhibitor list | `crates/hecate-shell/src/services/idle*`, `crates/hecate-shell/src/panels/lock/{idle,sleep}.rs`, session menu arm | P1b, P2 | Opus | high | Rules with security edges (never sleep unlocked) |
+| X2 | **Wave 2 review**: a window shared from a hidden workspace keeps updating, restore tokens can't be replayed by another app, shortcut dialog can't be spoofed, each idle rule row tested, clipboard panel shows no secrets | none | P3 to S3 | Opus | high | Privacy and lock rules |
+| **Wave 3** | | | | | | |
+| F3 | **FileChooser portal** on `hecate-files --portal` (part 8) | `crates/hecate-portal/src/file_chooser`, `crates/hecate-files/src/portal` | F2, P2 | Opus | high | Spec details (filters, choices, xdg-foreign) |
+| C2 | **`hecate-record`** + recorder service + Settings › recording, `record.sh` removed, replay buffer if David wants it | `crates/hecate-record/`, `crates/hecate-shell/src/services/recorder`, `scripts/videos/` | C1 | Opus | high | GStreamer, VA-API, audio mixing |
+| C3 | **`hecate-cast`** (part 9, per open question 1) | `crates/hecate-shell/src/panels/cast` | C2, P3 | Sonnet | high | Assembly on C2 and P3 |
+| S4 | **Display management** (part 7): Settings › displays, apply + revert, profiles; hecate-greetd sync reads the state file | `crates/hecate-shell/src/panels/settings/displays.rs`, hecate-greetd sync arm | P1b | Opus | high | Layout editor and a revert that must always work |
+| P5 | *(optional, open question 10)* **RemoteDesktop + InputCapture**: EIS in hecate, the two portals | `crates/hecate/src/eis/`, `crates/hecate-portal/src/{remote_desktop,input_capture}` | P2, P3 | Opus | high | Input injection into the compositor |
+| X3 | **Wave 3 review**: file chooser against GTK's and KDE's test apps (filters, choices, save overwrite), recordings play back with audio in sync, display revert after a bad mode, cast panel lists every live capture | none | F3, C2, C3, S4 (P5) | Opus | high | User-visible behaviour, many specs |
+| **Wave 4** | | | | | | |
+| T1 | **VM test** `vm-portal-services`: each portal through the `ashpd` client, a screen cast consumed and counted, a file picked by keys, DnD between `hecate-files` and a test client, clipboard copy/paste/secret skip, a udisks loop device mounted and ejected, a recording that plays, a display profile on a second virtual output; budgets below | `nix/tests/portal*` | all | Opus | high | Integration |
+| T2 | **cakeos wiring**: hecate desktop takes the new portal config, udisks2, `defaultApps.fileManager` per open question 2, drops cliphist/wf-recorder/xdpw from the closure; every preset still evaluates | cakeos `modules/desktops/hecate/` | T1 | Sonnet | medium | Plumbing with checks |
+| T3 | **Docs**: hecate `docs/portal.md`, `docs/files.md`, `docs/shell.md` sections, cakeos CLAUDE.md | docs | T1 | Haiku | low | Text only |
+| X9 | **Final review**: everything merged against this plan, open findings from X0 to X3, CakeOS evaluates for every preset, no xdpw/cliphist/wf-recorder left in the hecate closure | none | all | Opus | xhigh | Independent read |
+
+Fable is used once (D0). Haiku only for docs (T3). Agent type is general-purpose throughout.
+
+**Parallelism.** Wave 0's four tasks run at once. In Wave 1, P1a/C1 (capture) and P1b, P2, F1,
+S1 are independent. In Wave 2, P3 needs C1+P1a+P2; the rest can start as their needs merge.
+
+## Budgets (checked in T1 and on David's PC)
+
+| Measure | Pass |
+| --- | --- |
+| Portal request to picker on screen | ≤ 150 ms |
+| ScreenCast 1080p60 output, dmabuf | ≤ 5% of one core in `hecate-capture` on David's PC; no dropped frames at 60 |
+| Window cast while its workspace is hidden | keeps the window's frame rate |
+| Screenshot (non-interactive, one 1440p output) to URI | ≤ 200 ms |
+| File manager: open a folder of 10k files | first rows ≤ 100 ms, full list ≤ 1 s; key to frame ≤ 16 ms |
+| Preview of a 24 MP JPEG | ≤ 300 ms, never blocks keys |
+| Clipboard panel open | ≤ 100 ms with 200 entries |
+| Display apply + revert | revert fires after 15 s with no answer, every time |
+| Idle | `portal`, `hecate-files` and `hecate-record` (stopped) draw nothing and wake up never at idle |
+
+## Risks
+
+- **Wayland DnD out of iced** may need a fork or a patch we carry; F0 exists to find out first.
+- **yazi's crates** are internal and change with each yazi release: pin them or port, never track
+  them loosely.
+- **PipeWire + dmabuf** negotiation differs per consumer (OBS, Chromium, Firefox, Discord). P0
+  and H0 test the real ones; shm stays as the fallback.
+- **Two dialogs at once** (portal request while another is open, or the lock comes up): the
+  shell queues portal dialogs and never shows one over the lock.
+- **Scope**: this is about the size of Waves 2 and 3 of the native shell together. The waves are
+  ordered so each one leaves a working desktop (GTK and xdpw keep serving until replaced).
+
+## Open questions for David
+
+1. **"The screencast program"**: is it (a) the capture control panel described in part 9
+   (record, who is capturing, library), (b) that plus live streaming to Twitch/YouTube, or
+   (c) casting the screen to a TV (Chromecast/Miracast)? The plan assumes (a).
+2. **File manager**: name (`hecate-files` is a placeholder) and whether it becomes the default
+   file manager instead of yazi in kitty (yazi and Dolphin stay installed either way).
+3. **yazi Lua plugins**: deferred (recommended), or a later task for functional plugins only?
+4. **DnD route** (after F0): if only libcosmic's iced fork works, is a second iced build for
+   `hecate-files` acceptable, or should we patch upstream iced/winit and carry it?
+5. **Idle**: does Game Mode hold off lock and screen off (plan: yes, suspend still runs)? Does
+   playing audio alone hold idle (plan: no)? Does a running screen cast or recording keep the
+   screen on (plan: yes, but it may still lock)?
+6. **Clipboard**: keep images? 200 entries / 7 days as defaults? Import the current cliphist
+   history once, or start empty (plan: start empty)?
+7. **Drives**: mount automatically (plan) or ask first? Open the folder on mount (plan: no, the
+   toast has "Open")?
+8. **Recording**: do you want the replay buffer ("save the last 30 s")? Default codec AV1 on the
+   RX 7600 or H.264 for compatibility (plan: H.264 in MP4, AV1 a setting)?
+9. **Displays**: do runtime changes from Settings win over the outputs set in Nix (plan: yes,
+   the Nix values are defaults until you change them in Settings)? Is mirroring needed?
+10. **RemoteDesktop / InputCapture** (EIS in hecate): in this plan (P5) or later?
+11. **Colour scheme**: is haiiro dark only, so the Settings portal always says "prefer dark"?
+12. **Portal UI without the shell**: refuse (plan) or fall back to GTK's dialogs?
+
+## Checklist
+
+- [ ] David approves the plan
+- [ ] P0 capture spike
+- [ ] F0 file manager spike
+- [ ] D0 design boards
+- [ ] H0 David's PC script
+- [ ] X0 Wave 0 review, DnD route and boards decided
+- [ ] P1a compositor capture work
+- [ ] P1b compositor binds, activity, output state
+- [ ] C1 hecate-capture
+- [ ] P2 portal skeleton + simple interfaces
+- [ ] F1 files core
+- [ ] S1 clipboard and udisks services
+- [ ] X1 Wave 1 review
+- [ ] P3 ScreenCast + Screenshot
+- [ ] P4 GlobalShortcuts, Background, Wallpaper
+- [ ] F2 file manager UI
+- [ ] S2 clipboard panel and drives UI
+- [ ] S3 idle and lock rules
+- [ ] X2 Wave 2 review
+- [ ] F3 FileChooser portal
+- [ ] C2 hecate-record
+- [ ] C3 hecate-cast
+- [ ] S4 display management
+- [ ] P5 RemoteDesktop + InputCapture (optional)
+- [ ] X3 Wave 3 review
+- [ ] T1 VM test
+- [ ] T2 cakeos wiring
+- [ ] T3 docs
+- [ ] X9 final review

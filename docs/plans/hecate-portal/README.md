@@ -1,0 +1,62 @@
+# Portal and system services: progress
+
+Plan: [../hecate-portal.md](../hecate-portal.md). This folder is the record of how it goes, kept
+in git so every change has a commit.
+
+| File | What goes in it |
+| --- | --- |
+| `README.md` (this file) | one row per task: state, branch, PR, hand-back |
+| [`decisions.md`](decisions.md) | David's decisions, newest last, with the date |
+| `handbacks/<task-id>.md` | what a task built, how it was checked, what it leaves open ([template](handbacks/TEMPLATE.md)) |
+| `reviews/<review-id>.md` | a review's findings, blocking or not, and their fixes ([template](reviews/TEMPLATE.md)) |
+| `results/` | measurements and reports (P0, F0, H0, T1 budgets) |
+| `mockup-src/` | the scripts that draw D0's boards |
+
+## Rules
+
+- **States**: `not started`, `in progress`, `handed back`, `in review`, `merged`, `dropped`
+  (say why in the hand-back or the decisions log).
+- A task updates its own row when it starts (state, branch), when it hands back (state, PR,
+  hand-back link) and when it merges. The row is the only place a task edits outside the
+  paths it owns.
+- A wave merges into `feat/portal-services` only when its review has no open blocking finding.
+- Screenshots are not committed: they go to the project files (`hecate-portal/<task-id>/`) and
+  the hand-back lists them.
+- Commits: author and committer `Kex1016 <cakes@haiiro.moe>`, one conventional-commit subject
+  line, no body, no trailers. Branches: descriptive (`portal/<what>`, `feat/portal-services`),
+  never `claude/...` or a bare task id.
+
+## Status
+
+Nothing starts until David approves the plan. P5 runs only if David says so (open question 10).
+
+| Task | Wave | What | State | Branch | PR | Hand-back / review |
+| --- | --- | --- | --- | --- | --- | --- |
+| P0 | 0 | Capture spike | not started | | | |
+| F0 | 0 | File manager spike (DnD route, yazi crates) | not started | | | |
+| D0 | 0 | Design boards | not started | | | |
+| H0 | 0 | David's PC script | not started | | | |
+| X0 | 0 | Wave 0 review | not started | | | |
+| P1a | 1 | Compositor capture work | not started | | | |
+| P1b | 1 | Compositor binds, activity, output state | not started | | | |
+| C1 | 1 | hecate-capture library | not started | | | |
+| P2 | 1 | Portal skeleton + Settings, Inhibit, Notification, AppChooser, Access | not started | | | |
+| F1 | 1 | Files core | not started | | | |
+| S1 | 1 | Clipboard and udisks services | not started | | | |
+| X1 | 1 | Wave 1 review | not started | | | |
+| P3 | 2 | ScreenCast + Screenshot portals, live share picker | not started | | | |
+| P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | not started | | | |
+| F2 | 2 | File manager UI | not started | | | |
+| S2 | 2 | Clipboard panel, drives UI | not started | | | |
+| S3 | 2 | Idle and lock rules | not started | | | |
+| X2 | 2 | Wave 2 review | not started | | | |
+| F3 | 3 | FileChooser portal | not started | | | |
+| C2 | 3 | hecate-record | not started | | | |
+| C3 | 3 | hecate-cast | not started | | | |
+| S4 | 3 | Display management | not started | | | |
+| P5 | 3 | RemoteDesktop + InputCapture (optional) | not started | | | |
+| X3 | 3 | Wave 3 review | not started | | | |
+| T1 | 4 | VM test | not started | | | |
+| T2 | 4 | cakeos wiring | not started | | | |
+| T3 | 4 | Docs | not started | | | |
+| X9 | 4 | Final review | not started | | | |
