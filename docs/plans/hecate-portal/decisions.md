@@ -21,3 +21,8 @@ the same commit when it moves the plan.
 - The viewer and the text editor are embeddable widgets (E1, V2) with apps around them (E2,
   V3), so the file manager previews images and media with the viewer and text with the editor
   (read-only, open question 19). The editor has syntax highlighting.
+- The embedded editor in the file manager's preview is read-only (open question 19).
+- The file manager replaces Dolphin for David, so it must be polished, but it is not a Dolphin
+  clone: it feels like yazi. Part 8 was rewritten around that: yazi decides the feel, Dolphin's
+  capabilities are the checklist (a parity table), and F1/F2 were split into F1a/F1b/F2a/F2b with
+  a Dolphin-replacement review (XF) and a trial on David's PC (H1) before it becomes the default.

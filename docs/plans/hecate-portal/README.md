@@ -9,7 +9,7 @@ in git so every change has a commit.
 | [`decisions.md`](decisions.md) | David's decisions, newest last, with the date |
 | `handbacks/<task-id>.md` | what a task built, how it was checked, what it leaves open ([template](handbacks/TEMPLATE.md)) |
 | `reviews/<review-id>.md` | a review's findings, blocking or not, and their fixes ([template](reviews/TEMPLATE.md)) |
-| `results/` | measurements and reports (P0, F0, V0, H0, T1 budgets) |
+| `results/` | measurements and reports (P0, F0, V0, H0, H1, T1 budgets) |
 | `mockup-src/` | the scripts that draw D0's boards |
 
 ## Rules
@@ -42,7 +42,8 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | P1b | 1 | Compositor binds, activity, output state | not started | | | |
 | C1 | 1 | hecate-capture library | not started | | | |
 | P2 | 1 | Portal skeleton + Settings, Inhibit, Notification, AppChooser, Access | not started | | | |
-| F1 | 1 | Files core | not started | | | |
+| F1a | 1 | Files engine (VFS, tasks, undo, trash, clipboard) | not started | | | |
+| F1b | 1 | Files model (keys, openers, places, search, tags, git) | not started | | | |
 | S1 | 1 | Clipboard and udisks services | not started | | | |
 | V1 | 1 | hecate-preview + hecate-mpv crates | not started | | | |
 | M1 | 1 | hecate-sysinfo + monitor helper | not started | | | |
@@ -52,10 +53,11 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | V2 | 2 | Viewer widget (embeddable) | not started | | | |
 | P3 | 2 | ScreenCast + Screenshot portals, live share picker | not started | | | |
 | P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | not started | | | |
-| F2 | 2 | File manager UI | not started | | | |
+| F2a | 2 | File manager browser | not started | | | |
 | S2 | 2 | Clipboard panel, drives UI | not started | | | |
 | S3 | 2 | Idle and lock rules | not started | | | |
 | X2 | 2 | Wave 2 review | not started | | | |
+| F2b | 3 | File manager integration and finish | not started | | | |
 | F3 | 3 | FileChooser portal | not started | | | |
 | C2 | 3 | hecate-record | not started | | | |
 | C3 | 3 | hecate-cast | not started | | | |
@@ -67,6 +69,8 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | V3 | 3 | Image and media viewer app | not started | | | |
 | X3 | 3 | Wave 3 review | not started | | | |
 | X4 | 3 | Apps review | not started | | | |
+| XF | 3 | Dolphin-replacement review | not started | | | |
+| H1 | 3 | David's file manager trial | not started | | | |
 | T1 | 4 | VM test | not started | | | |
 | T2 | 4 | cakeos wiring | not started | | | |
 | T3 | 4 | Docs | not started | | | |
