@@ -66,7 +66,7 @@ Added the same day, as tasks in this plan (part 10):
   show well) that share the file manager's keys and
   preview code, a btop-like process monitor (`hecate-top`) on the shell's meters, and the
   network and Bluetooth pages of the settings app (`hecate-net`), all usable from the pad.
-- About **37 tasks in five waves** (0 to 4), each wave followed by a review, then a final review.
+- About **39 tasks in five waves** (0 to 4), each wave followed by a review, then a final review.
   Wave 0 is three spikes, the design boards and a script for David's PC.
 
 ## What hecate has today (master `417f4e9`, 2026-12-11)
@@ -332,8 +332,10 @@ delete, trash with the freedesktop spec, extract), conflict prompts, symlink han
 content (`file`/`xdg-mime`), openers by mime with `defaultApps`, bookmarks/marks, zoxide,
 fd/rg search, "cd on quit" for `hecate-files --chooser-file` (yazi's flag, for shells).
 
-**Previews, native**: text with syntax highlighting (`syntect`), images (the `image` crate;
-dithered to haiiro or in colour, a setting), video frames (`ffmpegthumbnailer`), PDF first page
+**Previews, native**: text through the **embedded editor** (part 10a, read-only, with the
+editor's syntax highlighting), images, video and audio through the **embedded viewer** (part
+10d: stills native, dithered to haiiro or in colour, a setting; video and audio as a poster or
+cover that plays on a key), video frames for thumbnails (`ffmpegthumbnailer`), PDF first page
 (`pdftoppm`), archives (listing), fonts (a sample), audio tags and cover, folders, JSON/TOML
 pretty. Thumbnails follow the freedesktop thumbnail cache, so Dolphin and GTK share them. All
 off the UI thread, cancelled when focus moves.
@@ -399,9 +401,18 @@ growing its own copy:
 | `crates/hecate-keys` | yazi's `keymap.toml` format: parser, sections, chords, the help list; unknown commands listed, not fatal | `hecate-files`, the editor, the viewer, the process monitor | F1 |
 | `crates/hecate-preview` | mime by content, the freedesktop thumbnail cache (moved out of the shell's `services/images/thumbs.rs`, which then uses it), `syntect` highlighting, image decode and EXIF, folder listing for galleries | `hecate-files` previews, the viewer's gallery, the editor's highlighting, the shell | V1 |
 | `crates/hecate-mpv` | an iced widget hosting libmpv (route picked by V0), with a small command/property API and events | the viewer; `hecate-files` video preview if V0's numbers allow it | V1 |
+| `crates/hecate-edit` (library) | the **editor widget**: buffer, syntax highlighting, find, selection, a read-only mode for previews and the edit mode with modal keys; the `hecate-edit` binary wraps it | `hecate-edit`, `hecate-files`' text preview, the file chooser's preview | E1 |
+| `crates/hecate-view` (library) | the **viewer widget**: one file shown by the right path (native still or `hecate-mpv`), zoom/pan/rotate, a preview mode (no chrome, play on a key), info; the `hecate-view` binary wraps it | `hecate-view`, `hecate-files`' media preview, the file chooser's preview | V2 |
 | `crates/hecate-sysinfo` | the sampler behind the bar's ☼ window (`panels/bar/resources.rs`) and the meters widgets (`panels/widgets/sampler.rs`), grown to processes and GPUs; both shell call sites move to it | the shell, the process monitor | M1 |
 
 #### 10a. Text editor (`hecate-edit`)
+
+**Two layers** (David, 2026-12-11: the editor must be embeddable): an **editor widget** in
+`crates/hecate-edit`'s library (E1) that any iced app can place, and the **app** around it (E2).
+The file manager's text preview is that widget in **read-only mode**: scroll, find, select and
+copy, the same highlighting, no cursor edits and no save; `e` opens the file in the app (open
+question 19 asks whether the pane may switch to editing in place). The file chooser's preview
+uses it too.
 
 **What it is.** A small editor for config files and quick edits, not an IDE: CakeVim (nvf) stays
 the editor for real work. Opens from the file manager (`e`, and the `textEditor` role if David
@@ -417,9 +428,15 @@ leaves). Tabs as in the file manager (`t`, `1`-`9`). Plain typing editors can se
 
 **Capabilities.**
 
-- iced 0.14's `text_editor` (cosmic-text) with highlighting from `hecate-preview`'s `syntect`
-  set (TOML, Nix, JSON, YAML, INI, shell, Rust, Lua, Markdown, KDL, `.desktop`, systemd units);
-  line numbers, current line, soft wrap toggle, whitespace marks, indent from `.editorconfig`;
+- **syntax highlighting** in both modes (widget): iced 0.14's `text_editor` (cosmic-text) with a
+  highlighter on `hecate-preview`'s `syntect` grammars (TOML, Nix, JSON, YAML, INI, shell, Rust,
+  Lua, Python, Markdown, KDL, CSS, `.desktop`, systemd units, diff, logs, and every grammar
+  syntect ships), detected by name, mime and shebang, with a manual override; the colour theme
+  is made from the haiiro tokens (`theme/haiiro.nix`), so code looks the same in the editor,
+  the preview pane and the file chooser. Highlighting runs incrementally per changed line and
+  off the UI thread for big files, so typing never waits on it. Search matches, the selection,
+  the current line and matching brackets are highlighted too;
+- line numbers, soft wrap toggle, whitespace marks, indent from `.editorconfig`;
 - find and replace (regex), go to line, multiple files in tabs, an unsaved-changes guard;
 - **checks on save** for the formats where it is cheap: TOML, JSON and YAML parse in process, Nix
   through `nix-instantiate --parse`, hecate's own `config.toml` through `hecate validate` (which
@@ -506,6 +523,14 @@ file chooser can then use.
 
 #### 10d. Image and media viewer (`hecate-view`)
 
+**Two layers** (David, 2026-12-11: the viewer must be embeddable): a **viewer widget** in
+`crates/hecate-view`'s library (V2) that shows one file by the right path, and the **app**
+around it (V3: gallery, media controls, MPRIS). The file manager's image, video and audio
+preview is that widget in **preview mode**: no chrome, fit to the pane, stills drawn natively
+right away; a video shows a poster frame and an audio file its cover and tags, and either plays
+in the pane on a key (`p`), stopping when focus moves. So the file manager and the viewer show
+every file the same way, from the same code.
+
 **What it is.** One viewer for images, video and audio, with **two render paths** (David,
 2026-12-11: the viewer should not draw everything with mpv):
 
@@ -541,16 +566,16 @@ render API into an iced image (lavapipe VMs, slow but safe).
 - **Video and audio**: play/pause, seek bar with thumbnails, chapters, tracks (audio, subtitles),
   speed, volume, a-b loop, screenshot (to the screenshots folder); audio files show cover art
   and tags, a folder plays as a playlist; MPRIS so the shell's media panel controls it (libmpv
-  doesn't publish MPRIS by itself; V2 adds it, or loads `mpv-mpris` as a script).
+  doesn't publish MPRIS by itself; V3 adds it, or loads `mpv-mpris` as a script).
 - Hardware decoding through VA-API (`hwdec=vaapi`, checked by H0) with software fallback.
 - Pad: everything (previous/next on the bumpers, zoom on the triggers, play/pause on A).
 
-**Sharing with the file manager.** Both use `hecate-preview` for thumbnails, mime and metadata.
-The native still path is the same code as the file manager's image preview, so the two show an
-image the same way. The file manager's preview pane stays still images (fast, many files); its "open" on an image,
-video or audio file starts the viewer in gallery mode on that folder, and the viewer's
-"show in files" opens the file manager there. If V0 shows `hecate-mpv` starts fast enough
-(budget below), F2 may use it for a playing preview of the focused video.
+**Sharing with the file manager.** The file manager embeds the viewer widget for its preview
+(above), and both use `hecate-preview` for thumbnails, mime and metadata. Moving the focus
+through a folder never starts mpv: only `p` on a video or audio file does, and one mpv instance
+is reused for the pane. "Open" on a media file starts the viewer app in gallery mode on that
+folder, and the viewer's "show in files" opens the file manager there. An mpv view inside a
+pane that scrolls, resizes and gets clipped is part of what V0 tests.
 
 ## Design references
 
@@ -594,7 +619,7 @@ Paths are in hecate unless marked cakeos.
 | F0 | **File manager spike**: an iced window on hecate with drag and drop in and out by routes (a), (b), (c); `yazi-fs`/`yazi-scheduler` without the TUI; listing 100k files; one image and one text preview | `spike/files/` (deleted after) | — | Opus | high | Decides the riskiest route of the plan |
 | D0 | **Design boards** for every new surface (list under Design references), desktop and pad where the part has a pad layout | `docs/plans/hecate-portal/mockup-src/` (cakeos), the canvas | — | **Fable** | high | Visual fidelity; the one Fable task |
 | H0 | **David's PC script**: dmabuf formats/modifiers per output, `vainfo` encoders, a `dbus-monitor` log of the portal calls while he uses Zen, Discord, OBS and Steam, what happens on plugging a USB stick (polkit asks or not), `mpv --hwdec=vaapi` on a 4K HEVC and an AV1 file, amdgpu `gpu_metrics` and DRM fdinfo keys, which Wi-Fi/Bluetooth chips and whether a passkey device pairs today | `docs/plans/hecate-portal/h0/` (cakeos) | — | Sonnet | medium | A script and a short report |
-| V0 | **libmpv-in-iced spike** (part 10d): libmpv's render API on a subsurface of an iced window, versus a dmabuf into a wgpu texture, versus mpv's software render; an animated WebP, a 4K video and a resize storm on headless hecate (lavapipe) and on David's PC; numbers: time to first frame, CPU at 4K60, frame sync while resizing | `spike/mpv/` (deleted after) | — | Opus | high | Picks the viewer's embedding route; subsurface sync with iced is the unknown |
+| V0 | **libmpv-in-iced spike** (part 10d): libmpv's render API on a subsurface of an iced window, versus a dmabuf into a wgpu texture, versus mpv's software render; an animated WebP, a 4K video, a resize storm, and an mpv view embedded in a sub-rectangle that moves and is clipped (the file manager's preview pane) on headless hecate (lavapipe) and on David's PC; numbers: time to first frame, CPU at 4K60, frame sync while resizing | `spike/mpv/` (deleted after) | — | Opus | high | Picks the viewer's embedding route; subsurface sync with iced is the unknown |
 | X0 | **Wave 0 review**: rerun P0's, F0's and V0's measurements, check the DnD claim on a second client, D0 against the design system | none | P0, F0, V0, D0 | Opus | high | Independent check before the routes are fixed |
 | **Decision**: David approves the boards, the DnD route and the mpv route | | | | | | |
 | **Wave 1** | | | | | | |
@@ -611,22 +636,24 @@ Paths are in hecate unless marked cakeos.
 | **Wave 2** | | | | | | |
 | P3 | **ScreenCast + Screenshot portals**, restore tokens, share picker with live previews, capture dot in the bar, xdpw removed | `crates/hecate-portal/src/{screencast,screenshot}`, `crates/hecate-shell/src/panels/share`, bar capture arm | C1, P1a, P2 | Opus | high | The most used portal; picker + PipeWire |
 | P4 | **GlobalShortcuts, Background, Wallpaper portals** + their dialogs and the Settings › shortcuts page | `crates/hecate-portal/src/{global_shortcuts,background,wallpaper}`, `crates/hecate-shell/src/panels/portal/`, settings page | P1b, P2 | Opus | medium | Assembly on P1b's contract |
-| F2 | **File manager UI**: columns, previews (through `hecate-preview`), mouse, tabs, tasks view, help, DnD by F0's route, `hecate-files` binary and desktop entry; media files open in the viewer | `crates/hecate-files/src/{ui,preview,dnd}` | F1, V1, D0 | Opus | high | Large UI, keyboard model, DnD |
+| E1 | **Editor widget** (part 10a): embeddable `hecate-edit` library, read-only (preview) and edit modes, syntax highlighting with the haiiro theme, find, selection, modal keys from `hecate-keys`, large-file handling | `crates/hecate-edit/src/widget/`, `crates/hecate-edit/src/lib.rs` | F1, V1 | Opus | high | Text editing correctness; every text preview hangs on it |
+| V2 | **Viewer widget** (part 10d): embeddable `hecate-view` library, native still path and `hecate-mpv` path chosen per file, zoom/pan/rotate, preview mode (poster/cover, play on a key, one reused mpv), info | `crates/hecate-view/src/widget/`, `crates/hecate-view/src/lib.rs` | V1 | Opus | high | Two render paths behind one widget, embedded in other apps |
+| F2 | **File manager UI**: columns, previews (the editor and viewer widgets, `hecate-preview` for the rest), mouse, tabs, tasks view, help, DnD by F0's route, `hecate-files` binary and desktop entry; media files open in the viewer | `crates/hecate-files/src/{ui,preview,dnd}` | F1, V1, E1, V2, D0 (starts on the columns before E1 and V2 merge) | Opus | high | Large UI, keyboard model, DnD |
 | S2 | **Clipboard panel, drives UI** (toast, devices list, LUKS dialog), launcher clipboard mode on the new service, pad layouts | `crates/hecate-shell/src/panels/{clipboard,devices}`, launcher clipboard arm | S1, D0 | Sonnet | high | Repeats existing panel patterns |
 | S3 | **Idle and lock rules** (part 3): pad activity, logind idle inhibitors, Game Mode, portal Inhibit, capture holds screen off, `lock.beforeSleep`, `idle.lockedScreenOff`, the session menu's inhibitor list | `crates/hecate-shell/src/services/idle*`, `crates/hecate-shell/src/panels/lock/{idle,sleep}.rs`, session menu arm | P1b, P2 | Opus | high | Rules with security edges (never sleep unlocked) |
-| X2 | **Wave 2 review**: a window shared from a hidden workspace keeps updating, restore tokens can't be replayed by another app, shortcut dialog can't be spoofed, each idle rule row tested, clipboard panel shows no secrets | none | P3 to S3 | Opus | high | Privacy and lock rules |
+| X2 | **Wave 2 review**: a window shared from a hidden workspace keeps updating, restore tokens can't be replayed by another app, shortcut dialog can't be spoofed, each idle rule row tested, clipboard panel shows no secrets, the editor widget's read-only mode can't write, the preview pane never starts mpv until asked | none | P3 to S3, E1, V2 | Opus | high | Privacy and lock rules |
 | **Wave 3** | | | | | | |
 | F3 | **FileChooser portal** on `hecate-files --portal` (part 8) | `crates/hecate-portal/src/file_chooser`, `crates/hecate-files/src/portal` | F2, P2 | Opus | high | Spec details (filters, choices, xdg-foreign) |
 | C2 | **`hecate-record`** + recorder service + Settings › recording, `record.sh` removed, replay buffer if David wants it | `crates/hecate-record/`, `crates/hecate-shell/src/services/recorder`, `scripts/videos/` | C1 | Opus | high | GStreamer, VA-API, audio mixing |
 | C3 | **`hecate-cast`** (part 9, per open question 1) | `crates/hecate-shell/src/panels/cast` | C2, P3 | Sonnet | high | Assembly on C2 and P3 |
 | S4 | **Display management** (part 7): Settings › displays, apply + revert, profiles; hecate-greetd sync reads the state file | `crates/hecate-shell/src/panels/settings/displays.rs`, hecate-greetd sync arm | P1b | Opus | high | Layout editor and a revert that must always work |
 | P5 | *(optional, open question 10)* **RemoteDesktop + InputCapture**: EIS in hecate, the two portals | `crates/hecate/src/eis/`, `crates/hecate-portal/src/{remote_desktop,input_capture}` | P2, P3 | Opus | high | Input injection into the compositor |
-| E1 | **Text editor** (part 10a): modal keys from `hecate-keys`, highlighting, find/replace, checks on save, Nix-store read-only bar, `hecate-edit-helper` for root files (if open question 14 keeps it), tabs, desktop entry, pad reading layout | `crates/hecate-edit/` | F1, V1, D0 | Opus | high | Text editing correctness and a privileged save path |
+| E2 | **Text editor app** (part 10a) on E1's widget: tabs, `:` commands, find/replace, checks on save, Nix-store read-only bar, `hecate-edit-helper` for root files (if open question 14 keeps it), desktop entry, pad reading layout | `crates/hecate-edit/src/{app,helper}`, `crates/hecate-edit/src/main.rs` | E1, D0 | Opus | high | A privileged save path |
 | M2 | **Process monitor UI** (part 10b): overview, processes list/tree, details, signals and priority through the helper, Game Mode view (opens with Game Mode, page in the pad shell menu), desktop entry | `crates/hecate-top/src/`, pad shell menu arm | M1, D0 | Sonnet | high | Repeats panel and meter patterns on M1's data |
 | W2 | **Settings › network and bluetooth** (part 10c) + the pad's **on-screen keyboard** in haiiro-iced, "Network" desktop entry, `settings open network` | `crates/hecate-shell/src/panels/settings/{network,bluetooth}.rs`, `crates/haiiro-iced/src/pad/keyboard.rs` | W1, D0 | Opus | high | Large pages plus a new kit part every pad text field will use |
-| V2 | **Viewer** (part 10d): single, gallery, video/audio views; stills on the native path, video/audio/animated/HDR on `hecate-mpv`, the per-file path choice, `hecate-keys` keys, VA-API hwdec, MPRIS, pad layout, desktop entry and mime list | `crates/hecate-view/` | V1, D0 | Opus | high | Media UI on a new embedding |
+| V3 | **Viewer app** (part 10d) on V2's widget: single, gallery, video/audio controls, the per-file path toggle, `hecate-keys` keys, VA-API hwdec, MPRIS, pad layout, desktop entry and mime list | `crates/hecate-view/src/{app,gallery,media}`, `crates/hecate-view/src/main.rs` | V2, D0 | Opus | high | Media UI on V2's embedding |
 | X3 | **Wave 3 review**: file chooser against GTK's and KDE's test apps (filters, choices, save overwrite), recordings play back with audio in sync, display revert after a bad mode, cast panel lists every live capture | none | F3, C2, C3, S4 (P5) | Opus | high | User-visible behaviour, many specs |
-| X4 | **Apps review**: editor saves (checks, root helper, Nix files read-only), monitor numbers against `top`/`radeontop`, kill/priority refused where they should be, Wi-Fi/VPN/pairing flows incl. a passkey device, on-screen keyboard from the pad, viewer stills/video/audio and the shared keys behave like the file manager's | none | E1, M2, W2, V2 | Opus | high | Four apps, one independent read |
+| X4 | **Apps review**: editor app saves (checks, root helper, Nix files read-only), monitor numbers against `top`/`radeontop`, kill/priority refused where they should be, Wi-Fi/VPN/pairing flows incl. a passkey device, on-screen keyboard from the pad, viewer stills/video/audio and the shared keys behave like the file manager's | none | E2, M2, W2, V3 | Opus | high | Four apps, one independent read |
 | **Wave 4** | | | | | | |
 | T1 | **VM test** `vm-portal-services`: each portal through the `ashpd` client, a screen cast consumed and counted, a file picked by keys, DnD between `hecate-files` and a test client, clipboard copy/paste/secret skip, a udisks loop device mounted and ejected, a recording that plays, a display profile on a second virtual output; the apps: a TOML edited and saved by keys, a test process found and killed in the monitor, a Wi-Fi network joined on `mac80211_hwsim` and a device paired on `btvirt`, a PNG (native path, no mpv started) and a short video (mpv software render) opened in the viewer; budgets below | `nix/tests/portal*` | all | Opus | high | Integration |
 | T2 | **cakeos wiring**: hecate desktop takes the new portal config, udisks2, `defaultApps.fileManager` per open question 2, `textEditor`/`imageViewer`/`videoPlayer`/`audioPlayer` per open questions 14 and 17, NM's openvpn plugin, drops cliphist/wf-recorder/xdpw from the closure; every preset still evaluates | cakeos `modules/desktops/hecate/` | T1 | Sonnet | medium | Plumbing with checks |
@@ -637,7 +664,8 @@ Fable is used once (D0). Haiku only for docs (T3). Agent type is general-purpose
 
 **Parallelism.** Wave 0's five tasks run at once. In Wave 1, P1a/C1 (capture) and P1b, P2, F1,
 S1, V1, M1, W1 are independent. In Wave 2, P3 needs C1+P1a+P2; the rest can start as their needs
-merge. In Wave 3 the apps (E1, M2, W2, V2) are independent of each other and of F3 to S4, and
+merge; E1 and V2 (the embeddable widgets) come early in Wave 2 because F2's previews use them,
+and F2 starts on its columns meanwhile. In Wave 3 the apps (E2, M2, W2, V3) are independent of each other and of F3 to S4, and
 X4 reviews them apart from X3, so they can merge on their own.
 
 ## Budgets (checked in T1 and on David's PC)
@@ -652,7 +680,8 @@ X4 reviews them apart from X3, so they can merge on their own.
 | Preview of a 24 MP JPEG | ≤ 300 ms, never blocks keys |
 | Clipboard panel open | ≤ 100 ms with 200 entries |
 | Display apply + revert | revert fires after 15 s with no answer, every time |
-| Editor | open a 1 MB TOML to first frame ≤ 150 ms; key to frame ≤ 16 ms |
+| Editor | open a 1 MB TOML to first frame ≤ 150 ms, highlighted ≤ 300 ms; key to frame ≤ 16 ms; a 10k-line file stays at 60 fps while typing |
+| Previews (embedded) | text preview of a 1 MB file highlighted ≤ 100 ms for the visible part; image preview ≤ 100 ms for a 12 MP JPEG at pane size; moving focus never starts mpv |
 | Process monitor | ≤ 2% of one core at a 1 s interval with 500 processes; the bar and widgets sample once between them, not twice |
 | Viewer | a still on screen ≤ 150 ms from launch (warm) without starting mpv; next/previous in a gallery ≤ 50 ms; 4K60 HEVC with `hwdec=vaapi` without dropped frames on David's PC; resizing never shows a frame of the wrong size |
 | Network / Bluetooth | page open ≤ 100 ms; a pairing prompt shows ≤ 200 ms after BlueZ asks |
@@ -718,6 +747,8 @@ X4 reviews them apart from X3, so they can merge on their own.
     file (plan: only on request)?
 18. **Pad text entry**: an on-screen keyboard in the kit (plan), or rely on Steam's keyboard
     (only while Steam runs)? Layout: QWERTY plus the layouts in `cakeos.keyboardLayouts`?
+19. **Embedded editor in the file manager**: read-only (plan: scroll, find, select and copy; `e`
+    opens the editor app), or may the pane switch to editing in place with a key?
 
 ## Checklist
 
@@ -740,6 +771,8 @@ X4 reviews them apart from X3, so they can merge on their own.
 - [ ] X1 Wave 1 review
 - [ ] P3 ScreenCast + Screenshot
 - [ ] P4 GlobalShortcuts, Background, Wallpaper
+- [ ] E1 editor widget
+- [ ] V2 viewer widget
 - [ ] F2 file manager UI
 - [ ] S2 clipboard panel and drives UI
 - [ ] S3 idle and lock rules
@@ -749,10 +782,10 @@ X4 reviews them apart from X3, so they can merge on their own.
 - [ ] C3 hecate-cast
 - [ ] S4 display management
 - [ ] P5 RemoteDesktop + InputCapture (optional)
-- [ ] E1 text editor
+- [ ] E2 text editor app
 - [ ] M2 process monitor UI
 - [ ] W2 network and Bluetooth pages + pad keyboard
-- [ ] V2 viewer
+- [ ] V3 viewer app
 - [ ] X3 Wave 3 review
 - [ ] X4 apps review
 - [ ] T1 VM test

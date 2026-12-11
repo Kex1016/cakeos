@@ -18,3 +18,6 @@ the same commit when it moves the plan.
 - The viewer may use libmpv ("Image viewer can use mpv after all"), but "should not draw
   everything with mpv": stills are drawn natively in iced; libmpv draws video, audio, animated
   and HDR images, and formats the native decoder can't read.
+- The viewer and the text editor are embeddable widgets (E1, V2) with apps around them (E2,
+  V3), so the file manager previews images and media with the viewer and text with the editor
+  (read-only, open question 19). The editor has syntax highlighting.

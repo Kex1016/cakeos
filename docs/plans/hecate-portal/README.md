@@ -48,6 +48,8 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | M1 | 1 | hecate-sysinfo + monitor helper | not started | | | |
 | W1 | 1 | Network and Bluetooth services (pairing agent, VPN) | not started | | | |
 | X1 | 1 | Wave 1 review | not started | | | |
+| E1 | 2 | Editor widget (embeddable, read-only + edit) | not started | | | |
+| V2 | 2 | Viewer widget (embeddable) | not started | | | |
 | P3 | 2 | ScreenCast + Screenshot portals, live share picker | not started | | | |
 | P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | not started | | | |
 | F2 | 2 | File manager UI | not started | | | |
@@ -59,10 +61,10 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | C3 | 3 | hecate-cast | not started | | | |
 | S4 | 3 | Display management | not started | | | |
 | P5 | 3 | RemoteDesktop + InputCapture (optional) | not started | | | |
-| E1 | 3 | Text editor | not started | | | |
+| E2 | 3 | Text editor app | not started | | | |
 | M2 | 3 | Process monitor UI | not started | | | |
 | W2 | 3 | Settings › network and bluetooth, pad keyboard | not started | | | |
-| V2 | 3 | Image and media viewer | not started | | | |
+| V3 | 3 | Image and media viewer app | not started | | | |
 | X3 | 3 | Wave 3 review | not started | | | |
 | X4 | 3 | Apps review | not started | | | |
 | T1 | 4 | VM test | not started | | | |
