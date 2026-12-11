@@ -188,8 +188,9 @@ import everything unconditionally and let the install-time choice decide.
 - `modules/home/apps/affinity.nix` — Affinity v3 under Wine (`pkgs.affinity-v3`, from the
   `affinity-nix` input's overlay in `flake.nix`), off unless `cakeos.affinity.enable = true`
   (declared in `modules/cakeos/affinity.nix`, which also adds upstream's cache.forall.systems
-  substituter for their patched Wine; set it by hand in `gen/<config>.nix`, the installer
-  doesn't ask)
+  substituter; set it by hand in `gen/<config>.nix`, the installer doesn't ask). The overlay
+  builds against our nixpkgs, so upstream's cache rarely has our patched Wine; the
+  flake-update `affinity` job builds it and pushes it to Attic (`.github/cache/affinity.sh`)
 - `modules/home/shell/` — nushell + ssh. Nushell is the default login shell
   (`users.defaultUserShell` in `system.nix`, listed in `environment.shells` so the display
   manager lists the user)
@@ -383,6 +384,9 @@ build/install-time tooling that must run before nushell is on the target.
   it to the Attic cache (`.github/cache/build.sh`; `unfree.nix` + `push-list.py` leave out
   non-redistributable packages and what only they bring in). `desktops` runs on every
   trigger, lock change or not, and skips a preset whose system is already in the cache. The
+  `affinity` job builds Affinity's patched Wine (no preset turns Affinity on) and pushes an
+  allowlist of its free parts; Affinity itself and every Wine prefix layer (Microsoft
+  runtimes inside) stay out. The `commit` job waits for it without needing it to pass. The
   `commit` job (`commit.sh`) commits the lock only after every preset was pushed, then the
   `appliance` job runs. The whole workflow is one concurrency group.
 - The cache's URL and public key are in `modules/cakeos/cakeos-cache.json`, read by
