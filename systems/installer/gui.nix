@@ -1,9 +1,10 @@
-# The graphical installer: gui/ (Quickshell) in cage, in haiiro. Its parts are
-# hecate's haiiro kit, copied in from the hecate input rather than kept twice, and
-# it is set in the same bundled fonts. It drives the same backend as
+# The graphical installer: gui/ (an iced app, cakeos-installer) in cage, in haiiro. Its parts
+# are hecate's haiiro-iced kit, copied in from the hecate input at build time rather than kept
+# twice, and it is set in that input's haiiro fonts. It drives the same backend as
 # install-tui.sh, which is still there as the fallback and behind "text installer".
 { pkgs, inputs, ... }:
 let
+  inherit (pkgs) lib;
   hecate = inputs.hecate;
 
   # IBM VGA 8x16, Jacquard 24 and the Unifont fallback, with their fontconfig order.
@@ -11,23 +12,61 @@ let
     hecate.packages.${pkgs.stdenv.hostPlatform.system}.haiiro-fonts
       or (pkgs.callPackage "${hecate}/nix/fonts.nix" { });
 
-  # gui/ imports the kit as qs.modules.common.widgets.haiiro, so it goes where
-  # the shell keeps it. gui/modules/common/Appearance.qml stands in for the
-  # shell's token source.
-  gui = pkgs.runCommand "cakeos-installer-gui" { } ''
-    cp -r ${./gui} $out
+  # gui/Cargo.toml finds the kit at kit/haiiro-iced, inside its own workspace (the kit takes
+  # its version and edition from there). A local kit/ or target/ is left out.
+  src = pkgs.runCommand "cakeos-installer-src" { } ''
+    cp -r ${
+      builtins.path {
+        name = "cakeos-installer-gui";
+        path = ./gui;
+        filter =
+          path: _:
+          !builtins.elem (baseNameOf path) [
+            "kit"
+            "target"
+          ];
+      }
+    } $out
     chmod -R u+w $out
-    mkdir -p $out/modules/common/widgets
-    cp -r ${hecate}/shell/end4-pC/modules/common/widgets/haiiro $out/modules/common/widgets/haiiro
-    chmod -R u+w $out/modules/common/widgets/haiiro
-    rm -f $out/modules/common/widgets/haiiro/Gallery.qml
+    mkdir -p $out/kit
+    cp -r ${hecate}/crates/haiiro-iced $out/kit/haiiro-iced
   '';
+
+  # Loaded with dlopen at run time: wgpu's Vulkan and EGL backends, the Wayland client and
+  # xkbcommon. Kept in the RPATH, as hecate-shell does.
+  dlopenLibs = with pkgs; [
+    wayland
+    libxkbcommon
+    libGL
+    vulkan-loader
+  ];
+
+  installer = pkgs.rustPlatform.buildRustPackage {
+    pname = "cakeos-installer";
+    version = "1.0.0";
+    inherit src;
+    cargoLock.lockFile = ./gui/Cargo.lock;
+    buildInputs = dlopenLibs;
+    # Where the kit finds its faces when nothing in the environment says.
+    HAIIRO_FONTS_DIR = "${haiiroFonts}";
+    # The fixup phase shrinks RPATHs to what's linked; the dlopen libraries must stay.
+    dontPatchELF = true;
+    postInstall = ''
+      patchelf --add-rpath ${lib.makeLibraryPath dlopenLibs} $out/bin/cakeos-installer
+    '';
+    meta = {
+      description = "The graphical CakeOS installer, in haiiro";
+      license = lib.licenses.gpl3Plus;
+      mainProgram = "cakeos-installer";
+      platforms = lib.platforms.linux;
+    };
+  };
 
   launcher = pkgs.writeShellApplication {
     name = "cake-install-gui";
     runtimeInputs = [
       pkgs.cage
-      pkgs.quickshell
+      installer
       pkgs.coreutils
     ];
     text = ''
@@ -39,10 +78,9 @@ let
       export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
       mkdir -p "$XDG_RUNTIME_DIR"
       chmod 700 "$XDG_RUNTIME_DIR"
-      export QT_QPA_PLATFORM=wayland
 
       gui() {
-        cage -s -d -m last -- quickshell --no-duplicate -p ${gui}/shell.qml >> /var/log/cake-installer-gui.log 2>&1
+        cage -s -d -m last -- cakeos-installer >> /var/log/cake-installer-gui.log 2>&1
       }
 
       # tty1 can log in before the GPU driver has loaded.
@@ -62,10 +100,10 @@ let
       if has_drm; then
         start=$(date +%s)
         gui || status=$?
-        # No usable GL (a VM without virgl, an unsupported GPU): draw in software.
+        # No usable GPU (a VM without virgl, an unsupported card): draw in software.
         if [ "$status" -ne 0 ] && [ ! -e "$run/next" ] && [ $(( $(date +%s) - start )) -lt 15 ]; then
           status=0
-          WLR_RENDERER=pixman QT_QUICK_BACKEND=software gui || status=$?
+          WLR_RENDERER=pixman ICED_BACKEND=tiny-skia gui || status=$?
         fi
       else
         status=1

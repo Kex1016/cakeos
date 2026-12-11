@@ -1,0 +1,16 @@
+steam: /nix/store/ii4w9mqgl1cyxfvlmzh6f2v4x8z2xzgf-steam-1.0.0.87-bwrap
+FHS root: /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs
+total 36
+lrwxrwxrwx 3 root root 114 1970 jan    1 jupiter-biosupdate -> /nix/store/25wdfrhrw2gvcrppjjp73vpwbq61fh41-hecate-steam-fhs-helpers/bin/steamos-polkit-helpers/jupiter-biosupdate
+lrwxrwxrwx 3 root root 116 1970 jan    1 jupiter-dock-updater -> /nix/store/25wdfrhrw2gvcrppjjp73vpwbq61fh41-hecate-steam-fhs-helpers/bin/steamos-polkit-helpers/jupiter-dock-updater
+lrwxrwxrwx 3 root root 115 1970 jan    1 steamos-enable-sshd -> /nix/store/25wdfrhrw2gvcrppjjp73vpwbq61fh41-hecate-steam-fhs-helpers/bin/steamos-polkit-helpers/steamos-enable-sshd
+lrwxrwxrwx 3 root root 124 1970 jan    1 steamos-factory-reset-config -> /nix/store/25wdfrhrw2gvcrppjjp73vpwbq61fh41-hecate-steam-fhs-helpers/bin/steamos-polkit-helpers/steamos-factory-reset-config
+lrwxrwxrwx 3 root root 117 1970 jan    1 steamos-format-sdcard -> /nix/store/25wdfrhrw2gvcrppjjp73vpwbq61fh41-hecate-steam-fhs-helpers/bin/steamos-polkit-helpers/steamos-format-sdcard
+lrwxrwxrwx 3 root root 122 1970 jan    1 steamos-reboot-to-recovery -> /nix/store/25wdfrhrw2gvcrppjjp73vpwbq61fh41-hecate-steam-fhs-helpers/bin/steamos-polkit-helpers/steamos-reboot-to-recovery
+lrwxrwxrwx 3 root root 116 1970 jan    1 steamos-set-hostname -> /nix/store/25wdfrhrw2gvcrppjjp73vpwbq61fh41-hecate-steam-fhs-helpers/bin/steamos-polkit-helpers/steamos-set-hostname
+lrwxrwxrwx 3 root root 116 1970 jan    1 steamos-set-timezone -> /nix/store/25wdfrhrw2gvcrppjjp73vpwbq61fh41-hecate-steam-fhs-helpers/bin/steamos-polkit-helpers/steamos-set-timezone
+lrwxrwxrwx 3 root root 110 1970 jan    1 steamos-update -> /nix/store/25wdfrhrw2gvcrppjjp73vpwbq61fh41-hecate-steam-fhs-helpers/bin/steamos-polkit-helpers/steamos-update
+[hecate-steam] jupiter-biosupdate --check-only: no Steam Deck firmware on this machine, nothing to update
+jupiter-biosupdate exit 0 (expect 0)
+[hecate-steam] jupiter-dock-updater --check-only: no Steam Deck firmware on this machine, nothing to update
+jupiter-dock-updater exit 0 (expect 0)

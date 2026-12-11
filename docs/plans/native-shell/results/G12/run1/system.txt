@@ -1,0 +1,300 @@
+kernel: 7.3.6-cachyos
+
+{"node": "/dev/input/event0", "id": 0, "name": "Power Button", "phys": "PNP0C0C/button/input0", "uniq": "", "bus": 25, "vendor": 0, "product": 1, "version": 0, "sysfs": "/sys/devices/platform/PNP0C0C:00/input/input0", "parent": "/sys/devices/platform/PNP0C0C:00/input", "driver": "", "gamepad": false}
+  keys: KEY_0x74 KEY_0x8f
+  abs: 
+{"node": "/dev/input/event1", "id": 1, "name": "Power Button", "phys": "LNXPWRBN/button/input0", "uniq": "", "bus": 25, "vendor": 0, "product": 1, "version": 0, "sysfs": "/sys/devices/platform/LNXPWRBN:00/input/input1", "parent": "/sys/devices/platform/LNXPWRBN:00/input", "driver": "", "gamepad": false}
+  keys: KEY_0x74 KEY_0x8f
+  abs: 
+{"node": "/dev/input/event2", "id": 2, "name": "HDA ATI HDMI HDMI/DP,pcm=3", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input8", "parent": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event3", "id": 3, "name": "HDA ATI HDMI HDMI/DP,pcm=7", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input9", "parent": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event4", "id": 4, "name": "HDA ATI HDMI HDMI/DP,pcm=8", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input10", "parent": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event5", "id": 5, "name": "HDA ATI HDMI HDMI/DP,pcm=9", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input11", "parent": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event6", "id": 6, "name": "HD-Audio Generic HDMI/DP,pcm=3", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input2", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event7", "id": 7, "name": "HD-Audio Generic HDMI/DP,pcm=7", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input3", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event8", "id": 8, "name": "HD-Audio Generic HDMI/DP,pcm=8", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input4", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event9", "id": 9, "name": "HD-Audio Generic HDMI/DP,pcm=9", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input5", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event10", "id": 10, "name": "HD-Audio Generic HDMI/DP,pcm=10", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input6", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event11", "id": 11, "name": "HD-Audio Generic HDMI/DP,pcm=11", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2/input7", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.1/sound/card2", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event12", "id": 12, "name": "Eee PC WMI hotkeys", "phys": "eeepc-wmi/input0", "uniq": "", "bus": 25, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/platform/eeepc-wmi/input/input12", "parent": "/sys/devices/platform/eeepc-wmi/input", "driver": "", "gamepad": false}
+  keys: KEY_0x1 KEY_0x71 KEY_0x72 KEY_0x73 KEY_0x8b KEY_0x94 KEY_0x98 KEY_0xab KEY_0xac KEY_0xb8 KEY_0xb9 KEY_0xd4 KEY_0xe0 KEY_0xe1 KEY_0xe3 KEY_0xee KEY_0xf0 KEY_0x1af KEY_0x212 KEY_0x215 KEY_0x216 KEY_0x217 KEY_0x218 KEY_0x219 KEY_0x21a
+  abs: 
+{"node": "/dev/input/event13", "id": 13, "name": "HD-Audio Generic Rear Mic", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3/input13", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event14", "id": 14, "name": "HD-Audio Generic Front Mic", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3/input14", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event15", "id": 15, "name": "HD-Audio Generic Line", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3/input15", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event16", "id": 16, "name": "HD-Audio Generic Line Out", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3/input16", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event17", "id": 17, "name": "HD-Audio Generic Front Headphone", "phys": "ALSA", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3/input17", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.6/sound/card3", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event18", "id": 18, "name": "USB Condenser Microphone", "phys": "usb-0000:04:00.0-7/input3", "uniq": "", "bus": 3, "vendor": 3190, "product": 5911, "version": 256, "sysfs": "/sys/devices/pci0000:00/0000:00:02.1/0000:04:00.0/usb1/1-7/1-7:1.3/0003:0C76:1717.000A/input/input31", "parent": "/sys/devices/pci0000:00/0000:00:02.1/0000:04:00.0/usb1/1-7/1-7:1.3/0003:0C76:1717.000A/input", "driver": "", "gamepad": false}
+  keys: KEY_0x71 KEY_0x72 KEY_0x73 KEY_0xa3 KEY_0xa4 KEY_0xa5 KEY_0xa6
+  abs: 
+{"node": "/dev/input/event19", "id": 19, "name": "HP SIMGOT GEW1", "phys": "usb-0000:0b:00.3-2.1/input3", "uniq": "0123456789AB", "bus": 3, "vendor": 12806, "product": 1944, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.1/3-2.1:1.3/0003:3206:0798.0003/input/input19", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.1/3-2.1:1.3/0003:3206:0798.0003/input", "driver": "", "gamepad": false}
+  keys: 
+  abs: 
+{"node": "/dev/input/event20", "id": 20, "name": "HP SIMGOT GEW1 Consumer Control", "phys": "usb-0000:0b:00.3-2.1/input3", "uniq": "0123456789AB", "bus": 3, "vendor": 12806, "product": 1944, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.1/3-2.1:1.3/0003:3206:0798.0003/input/input20", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.1/3-2.1:1.3/0003:3206:0798.0003/input", "driver": "", "gamepad": false}
+  keys: KEY_0x71 KEY_0x72 KEY_0x73 KEY_0xa3 KEY_0xa4 KEY_0xa5 KEY_0xa6
+  abs: 
+{"node": "/dev/input/event21", "id": 21, "name": "QKM1", "phys": "usb-0000:0b:00.3-2.4/input0", "uniq": "", "bus": 3, "vendor": 9354, "product": 65345, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.4/3-2.4:1.0/0003:248A:FF41.0038/input/input180", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.4/3-2.4:1.0/0003:248A:FF41.0038/input", "driver": "", "gamepad": false}
+  keys: BTN_LEFT BTN_RIGHT BTN_MIDDLE BTN_SIDE BTN_EXTRA
+  abs: 
+{"node": "/dev/input/event22", "id": 22, "name": "QKM1  Keyboard", "phys": "usb-0000:0b:00.3-2.4/input2", "uniq": "", "bus": 3, "vendor": 9354, "product": 65345, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.4/3-2.4:1.2/0003:248A:FF41.003A/input/input181", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.4/3-2.4:1.2/0003:248A:FF41.003A/input", "driver": "", "gamepad": false}
+  keys: KEY_0x1 KEY_0x2 KEY_0x3 KEY_0x4 KEY_0x5 KEY_0x6 KEY_0x7 KEY_0x8 KEY_0x9 KEY_0xa KEY_0xb KEY_0xc KEY_0xd KEY_0xe KEY_0xf KEY_0x10 KEY_0x11 KEY_0x12 KEY_0x13 KEY_0x14 KEY_0x15 KEY_0x16 KEY_0x17 KEY_0x18 KEY_0x19 KEY_0x1a KEY_0x1b KEY_0x1c KEY_0x1d KEY_0x1e KEY_0x1f KEY_0x20 KEY_0x21 KEY_0x22 KEY_0x23 KEY_0x24 KEY_0x25 KEY_0x26 KEY_0x27 KEY_0x28 KEY_0x29 KEY_0x2a KEY_0x2b KEY_0x2c KEY_0x2d KEY_0x2e KEY_0x2f KEY_0x30 KEY_0x31 KEY_0x32 KEY_0x33 KEY_0x34 KEY_0x35 KEY_0x36 KEY_0x37 KEY_0x38 KEY_0x39 KEY_0x3a KEY_0x3b KEY_0x3c KEY_0x3d KEY_0x3e KEY_0x3f KEY_0x40 KEY_0x41 KEY_0x42 KEY_0x43 KEY_0x44 KEY_0x45 KEY_0x46 KEY_0x47 KEY_0x48 KEY_0x49 KEY_0x4a KEY_0x4b KEY_0x4c KEY_0x4d KEY_0x4e KEY_0x4f KEY_0x50 KEY_0x51 KEY_0x52 KEY_0x53 KEY_0x55 KEY_0x56 KEY_0x57 KEY_0x58 KEY_0x59 KEY_0x5a KEY_0x5b KEY_0x5c KEY_0x5d KEY_0x5e KEY_0x5f KEY_0x60 KEY_0x61 KEY_0x62 KEY_0x63 KEY_0x64 KEY_0x66 KEY_0x67 KEY_0x68 KEY_0x69 KEY_0x6a KEY_0x6b KEY_0x6c KEY_0x6d KEY_0x6e KEY_0x6f KEY_0x71 KEY_0x72 KEY_0x73 KEY_0x74 KEY_0x75 KEY_0x77 KEY_0x78 KEY_0x79 KEY_0x7a KEY_0x7b KEY_0x7c KEY_0x7d KEY_0x7e KEY_0x7f KEY_0x80 KEY_0x81 KEY_0x82 KEY_0x83 KEY_0x84 KEY_0x85 KEY_0x86 KEY_0x87 KEY_0x88 KEY_0x89 KEY_0x8a KEY_0x8b KEY_0x8c KEY_0x8e KEY_0x8f KEY_0x90 KEY_0x96 KEY_0x98 KEY_0x9b KEY_0x9c KEY_0x9e KEY_0x9f KEY_0xa1 KEY_0xa3 KEY_0xa4 KEY_0xa5 KEY_0xa6 KEY_0xa7 KEY_0xa8 KEY_0xa9 KEY_0xab KEY_0xac KEY_0xad KEY_0xae KEY_0xb0 KEY_0xb1 KEY_0xb2 KEY_0xb3 KEY_0xb4 KEY_0xb5 KEY_0xb6 KEY_0xb7 KEY_0xb8 KEY_0xb9 KEY_0xba KEY_0xbb KEY_0xbc KEY_0xbd KEY_0xbe KEY_0xbf KEY_0xc0 KEY_0xc1 KEY_0xc2 KEY_0xcc KEY_0xce KEY_0xcf KEY_0xd0 KEY_0xd1 KEY_0xd2 KEY_0xd4 KEY_0xd8 KEY_0xd9 KEY_0xdb KEY_0xdf KEY_0xe0 KEY_0xe1 KEY_0xe4 KEY_0xe5 KEY_0xe6 KEY_0xe7 KEY_0xe8 KEY_0xe9 KEY_0xea KEY_0xeb KEY_0xf0 KEY_0xf1 KEY_0xf4 BTN_0 KEY_0x161 KEY_0x162 KEY_0x166 KEY_0x16a KEY_0x16e KEY_0x172 KEY_0x174 KEY_0x176 KEY_0x177 KEY_0x178 KEY_0x179 KEY_0x17a KEY_0x17b KEY_0x17c KEY_0x17d KEY_0x17f KEY_0x180 KEY_0x182 KEY_0x183 KEY_0x185 KEY_0x188 KEY_0x189 KEY_0x18c KEY_0x18d KEY_0x18e KEY_0x18f KEY_0x190 KEY_0x191 KEY_0x192 KEY_0x193 KEY_0x195 KEY_0x197 KEY_0x198 KEY_0x199 KEY_0x19a KEY_0x19c KEY_0x1a0 KEY_0x1a1 KEY_0x1a2 KEY_0x1a3 KEY_0x1a4 KEY_0x1a5 KEY_0x1a6 KEY_0x1a7 KEY_0x1a8 KEY_0x1a9 KEY_0x1aa KEY_0x1ab KEY_0x1ac KEY_0x1ad KEY_0x1ae KEY_0x1af KEY_0x1b0 KEY_0x1b1 KEY_0x1b7 KEY_0x1ba KEY_0x240 KEY_0x241 KEY_0x242 KEY_0x243 KEY_0x244 KEY_0x245 KEY_0x246 KEY_0x247 KEY_0x248 KEY_0x249 KEY_0x24a KEY_0x24b KEY_0x24c KEY_0x24d KEY_0x250 KEY_0x251 KEY_0x254 KEY_0x255 KEY_0x256 KEY_0x260 KEY_0x261 KEY_0x262 KEY_0x263 KEY_0x264 KEY_0x265
+  abs: ABS_0x20
+{"node": "/dev/input/event23", "id": 23, "name": "RDMCTMZT Wireless 2.4G Dongle", "phys": "usb-0000:0b:00.3-2.2.2/input0", "uniq": "", "bus": 3, "vendor": 14000, "product": 12290, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.0/0003:36B0:3002.0007/input/input23", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.0/0003:36B0:3002.0007/input", "driver": "", "gamepad": false}
+  keys: KEY_0x1 KEY_0x2 KEY_0x3 KEY_0x4 KEY_0x5 KEY_0x6 KEY_0x7 KEY_0x8 KEY_0x9 KEY_0xa KEY_0xb KEY_0xc KEY_0xd KEY_0xe KEY_0xf KEY_0x10 KEY_0x11 KEY_0x12 KEY_0x13 KEY_0x14 KEY_0x15 KEY_0x16 KEY_0x17 KEY_0x18 KEY_0x19 KEY_0x1a KEY_0x1b KEY_0x1c KEY_0x1d KEY_0x1e KEY_0x1f KEY_0x20 KEY_0x21 KEY_0x22 KEY_0x23 KEY_0x24 KEY_0x25 KEY_0x26 KEY_0x27 KEY_0x28 KEY_0x29 KEY_0x2a KEY_0x2b KEY_0x2c KEY_0x2d KEY_0x2e KEY_0x2f KEY_0x30 KEY_0x31 KEY_0x32 KEY_0x33 KEY_0x34 KEY_0x35 KEY_0x36 KEY_0x37 KEY_0x38 KEY_0x39 KEY_0x3a KEY_0x3b KEY_0x3c KEY_0x3d KEY_0x3e KEY_0x3f KEY_0x40 KEY_0x41 KEY_0x42 KEY_0x43 KEY_0x44 KEY_0x45 KEY_0x46 KEY_0x47 KEY_0x48 KEY_0x49 KEY_0x4a KEY_0x4b KEY_0x4c KEY_0x4d KEY_0x4e KEY_0x4f KEY_0x50 KEY_0x51 KEY_0x52 KEY_0x53 KEY_0x55 KEY_0x56 KEY_0x57 KEY_0x58 KEY_0x59 KEY_0x5a KEY_0x5b KEY_0x5c KEY_0x5d KEY_0x5e KEY_0x5f KEY_0x60 KEY_0x61 KEY_0x62 KEY_0x63 KEY_0x64 KEY_0x66 KEY_0x67 KEY_0x68 KEY_0x69 KEY_0x6a KEY_0x6b KEY_0x6c KEY_0x6d KEY_0x6e KEY_0x6f KEY_0x71 KEY_0x72 KEY_0x73 KEY_0x74 KEY_0x75 KEY_0x77 KEY_0x79 KEY_0x7a KEY_0x7b KEY_0x7c KEY_0x7d KEY_0x7e KEY_0x7f KEY_0x80 KEY_0x81 KEY_0x82 KEY_0x83 KEY_0x84 KEY_0x85 KEY_0x86 KEY_0x87 KEY_0x88 KEY_0x89 KEY_0x8a KEY_0x8c KEY_0x8e KEY_0x96 KEY_0x98 KEY_0x9e KEY_0x9f KEY_0xa1 KEY_0xa3 KEY_0xa4 KEY_0xa5 KEY_0xa6 KEY_0xad KEY_0xb0 KEY_0xb1 KEY_0xb2 KEY_0xb3 KEY_0xb4 KEY_0xb7 KEY_0xb8 KEY_0xb9 KEY_0xba KEY_0xbb KEY_0xbc KEY_0xbd KEY_0xbe KEY_0xbf KEY_0xc0 KEY_0xc1 KEY_0xc2 KEY_0xf0
+  abs: 
+{"node": "/dev/input/event24", "id": 24, "name": "RDMCTMZT Wireless 2.4G Dongle Mouse", "phys": "usb-0000:0b:00.3-2.2.2/input2", "uniq": "", "bus": 3, "vendor": 14000, "product": 12290, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input/input24", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input", "driver": "", "gamepad": false}
+  keys: BTN_LEFT BTN_RIGHT BTN_MIDDLE BTN_SIDE BTN_EXTRA KEY_0x115 KEY_0x116 KEY_0x117
+  abs: 
+{"node": "/dev/input/event25", "id": 25, "name": "RDMCTMZT Wireless 2.4G Dongle System Control", "phys": "usb-0000:0b:00.3-2.2.2/input2", "uniq": "", "bus": 3, "vendor": 14000, "product": 12290, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input/input25", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input", "driver": "", "gamepad": false}
+  keys: KEY_0x67 KEY_0x69 KEY_0x6a KEY_0x6c KEY_0x74 KEY_0x8a KEY_0x8b KEY_0x8e KEY_0x8f KEY_0x94 KEY_0xae KEY_0xe3 KEY_0xf8 KEY_0x161 KEY_0x164 KEY_0x198 KEY_0x1b6 KEY_0x24e KEY_0x24f
+  abs: ABS_HAT0X ABS_HAT0Y ABS_0x28
+{"node": "/dev/input/event26", "id": 26, "name": "ydotoold virtual device", "phys": "", "uniq": "", "bus": 6, "vendor": 9011, "product": 26214, "version": 1, "sysfs": "/sys/devices/virtual/input/input29", "parent": "/sys/devices/virtual/input", "driver": "", "gamepad": true}
+  keys: KEY_0x1 KEY_0x2 KEY_0x3 KEY_0x4 KEY_0x5 KEY_0x6 KEY_0x7 KEY_0x8 KEY_0x9 KEY_0xa KEY_0xb KEY_0xc KEY_0xd KEY_0xe KEY_0xf KEY_0x10 KEY_0x11 KEY_0x12 KEY_0x13 KEY_0x14 KEY_0x15 KEY_0x16 KEY_0x17 KEY_0x18 KEY_0x19 KEY_0x1a KEY_0x1b KEY_0x1c KEY_0x1d KEY_0x1e KEY_0x1f KEY_0x20 KEY_0x21 KEY_0x22 KEY_0x23 KEY_0x24 KEY_0x25 KEY_0x26 KEY_0x27 KEY_0x28 KEY_0x29 KEY_0x2a KEY_0x2b KEY_0x2c KEY_0x2d KEY_0x2e KEY_0x2f KEY_0x30 KEY_0x31 KEY_0x32 KEY_0x33 KEY_0x34 KEY_0x35 KEY_0x36 KEY_0x37 KEY_0x38 KEY_0x39 KEY_0x3a KEY_0x3b KEY_0x3c KEY_0x3d KEY_0x3e KEY_0x3f KEY_0x40 KEY_0x41 KEY_0x42 KEY_0x43 KEY_0x44 KEY_0x45 KEY_0x46 KEY_0x47 KEY_0x48 KEY_0x49 KEY_0x4a KEY_0x4b KEY_0x4c KEY_0x4d KEY_0x4e KEY_0x4f KEY_0x50 KEY_0x51 KEY_0x52 KEY_0x53 KEY_0x55 KEY_0x56 KEY_0x57 KEY_0x58 KEY_0x59 KEY_0x5a KEY_0x5b KEY_0x5c KEY_0x5d KEY_0x5e KEY_0x5f KEY_0x60 KEY_0x61 KEY_0x62 KEY_0x63 KEY_0x64 KEY_0x65 KEY_0x66 KEY_0x67 KEY_0x68 KEY_0x69 KEY_0x6a KEY_0x6b KEY_0x6c KEY_0x6d KEY_0x6e KEY_0x6f KEY_0x70 KEY_0x71 KEY_0x72 KEY_0x73 KEY_0x74 KEY_0x75 KEY_0x76 KEY_0x77 KEY_0x78 KEY_0x79 KEY_0x7a KEY_0x7b KEY_0x7c KEY_0x7d KEY_0x7e KEY_0x7f KEY_0x80 KEY_0x81 KEY_0x82 KEY_0x83 KEY_0x84 KEY_0x85 KEY_0x86 KEY_0x87 KEY_0x88 KEY_0x89 KEY_0x8a KEY_0x8b KEY_0x8c KEY_0x8d KEY_0x8e KEY_0x8f KEY_0x90 KEY_0x91 KEY_0x92 KEY_0x93 KEY_0x94 KEY_0x95 KEY_0x96 KEY_0x97 KEY_0x98 KEY_0x99 KEY_0x9a KEY_0x9b KEY_0x9c KEY_0x9d KEY_0x9e KEY_0x9f KEY_0xa0 KEY_0xa1 KEY_0xa2 KEY_0xa3 KEY_0xa4 KEY_0xa5 KEY_0xa6 KEY_0xa7 KEY_0xa8 KEY_0xa9 KEY_0xaa KEY_0xab KEY_0xac KEY_0xad KEY_0xae KEY_0xaf KEY_0xb0 KEY_0xb1 KEY_0xb2 KEY_0xb3 KEY_0xb4 KEY_0xb5 KEY_0xb6 KEY_0xb7 KEY_0xb8 KEY_0xb9 KEY_0xba KEY_0xbb KEY_0xbc KEY_0xbd KEY_0xbe KEY_0xbf KEY_0xc0 KEY_0xc1 KEY_0xc2 KEY_0xc8 KEY_0xc9 KEY_0xca KEY_0xcb KEY_0xcc KEY_0xcd KEY_0xce KEY_0xcf KEY_0xd0 KEY_0xd1 KEY_0xd2 KEY_0xd3 KEY_0xd4 KEY_0xd5 KEY_0xd6 KEY_0xd7 KEY_0xd8 KEY_0xd9 KEY_0xda KEY_0xdb KEY_0xdc KEY_0xdd KEY_0xde KEY_0xdf KEY_0xe0 KEY_0xe1 KEY_0xe2 KEY_0xe3 KEY_0xe4 KEY_0xe5 KEY_0xe6 KEY_0xe7 KEY_0xe8 KEY_0xe9 KEY_0xea KEY_0xeb KEY_0xec KEY_0xed KEY_0xee KEY_0xef KEY_0xf0 KEY_0xf1 KEY_0xf2 KEY_0xf3 KEY_0xf4 KEY_0xf5 KEY_0xf6 KEY_0xf7 KEY_0xf8 BTN_0 BTN_1 BTN_2 BTN_3 BTN_4 BTN_5 BTN_6 BTN_7 BTN_8 BTN_9 BTN_LEFT BTN_RIGHT BTN_MIDDLE BTN_SIDE BTN_EXTRA KEY_0x115 KEY_0x116 KEY_0x117 BTN_TRIGGER BTN_THUMB BTN_THUMB2 BTN_TOP BTN_TOP2 BTN_PINKIE BTN_BASE BTN_BASE2 BTN_BASE3 BTN_BASE4 BTN_BASE5 BTN_BASE6 BTN_DEAD BTN_SOUTH BTN_EAST BTN_C BTN_NORTH BTN_WEST BTN_Z BTN_TL BTN_TR BTN_TL2 BTN_TR2 BTN_SELECT BTN_START BTN_MODE BTN_THUMBL BTN_THUMBR KEY_0x140 KEY_0x141 KEY_0x142 KEY_0x143 KEY_0x144 KEY_0x145 KEY_0x146 KEY_0x147 KEY_0x148 KEY_0x14a KEY_0x14b KEY_0x14c KEY_0x14d KEY_0x14e KEY_0x14f KEY_0x150 KEY_0x151 KEY_0x160 KEY_0x161 KEY_0x162 KEY_0x163 KEY_0x164 KEY_0x165 KEY_0x166 KEY_0x167 KEY_0x168 KEY_0x169 KEY_0x16a KEY_0x16b KEY_0x16c KEY_0x16d KEY_0x16e KEY_0x16f KEY_0x170 KEY_0x171 KEY_0x172 KEY_0x173 KEY_0x174 KEY_0x175 KEY_0x176 KEY_0x177 KEY_0x178 KEY_0x179 KEY_0x17a KEY_0x17b KEY_0x17c KEY_0x17d KEY_0x17e KEY_0x17f KEY_0x180 KEY_0x181 KEY_0x182 KEY_0x183 KEY_0x184 KEY_0x185 KEY_0x186 KEY_0x187 KEY_0x188 KEY_0x189 KEY_0x18a KEY_0x18b KEY_0x18c KEY_0x18d KEY_0x18e KEY_0x18f KEY_0x190 KEY_0x191 KEY_0x192 KEY_0x193 KEY_0x194 KEY_0x195 KEY_0x196 KEY_0x197 KEY_0x198 KEY_0x199 KEY_0x19a KEY_0x19b KEY_0x19c KEY_0x19d KEY_0x19e KEY_0x19f KEY_0x1a0 KEY_0x1a1 KEY_0x1a2 KEY_0x1a3 KEY_0x1a4 KEY_0x1a5 KEY_0x1a6 KEY_0x1a7 KEY_0x1a8 KEY_0x1a9 KEY_0x1aa KEY_0x1ab KEY_0x1ac KEY_0x1ad KEY_0x1ae KEY_0x1af KEY_0x1b0 KEY_0x1b1 KEY_0x1b2 KEY_0x1b3 KEY_0x1b4 KEY_0x1b5 KEY_0x1b6 KEY_0x1b7 KEY_0x1b8 KEY_0x1b9 KEY_0x1ba KEY_0x1c0 KEY_0x1c1 KEY_0x1c2 KEY_0x1c3 KEY_0x1d0 KEY_0x1d1 KEY_0x1d2 KEY_0x1d3 KEY_0x1d4 KEY_0x1d5 KEY_0x1d6 KEY_0x1d7 KEY_0x1d8 KEY_0x1d9 KEY_0x1da KEY_0x1db KEY_0x1dc KEY_0x1dd KEY_0x1de KEY_0x1df KEY_0x1e0 KEY_0x1e1 KEY_0x1e2 KEY_0x1e3 KEY_0x1e4 KEY_0x1f1 KEY_0x1f2 KEY_0x1f3 KEY_0x1f4 KEY_0x1f5 KEY_0x1f6 KEY_0x1f7 KEY_0x1f8 KEY_0x1f9 KEY_0x1fa KEY_0x200 KEY_0x201 KEY_0x202 KEY_0x203 KEY_0x204 KEY_0x205 KEY_0x206 KEY_0x207 KEY_0x208 KEY_0x209 KEY_0x20a KEY_0x20b KEY_0x20c KEY_0x20d KEY_0x20e KEY_0x20f KEY_0x210 KEY_0x211 KEY_0x212 KEY_0x213 KEY_0x214 KEY_0x215 KEY_0x216 KEY_0x217 KEY_0x218 KEY_0x219 KEY_0x21a KEY_0x21b KEY_0x21c KEY_0x21d KEY_0x21e BTN_DPAD_UP BTN_DPAD_DOWN BTN_DPAD_LEFT BTN_DPAD_RIGHT KEY_0x230 KEY_0x240 KEY_0x241 KEY_0x242 KEY_0x243 KEY_0x244 KEY_0x245 KEY_0x246 KEY_0x250 KEY_0x251 KEY_0x260 KEY_0x261 KEY_0x262 KEY_0x263 KEY_0x264 KEY_0x265 KEY_0x266 KEY_0x267 KEY_0x268 KEY_0x269 KEY_0x26a KEY_0x26b KEY_0x26c KEY_0x26d KEY_0x26e KEY_0x26f KEY_0x270 KEY_0x271 KEY_0x272 KEY_0x273 KEY_0x274 KEY_0x275 KEY_0x276 KEY_0x277 BTN_TRIGGER_HAPPY1 BTN_TRIGGER_HAPPY2 BTN_TRIGGER_HAPPY3 BTN_TRIGGER_HAPPY4 BTN_TRIGGER_HAPPY5 BTN_TRIGGER_HAPPY6 BTN_TRIGGER_HAPPY7 BTN_TRIGGER_HAPPY8 BTN_TRIGGER_HAPPY9 BTN_TRIGGER_HAPPY10 BTN_TRIGGER_HAPPY11 BTN_TRIGGER_HAPPY12 BTN_TRIGGER_HAPPY13 BTN_TRIGGER_HAPPY14 BTN_TRIGGER_HAPPY15 BTN_TRIGGER_HAPPY16 BTN_TRIGGER_HAPPY17 BTN_TRIGGER_HAPPY18 BTN_TRIGGER_HAPPY19 BTN_TRIGGER_HAPPY20 BTN_TRIGGER_HAPPY21 BTN_TRIGGER_HAPPY22 BTN_TRIGGER_HAPPY23 BTN_TRIGGER_HAPPY24 BTN_TRIGGER_HAPPY25 BTN_TRIGGER_HAPPY26 BTN_TRIGGER_HAPPY27 BTN_TRIGGER_HAPPY28 BTN_TRIGGER_HAPPY29 BTN_TRIGGER_HAPPY30 BTN_TRIGGER_HAPPY31 BTN_TRIGGER_HAPPY32 BTN_TRIGGER_HAPPY33 BTN_TRIGGER_HAPPY34 BTN_TRIGGER_HAPPY35 BTN_TRIGGER_HAPPY36 BTN_TRIGGER_HAPPY37 BTN_TRIGGER_HAPPY38 BTN_TRIGGER_HAPPY39 BTN_TRIGGER_HAPPY40
+  abs: 
+{"node": "/dev/input/event27", "id": 27, "name": "RDMCTMZT Wireless 2.4G Dongle Consumer Control", "phys": "usb-0000:0b:00.3-2.2.2/input2", "uniq": "", "bus": 3, "vendor": 14000, "product": 12290, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input/input26", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input", "driver": "", "gamepad": false}
+  keys: KEY_0x1 KEY_0x1c KEY_0x4a KEY_0x4e KEY_0x67 KEY_0x69 KEY_0x6a KEY_0x6c KEY_0x6e KEY_0x6f KEY_0x71 KEY_0x72 KEY_0x73 KEY_0x74 KEY_0x77 KEY_0x78 KEY_0x80 KEY_0x82 KEY_0x83 KEY_0x85 KEY_0x86 KEY_0x87 KEY_0x88 KEY_0x89 KEY_0x8a KEY_0x8b KEY_0x8c KEY_0x8e KEY_0x90 KEY_0x96 KEY_0x98 KEY_0x9b KEY_0x9c KEY_0x9e KEY_0x9f KEY_0xa1 KEY_0xa3 KEY_0xa4 KEY_0xa5 KEY_0xa6 KEY_0xa7 KEY_0xa8 KEY_0xa9 KEY_0xab KEY_0xac KEY_0xad KEY_0xae KEY_0xb0 KEY_0xb1 KEY_0xb2 KEY_0xb5 KEY_0xb6 KEY_0xce KEY_0xcf KEY_0xd0 KEY_0xd1 KEY_0xd2 KEY_0xd4 KEY_0xd8 KEY_0xd9 KEY_0xdb KEY_0xdf KEY_0xe0 KEY_0xe1 KEY_0xe4 KEY_0xe5 KEY_0xe6 KEY_0xe7 KEY_0xe8 KEY_0xe9 KEY_0xea KEY_0xeb KEY_0xf0 KEY_0xf1 KEY_0xf4 BTN_0 KEY_0x161 KEY_0x162 KEY_0x166 KEY_0x16a KEY_0x16e KEY_0x172 KEY_0x174 KEY_0x176 KEY_0x177 KEY_0x178 KEY_0x179 KEY_0x17a KEY_0x17b KEY_0x17c KEY_0x17d KEY_0x17f KEY_0x180 KEY_0x182 KEY_0x183 KEY_0x185 KEY_0x188 KEY_0x189 KEY_0x18c KEY_0x18d KEY_0x18e KEY_0x18f KEY_0x190 KEY_0x191 KEY_0x192 KEY_0x193 KEY_0x195 KEY_0x197 KEY_0x198 KEY_0x199 KEY_0x19a KEY_0x19c KEY_0x1a0 KEY_0x1a1 KEY_0x1a2 KEY_0x1a3 KEY_0x1a4 KEY_0x1a5 KEY_0x1a6 KEY_0x1a7 KEY_0x1a8 KEY_0x1a9 KEY_0x1aa KEY_0x1ab KEY_0x1ac KEY_0x1ad KEY_0x1ae KEY_0x1af KEY_0x1b0 KEY_0x1b1 KEY_0x1b7 KEY_0x1ba KEY_0x240 KEY_0x241 KEY_0x242 KEY_0x243 KEY_0x244 KEY_0x245 KEY_0x246 KEY_0x247 KEY_0x248 KEY_0x249 KEY_0x24a KEY_0x24b KEY_0x24c KEY_0x24d KEY_0x250 KEY_0x251 KEY_0x254 KEY_0x255 KEY_0x256
+  abs: ABS_0x20
+{"node": "/dev/input/event28", "id": 28, "name": "RDMCTMZT Wireless 2.4G Dongle Keyboard", "phys": "usb-0000:0b:00.3-2.2.2/input2", "uniq": "", "bus": 3, "vendor": 14000, "product": 12290, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input/input27", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.2/3-2.2.2:1.2/0003:36B0:3002.0009/input", "driver": "", "gamepad": false}
+  keys: KEY_0x1 KEY_0x2 KEY_0x3 KEY_0x4 KEY_0x5 KEY_0x6 KEY_0x7 KEY_0x8 KEY_0x9 KEY_0xa KEY_0xb KEY_0xc KEY_0xd KEY_0xe KEY_0xf KEY_0x10 KEY_0x11 KEY_0x12 KEY_0x13 KEY_0x14 KEY_0x15 KEY_0x16 KEY_0x17 KEY_0x18 KEY_0x19 KEY_0x1a KEY_0x1b KEY_0x1c KEY_0x1d KEY_0x1e KEY_0x1f KEY_0x20 KEY_0x21 KEY_0x22 KEY_0x23 KEY_0x24 KEY_0x25 KEY_0x26 KEY_0x27 KEY_0x28 KEY_0x29 KEY_0x2a KEY_0x2b KEY_0x2c KEY_0x2d KEY_0x2e KEY_0x2f KEY_0x30 KEY_0x31 KEY_0x32 KEY_0x33 KEY_0x34 KEY_0x35 KEY_0x36 KEY_0x37 KEY_0x38 KEY_0x39 KEY_0x3a KEY_0x3b KEY_0x3c KEY_0x3d KEY_0x3e KEY_0x3f KEY_0x40 KEY_0x41 KEY_0x42 KEY_0x43 KEY_0x44 KEY_0x45 KEY_0x46 KEY_0x47 KEY_0x48 KEY_0x49 KEY_0x4a KEY_0x4b KEY_0x4c KEY_0x4d KEY_0x4e KEY_0x4f KEY_0x50 KEY_0x51 KEY_0x52 KEY_0x53 KEY_0x55 KEY_0x56 KEY_0x57 KEY_0x58 KEY_0x59 KEY_0x5a KEY_0x5b KEY_0x5c KEY_0x5d KEY_0x5e KEY_0x5f KEY_0x60 KEY_0x61 KEY_0x62 KEY_0x63 KEY_0x64 KEY_0x66 KEY_0x67 KEY_0x68 KEY_0x69 KEY_0x6a KEY_0x6b KEY_0x6c KEY_0x6d KEY_0x6e KEY_0x6f KEY_0x71 KEY_0x72 KEY_0x73 KEY_0x74 KEY_0x75 KEY_0x77 KEY_0x79 KEY_0x7a KEY_0x7b KEY_0x7c KEY_0x7d KEY_0x7e KEY_0x7f KEY_0x80 KEY_0x81 KEY_0x82 KEY_0x83 KEY_0x84 KEY_0x85 KEY_0x86 KEY_0x87 KEY_0x88 KEY_0x89 KEY_0x8a KEY_0xa1 KEY_0xa3 KEY_0xa4 KEY_0xa5 KEY_0xa6 KEY_0xb3 KEY_0xb4 KEY_0xb7 KEY_0xb8 KEY_0xb9 KEY_0xba KEY_0xbb KEY_0xbc KEY_0xbd KEY_0xbe KEY_0xbf KEY_0xc0 KEY_0xc1 KEY_0xc2 KEY_0xf0
+  abs: 
+{"node": "/dev/input/event29", "id": 29, "name": "BlueZ 5.87 (MCS)", "phys": "00:1a:7d:da:71:0f", "uniq": "", "bus": 5, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/virtual/input/input30", "parent": "/sys/devices/virtual/input", "driver": "", "gamepad": false}
+  keys: KEY_0xa3 KEY_0xa5 KEY_0xa6 KEY_0xc8 KEY_0xc9
+  abs: 
+{"node": "/dev/input/event30", "id": 30, "name": "Generic X-Box pad", "phys": "usb-0000:0b:00.3-2.2.1/input0", "uniq": "", "bus": 3, "vendor": 13623, "product": 4158, "version": 272, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.0/input/input182", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.0/input", "driver": "", "gamepad": true}
+  keys: BTN_SOUTH BTN_EAST BTN_NORTH BTN_WEST BTN_TL BTN_TR BTN_SELECT BTN_START BTN_MODE BTN_THUMBL BTN_THUMBR
+  abs: ABS_X ABS_Y ABS_Z ABS_RX ABS_RY ABS_RZ ABS_HAT0X ABS_HAT0Y
+{"node": "/dev/input/event31", "id": 31, "name": "GameSir-Dongle Keyboard", "phys": "usb-0000:0b:00.3-2.2.1/input1", "uniq": "5F00CC46", "bus": 3, "vendor": 13623, "product": 4158, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.1/0003:3537:103E.003B/input/input183", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.1/0003:3537:103E.003B/input", "driver": "", "gamepad": false}
+  keys: KEY_0x1 KEY_0x2 KEY_0x3 KEY_0x4 KEY_0x5 KEY_0x6 KEY_0x7 KEY_0x8 KEY_0x9 KEY_0xa KEY_0xb KEY_0xc KEY_0xd KEY_0xe KEY_0xf KEY_0x10 KEY_0x11 KEY_0x12 KEY_0x13 KEY_0x14 KEY_0x15 KEY_0x16 KEY_0x17 KEY_0x18 KEY_0x19 KEY_0x1a KEY_0x1b KEY_0x1c KEY_0x1d KEY_0x1e KEY_0x1f KEY_0x20 KEY_0x21 KEY_0x22 KEY_0x23 KEY_0x24 KEY_0x25 KEY_0x26 KEY_0x27 KEY_0x28 KEY_0x29 KEY_0x2a KEY_0x2b KEY_0x2c KEY_0x2d KEY_0x2e KEY_0x2f KEY_0x30 KEY_0x31 KEY_0x32 KEY_0x33 KEY_0x34 KEY_0x35 KEY_0x36 KEY_0x37 KEY_0x38 KEY_0x39 KEY_0x3a KEY_0x3b KEY_0x3c KEY_0x3d KEY_0x3e KEY_0x3f KEY_0x40 KEY_0x41 KEY_0x42 KEY_0x43 KEY_0x44 KEY_0x45 KEY_0x46 KEY_0x47 KEY_0x48 KEY_0x49 KEY_0x4a KEY_0x4b KEY_0x4c KEY_0x4d KEY_0x4e KEY_0x4f KEY_0x50 KEY_0x51 KEY_0x52 KEY_0x53 KEY_0x55 KEY_0x56 KEY_0x57 KEY_0x58 KEY_0x59 KEY_0x5a KEY_0x5b KEY_0x5c KEY_0x5d KEY_0x5e KEY_0x5f KEY_0x60 KEY_0x61 KEY_0x62 KEY_0x63 KEY_0x64 KEY_0x66 KEY_0x67 KEY_0x68 KEY_0x69 KEY_0x6a KEY_0x6b KEY_0x6c KEY_0x6d KEY_0x6e KEY_0x6f KEY_0x71 KEY_0x72 KEY_0x73 KEY_0x74 KEY_0x75 KEY_0x77 KEY_0x79 KEY_0x7a KEY_0x7b KEY_0x7c KEY_0x7d KEY_0x7e KEY_0x7f KEY_0x80 KEY_0x81 KEY_0x82 KEY_0x83 KEY_0x84 KEY_0x85 KEY_0x86 KEY_0x87 KEY_0x88 KEY_0x89 KEY_0x8a KEY_0x8c KEY_0x8e KEY_0x96 KEY_0x98 KEY_0x9e KEY_0x9f KEY_0xa1 KEY_0xa3 KEY_0xa4 KEY_0xa5 KEY_0xa6 KEY_0xad KEY_0xb0 KEY_0xb1 KEY_0xb2 KEY_0xb3 KEY_0xb4 KEY_0xb7 KEY_0xb8 KEY_0xb9 KEY_0xba KEY_0xbb KEY_0xbc KEY_0xbd KEY_0xbe KEY_0xbf KEY_0xc0 KEY_0xc1 KEY_0xc2 KEY_0xf0
+  abs: 
+{"node": "/dev/input/event256", "id": 256, "name": "GameSir-Dongle Mouse", "phys": "usb-0000:0b:00.3-2.2.1/input1", "uniq": "5F00CC46", "bus": 3, "vendor": 13623, "product": 4158, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.1/0003:3537:103E.003B/input/input184", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.1/0003:3537:103E.003B/input", "driver": "", "gamepad": false}
+  keys: BTN_LEFT BTN_RIGHT BTN_MIDDLE BTN_SIDE BTN_EXTRA
+  abs: 
+{"node": "/dev/input/event257", "id": 257, "name": "GameSir-Dongle", "phys": "usb-0000:0b:00.3-2.2.1/input1", "uniq": "5F00CC46", "bus": 3, "vendor": 13623, "product": 4158, "version": 273, "sysfs": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.1/0003:3537:103E.003B/input/input185", "parent": "/sys/devices/pci0000:00/0000:00:08.1/0000:0b:00.3/usb3/3-2/3-2.2/3-2.2.1/3-2.2.1:1.1/0003:3537:103E.003B/input", "driver": "", "gamepad": false}
+  keys: 
+  abs: ABS_0x28
+{"node": "/dev/input/event258", "id": 258, "name": "OpenTabletDriver Virtual Tablet", "phys": "", "uniq": "", "bus": 0, "vendor": 0, "product": 0, "version": 0, "sysfs": "/sys/devices/virtual/input/input44", "parent": "/sys/devices/virtual/input", "driver": "", "gamepad": false}
+  keys: BTN_LEFT BTN_RIGHT BTN_MIDDLE BTN_SIDE BTN_EXTRA
+  abs: ABS_X ABS_Y
+
+$ lsmod
+Module                  Size  Used by
+unix_diag              12288  0
+nft_masq               12288  2
+nft_chain_nat          12288  2
+nf_nat                 69632  2 nft_masq,nft_chain_nat
+xpad                   57344  0
+ff_memless             24576  1 xpad
+snd_seq_dummy          16384  0
+snd_hrtimer            16384  1
+rfcomm                114688  4
+snd_seq               143360  7 snd_seq_dummy
+qrtr                   65536  0
+udp_diag               12288  0
+tcp_diag               20480  0
+inet_diag              24576  2 tcp_diag,udp_diag
+af_packet              73728  2
+snd_ctl_led            36864  0
+joydev                 28672  0
+aes                    36864  2
+algif_hash             16384  1
+input_leds             16384  0
+algif_skcipher         12288  1
+mousedev               28672  0
+af_alg                 36864  6 algif_hash,algif_skcipher
+nft_ct                 32768  9
+bnep                   36864  2
+nf_conntrack          225280  3 nf_nat,nft_ct,nft_masq
+nf_defrag_ipv6         24576  1 nf_conntrack
+nf_defrag_ipv4         12288  1 nf_conntrack
+nft_fib_inet           12288  1
+nft_fib_ipv4           12288  1 nft_fib_inet
+nft_fib_ipv6           12288  1 nft_fib_inet
+nft_fib                12288  3 nft_fib_ipv6,nft_fib_ipv4,nft_fib_inet
+nf_tables             442368  207 nft_ct,nft_fib_ipv6,nft_fib_ipv4,nft_masq,nft_chain_nat,nft_fib,nft_fib_inet
+ext4                 1331200  2
+r8169                 172032  0
+realtek                77824  1
+phy_package            20480  1 realtek
+mdio_devres            12288  1 r8169
+of_mdio                24576  1 mdio_devres
+fixed_phy              16384  1 of_mdio
+fwnode_mdio            16384  1 of_mdio
+nls_ascii              12288  1
+libphy                253952  7 r8169,mdio_devres,fwnode_mdio,of_mdio,realtek,phy_package,fixed_phy
+nls_cp437              16384  1
+vfat                   28672  1
+mbcache                20480  1 ext4
+hid_generic            12288  0
+mdio_bus               32768  5 r8169,libphy,of_mdio,realtek,phy_package
+jbd2                  221184  1 ext4
+fat                   118784  1 vfat
+amdgpu              20148224  107
+edac_mce_amd           40960  0
+edac_core             126976  0
+amdxcp                 12288  1 amdgpu
+drm_panel_backlight_quirks    12288  1 amdgpu
+eeepc_wmi              12288  0
+ee1004                 16384  0
+asus_wmi              126976  1 eeepc_wmi
+battery                36864  1 asus_wmi
+snd_hda_codec_alc882    20480  1
+i8042                  57344  1 asus_wmi
+evdev                  32768  26
+snd_hda_codec_realtek_lib    73728  1 snd_hda_codec_alc882
+sparse_keymap          12288  1 asus_wmi
+mac_hid                16384  0
+wmi_bmof               12288  0
+snd_hda_codec_generic   131072  2 snd_hda_codec_realtek_lib,snd_hda_codec_alc882
+led_class              32768  6 r8169,snd_hda_codec_generic,input_leds,libphy,xpad,asus_wmi
+gpu_sched              77824  1 amdgpu
+snd_hda_codec_atihdmi    24576  2
+drm_buddy              12288  1 amdgpu
+drm_ttm_helper         20480  2 amdgpu
+snd_hda_codec_hdmi     65536  1 snd_hda_codec_atihdmi
+ttm                   172032  2 amdgpu,drm_ttm_helper
+drm_exec               16384  1 amdgpu
+snd_hda_intel          73728  3
+drm_suballoc_helper    24576  1 amdgpu
+amd_atl                61440  1
+snd_hda_codec         245760  6 snd_hda_codec_generic,snd_hda_codec_hdmi,snd_hda_intel,snd_hda_codec_realtek_lib,snd_hda_codec_alc882,snd_hda_codec_atihdmi
+drm_display_helper    380928  1 amdgpu
+btusb                  94208  0
+intel_rapl_msr         24576  0
+sp5100_tco             20480  0
+intel_rapl_common      57344  1 intel_rapl_msr
+watchdog               57344  1 sp5100_tco
+btmtk                  40960  1 btusb
+btrtl                  36864  1 btusb
+aesni_intel           106496  1
+snd_hda_core          159744  6 snd_hda_codec_generic,snd_hda_codec_hdmi,snd_hda_intel,snd_hda_codec,snd_hda_codec_realtek_lib,snd_hda_codec_atihdmi
+btbcm                  28672  1 btusb
+cec                   122880  2 drm_display_helper,amdgpu
+gf128mul               16384  1 aesni_intel
+btintel                81920  1 btusb
+aead                   20480  2 aesni_intel,aes
+i2c_piix4              40960  0
+snd_intel_dspcfg       49152  1 snd_hda_intel
+i2c_algo_bit           24576  1 amdgpu
+rapl                   24576  0
+snd_intel_sdw_acpi     16384  1 snd_intel_dspcfg
+k10temp                12288  0
+video                  81920  2 asus_wmi,amdgpu
+i2c_smbus              20480  1 i2c_piix4
+rtc_cmos               28672  1
+bluetooth            1318912  36 btrtl,btmtk,btintel,btbcm,bnep,btusb,rfcomm
+tiny_power_button      12288  0
+gpio_amdpt             16384  0
+gpio_generic           24576  1 gpio_amdpt
+wmi                    49152  3 video,asus_wmi,wmi_bmof
+button                 28672  0
+rfkill                 49152  4 asus_wmi,bluetooth
+crc16                  12288  3 bluetooth,amdgpu,ext4
+snd_usb_audio         692224  3
+snd_usbmidi_lib        57344  1 snd_usb_audio
+snd_hwdep              24576  2 snd_usb_audio,snd_hda_codec
+snd_ump                49152  1 snd_usb_audio
+snd_rawmidi            57344  2 snd_usbmidi_lib,snd_ump
+snd_seq_device         20480  3 snd_seq,snd_ump,snd_rawmidi
+snd_pcm               262144  6 snd_hda_codec_hdmi,snd_hda_intel,snd_usb_audio,snd_hda_codec,snd_hda_core
+snd_timer              65536  3 snd_seq,snd_hrtimer,snd_pcm
+snd                   184320  28 snd_ctl_led,snd_hda_codec_generic,snd_seq,snd_seq_device,snd_hda_codec_hdmi,snd_hwdep,snd_hda_intel,snd_usb_audio,snd_usbmidi_lib,snd_hda_codec,snd_timer,snd_hda_codec_realtek_lib,snd_ump,snd_pcm,snd_rawmidi
+soundcore              20480  2 snd_ctl_led,snd
+mc                    110592  1 snd_usb_audio
+usbhid                106496  1
+onboard_usb_dev        32768  0
+sd_mod                 94208  1
+sch_fq_codel           28672  3
+kvm_amd               286720  0
+ccp                   253952  1 kvm_amd
+kvm                  1667072  1 kvm_amd
+atkbd                  40960  0
+libps2                 24576  1 atkbd
+tun                    81920  2
+serio                  36864  2 atkbd,i8042
+loop                   49152  0
+irqbypass              16384  1 kvm
+uinput                 28672  3
+i2c_dev                28672  0
+ntsync                 24576  0
+fuse                  335872  7
+ctr                    16384  0
+vivaldi_fmap           12288  1 atkbd
+dmi_sysfs              28672  0
+ahci                   57344  1
+libahci                65536  1 ahci
+libata                552960  2 libahci,ahci
+nvme                   81920  4
+xhci_pci               24576  0
+nvme_core             311296  5 nvme
+xhci_hcd              516096  1 xhci_pci
+scsi_mod              393216  2 sd_mod,libata
+nvme_keyring           20480  1 nvme_core
+nvme_auth              36864  1 nvme_core
+scsi_common            16384  3 scsi_mod,sd_mod,libata
+btrfs                2707456  1
+dm_mod                266240  0
+libblake2b             28672  1 btrfs
+raid6_pq              126976  1 btrfs
+xor                    28672  1 btrfs
+efivarfs               40960  1
+autofs4                65536  3
+
+$ ls -l /dev/input/by-id
+total 0
+lrwxrwxrwx 1 root root 10 dec    3 22.09 usb-0c76_USB_Condenser_Microphone-event-if03 -> ../event18
+lrwxrwxrwx 1 root root 13 dec    3 22.09 usb-0c76_USB_Condenser_Microphone-if03-hidraw -> ../../hidraw1
+lrwxrwxrwx 1 root root 10 dec   10 21.05 usb-248a_QKM1-event-mouse -> ../event21
+lrwxrwxrwx 1 root root 13 dec   10 21.05 usb-248a_QKM1-hidraw -> ../../hidraw3
+lrwxrwxrwx 1 root root 13 dec   10 21.05 usb-248a_QKM1-if01-hidraw -> ../../hidraw4
+lrwxrwxrwx 1 root root 10 dec   10 21.05 usb-248a_QKM1-if02-event-kbd -> ../event22
+lrwxrwxrwx 1 root root 13 dec   10 21.05 usb-248a_QKM1-if02-hidraw -> ../../hidraw5
+lrwxrwxrwx 1 root root  9 dec   10 21.05 usb-248a_QKM1-mouse -> ../mouse0
+lrwxrwxrwx 1 root root 13 dec    2 22.50 usb-American_Power_Conversion_Back-UPS_CS_500_FW:808.q3.I_USB_FW:q3_BB0431041320-hidraw -> ../../hidraw0
+lrwxrwxrwx 1 root root 11 dec   10 21.05 usb-_GameSir-Dongle_5F00CC46-event-if01 -> ../event257
+lrwxrwxrwx 1 root root 10 dec   10 21.05 usb-_GameSir-Dongle_5F00CC46-event-joystick -> ../event30
+lrwxrwxrwx 1 root root 10 dec   10 21.05 usb-_GameSir-Dongle_5F00CC46-if01-event-kbd -> ../event31
+lrwxrwxrwx 1 root root 11 dec   10 21.05 usb-_GameSir-Dongle_5F00CC46-if01-event-mouse -> ../event256
+lrwxrwxrwx 1 root root 13 dec   10 21.05 usb-_GameSir-Dongle_5F00CC46-if01-hidraw -> ../../hidraw9
+lrwxrwxrwx 1 root root  9 dec   10 21.05 usb-_GameSir-Dongle_5F00CC46-if01-mouse -> ../mouse3
+lrwxrwxrwx 1 root root  6 dec   10 21.05 usb-_GameSir-Dongle_5F00CC46-joystick -> ../js0
+lrwxrwxrwx 1 root root 10 dec    2 22.50 usb-HP_SIMGOT_GEW1_0123456789AB-event-if03 -> ../event20
+lrwxrwxrwx 1 root root 13 dec    2 22.50 usb-HP_SIMGOT_GEW1_0123456789AB-if03-hidraw -> ../../hidraw2
+lrwxrwxrwx 1 root root 10 dec    2 22.50 usb-RDMCTMZT_Wireless_2.4G_Dongle-event-if02 -> ../event27
+lrwxrwxrwx 1 root root 10 dec    2 22.50 usb-RDMCTMZT_Wireless_2.4G_Dongle-event-kbd -> ../event23
+lrwxrwxrwx 1 root root 13 dec    2 22.50 usb-RDMCTMZT_Wireless_2.4G_Dongle-hidraw -> ../../hidraw6
+lrwxrwxrwx 1 root root 13 dec    2 22.50 usb-RDMCTMZT_Wireless_2.4G_Dongle-if01-hidraw -> ../../hidraw7
+lrwxrwxrwx 1 root root 10 dec    2 22.50 usb-RDMCTMZT_Wireless_2.4G_Dongle-if02-event-joystick -> ../event25
+lrwxrwxrwx 1 root root 10 dec    2 22.50 usb-RDMCTMZT_Wireless_2.4G_Dongle-if02-event-kbd -> ../event28
+lrwxrwxrwx 1 root root 10 dec    2 22.50 usb-RDMCTMZT_Wireless_2.4G_Dongle-if02-event-mouse -> ../event24
+lrwxrwxrwx 1 root root 13 dec    2 22.50 usb-RDMCTMZT_Wireless_2.4G_Dongle-if02-hidraw -> ../../hidraw8
+lrwxrwxrwx 1 root root  9 dec    2 22.50 usb-RDMCTMZT_Wireless_2.4G_Dongle-if02-mouse -> ../mouse1

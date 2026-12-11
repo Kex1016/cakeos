@@ -1,0 +1,24 @@
+{
+  "gamepad": {
+    "controllers": {
+      "3537:103e": {
+        "layout": "plusminus",
+        "buttons": {
+          "BTN_START": "Menu",
+          "BTN_SELECT": "View",
+          "BTN_MODE": "Guide",
+          "KEY_0x7d": "Capture",
+          "BTN_SOUTH": "A",
+          "BTN_EAST": "B",
+          "BTN_NORTH": "X",
+          "BTN_WEST": "Y",
+          "BTN_TL": "LB",
+          "BTN_TR": "RB",
+          "BTN_THUMBL": "LS",
+          "BTN_THUMBR": "RS"
+        },
+        "note": "some buttons come from other nodes of the pad: /dev/input/event31"
+      }
+    }
+  }
+}
