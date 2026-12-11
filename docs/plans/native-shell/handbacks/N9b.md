@@ -51,7 +51,7 @@ N9 left the visualiser in QML; N18 #3 asked for a decision and David asked for t
 - Screenshots in project files `native-shell/cava/`: `media-playing.png`, `media-playing-2.png`,
   `media-silence.png`, `media-paused.png`, `bar-hover-playing.png`, `full-media-playing.png`; the
   harness (`run.sh`, `mpris.py`, `tools.nix`) in `harness/`.
-- hecate `nix flake check --no-build` passes; the `fmt` and `keybind-docs` checks build. The other checks (shell, clippy, tests, VM tests) were left to hecate CI on the push: a cache-less local Nix build of the deps took over an hour on 4 cores. cakeos `nixosConfigurations.cakeos` evaluates for the gnome, plasma and hecate presets with the new lock.
+- hecate `nix flake check --no-build` passes; the `fmt` and `keybind-docs` checks build. The other checks (shell, clippy, tests, VM tests) were left to hecate CI on the push, which passed (`check` and `cakeos-build`, runs 48749515698 and 48749523272): a cache-less local Nix build of the deps took over an hour on 4 cores. cakeos `nixosConfigurations.cakeos` evaluates for the gnome, plasma and hecate presets with the new lock.
 
 ## Left open
 
