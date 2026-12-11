@@ -23,6 +23,9 @@
     ".config/gtk-4.0/settings.ini"
     ".config/qt5ct"
     ".config/qt6ct"
+    # Decky's tmpfiles rule makes Steam open its CEF debugging port; only hecate runs Decky
+    # and its firewall rule, so the file must not stay behind under another desktop.
+    ".local/share/Steam/.cef-enable-remote-debugging"
   ];
 
   # hecate's templates set the GTK theme, dark style and fonts through gsettings once,
