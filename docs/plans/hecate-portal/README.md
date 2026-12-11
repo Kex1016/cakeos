@@ -9,7 +9,7 @@ in git so every change has a commit.
 | [`decisions.md`](decisions.md) | David's decisions, newest last, with the date |
 | `handbacks/<task-id>.md` | what a task built, how it was checked, what it leaves open ([template](handbacks/TEMPLATE.md)) |
 | `reviews/<review-id>.md` | a review's findings, blocking or not, and their fixes ([template](reviews/TEMPLATE.md)) |
-| `results/` | measurements and reports (P0, F0, H0, T1 budgets) |
+| `results/` | measurements and reports (P0, F0, V0, H0, T1 budgets) |
 | `mockup-src/` | the scripts that draw D0's boards |
 
 ## Rules
@@ -36,6 +36,7 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | F0 | 0 | File manager spike (DnD route, yazi crates) | not started | | | |
 | D0 | 0 | Design boards | not started | | | |
 | H0 | 0 | David's PC script | not started | | | |
+| V0 | 0 | libmpv-in-iced spike | not started | | | |
 | X0 | 0 | Wave 0 review | not started | | | |
 | P1a | 1 | Compositor capture work | not started | | | |
 | P1b | 1 | Compositor binds, activity, output state | not started | | | |
@@ -43,6 +44,9 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | P2 | 1 | Portal skeleton + Settings, Inhibit, Notification, AppChooser, Access | not started | | | |
 | F1 | 1 | Files core | not started | | | |
 | S1 | 1 | Clipboard and udisks services | not started | | | |
+| V1 | 1 | hecate-preview + hecate-mpv crates | not started | | | |
+| M1 | 1 | hecate-sysinfo + monitor helper | not started | | | |
+| W1 | 1 | Network and Bluetooth services (pairing agent, VPN) | not started | | | |
 | X1 | 1 | Wave 1 review | not started | | | |
 | P3 | 2 | ScreenCast + Screenshot portals, live share picker | not started | | | |
 | P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | not started | | | |
@@ -55,7 +59,12 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | C3 | 3 | hecate-cast | not started | | | |
 | S4 | 3 | Display management | not started | | | |
 | P5 | 3 | RemoteDesktop + InputCapture (optional) | not started | | | |
+| E1 | 3 | Text editor | not started | | | |
+| M2 | 3 | Process monitor UI | not started | | | |
+| W2 | 3 | Settings › network and bluetooth, pad keyboard | not started | | | |
+| V2 | 3 | Image and media viewer | not started | | | |
 | X3 | 3 | Wave 3 review | not started | | | |
+| X4 | 3 | Apps review | not started | | | |
 | T1 | 4 | VM test | not started | | | |
 | T2 | 4 | cakeos wiring | not started | | | |
 | T3 | 4 | Docs | not started | | | |
