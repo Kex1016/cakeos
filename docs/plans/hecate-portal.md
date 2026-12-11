@@ -25,8 +25,8 @@ Added the same day, as tasks in this plan (part 10):
     Game Mode view.
 11. **A network and Bluetooth manager**: Wi-Fi, VPN, devices and pairing, usable from the pad.
 12. **An image and media viewer** sharing preview code with the file manager. David first
-    judged mpv not worth it for stills, then (same evening) said the viewer can use mpv for
-    stills too: libmpv draws everything.
+    judged mpv not worth it for stills, then said the viewer can use mpv, then that it should
+    not draw everything with mpv: stills are drawn natively, mpv only where it earns its place.
 
 ## Already decided (from the native shell plan and its decisions log)
 
@@ -62,7 +62,8 @@ Added the same day, as tasks in this plan (part 10):
   no wf-recorder or `pactl` modules), display management (a page in Settings with a layout
   editor and per-monitor-set profiles) and the idle and lock rules.
 - **Four native apps** (part 10): a text editor (`hecate-edit`) and an image and media viewer
-  (`hecate-view`, libmpv for stills, video and audio) that share the file manager's keys and
+  (`hecate-view`: stills drawn natively, libmpv for video, audio and the images iced can't
+  show well) that share the file manager's keys and
   preview code, a btop-like process monitor (`hecate-top`) on the shell's meters, and the
   network and Bluetooth pages of the settings app (`hecate-net`), all usable from the pad.
 - About **37 tasks in five waves** (0 to 4), each wave followed by a review, then a final review.
@@ -505,13 +506,22 @@ file chooser can then use.
 
 #### 10d. Image and media viewer (`hecate-view`)
 
-**What it is.** One viewer for images, video and audio. **libmpv draws everything, stills
-included** (David, 2026-12-11: mpv for stills too, which reverses the earlier "native image path
-for stills" idea): one render path, mpv's scalers and colour management, animated GIF/WebP/APNG,
-HDR tone mapping, and mpv's image formats (with `image-display-duration=inf`). iced draws the
-chrome around and above it.
+**What it is.** One viewer for images, video and audio, with **two render paths** (David,
+2026-12-11: the viewer should not draw everything with mpv):
 
-**Embedding (V0 decides).** libmpv's render API (`mpv_render_context`, OpenGL) drawing into a
+- **Stills are drawn natively** in iced: decoded by `hecate-preview` (the `image` crate, plus
+  `libheif`/`libjxl`/`resvg` for HEIC, JPEG XL and SVG) off the UI thread, shown as an iced image
+  with our own zoom, pan and rotate. This is the default for every still, so opening a photo,
+  flipping through a gallery and the haiiro dither mode never start mpv. The neighbours of the
+  current image are decoded ahead so next/previous is instant.
+- **libmpv draws video and audio**, and the **images that the native path can't show well**:
+  animated GIF/WebP/APNG/AVIF, HDR stills (tone mapped), and any format `hecate-preview` fails
+  to decode (mpv's demuxers as the fallback). The viewer picks the path per file by mime and a
+  quick probe; the person can force one per file (`m` toggles) to compare.
+
+iced draws the chrome (controls, gallery, info pane) in both cases.
+
+**Embedding mpv (V0 decides).** libmpv's render API (`mpv_render_context`, OpenGL) drawing into a
 **Wayland subsurface** of the iced window, placed below the iced surface, which keeps a
 transparent hole and draws controls on top; resizes are synced (`wl_subsurface.set_sync` during
 a resize). The surface handle comes from winit's raw window handle. The fallbacks V0 measures:
@@ -520,9 +530,10 @@ render API into an iced image (lavapipe VMs, slow but safe).
 
 **Views and keys.**
 
-- **Single**: fit, 1:1, zoom by wheel or keys, pan, rotate and flip (mpv's `video-rotate` and
-  filters, saved per file only on request), fullscreen, an info pane (size, format, EXIF or
-  stream info), background black/checker/haiiro;
+- **Single**: fit, 1:1, zoom by wheel or keys, pan, rotate and flip (native for stills; mpv's
+  `video-rotate` for what mpv draws; written back to the file only on request), fullscreen, an
+  info pane (size, format, EXIF or stream info), background black/checker/haiiro, the dither
+  view (stills only);
 - **Gallery**: the folder's files as a thumbnail strip or grid from `hecate-preview` (the same
   thumbnail cache the file manager and GTK use), sorted as the file manager sorts; `h`/`l` or
   arrows previous/next, `gg`/`G`, `/` filter, `Space` mark, `d` trash, `y` copy path, `r` rename,
@@ -535,7 +546,8 @@ render API into an iced image (lavapipe VMs, slow but safe).
 - Pad: everything (previous/next on the bumpers, zoom on the triggers, play/pause on A).
 
 **Sharing with the file manager.** Both use `hecate-preview` for thumbnails, mime and metadata.
-The file manager's preview pane stays still images (fast, many files); its "open" on an image,
+The native still path is the same code as the file manager's image preview, so the two show an
+image the same way. The file manager's preview pane stays still images (fast, many files); its "open" on an image,
 video or audio file starts the viewer in gallery mode on that folder, and the viewer's
 "show in files" opens the file manager there. If V0 shows `hecate-mpv` starts fast enough
 (budget below), F2 may use it for a playing preview of the focused video.
@@ -582,7 +594,7 @@ Paths are in hecate unless marked cakeos.
 | F0 | **File manager spike**: an iced window on hecate with drag and drop in and out by routes (a), (b), (c); `yazi-fs`/`yazi-scheduler` without the TUI; listing 100k files; one image and one text preview | `spike/files/` (deleted after) | — | Opus | high | Decides the riskiest route of the plan |
 | D0 | **Design boards** for every new surface (list under Design references), desktop and pad where the part has a pad layout | `docs/plans/hecate-portal/mockup-src/` (cakeos), the canvas | — | **Fable** | high | Visual fidelity; the one Fable task |
 | H0 | **David's PC script**: dmabuf formats/modifiers per output, `vainfo` encoders, a `dbus-monitor` log of the portal calls while he uses Zen, Discord, OBS and Steam, what happens on plugging a USB stick (polkit asks or not), `mpv --hwdec=vaapi` on a 4K HEVC and an AV1 file, amdgpu `gpu_metrics` and DRM fdinfo keys, which Wi-Fi/Bluetooth chips and whether a passkey device pairs today | `docs/plans/hecate-portal/h0/` (cakeos) | — | Sonnet | medium | A script and a short report |
-| V0 | **libmpv-in-iced spike** (part 10d): libmpv's render API on a subsurface of an iced window, versus a dmabuf into a wgpu texture, versus mpv's software render; a still, a 4K video and a resize storm on headless hecate (lavapipe) and on David's PC; numbers: time to first frame, CPU at 4K60, frame sync while resizing | `spike/mpv/` (deleted after) | — | Opus | high | Picks the viewer's embedding route; subsurface sync with iced is the unknown |
+| V0 | **libmpv-in-iced spike** (part 10d): libmpv's render API on a subsurface of an iced window, versus a dmabuf into a wgpu texture, versus mpv's software render; an animated WebP, a 4K video and a resize storm on headless hecate (lavapipe) and on David's PC; numbers: time to first frame, CPU at 4K60, frame sync while resizing | `spike/mpv/` (deleted after) | — | Opus | high | Picks the viewer's embedding route; subsurface sync with iced is the unknown |
 | X0 | **Wave 0 review**: rerun P0's, F0's and V0's measurements, check the DnD claim on a second client, D0 against the design system | none | P0, F0, V0, D0 | Opus | high | Independent check before the routes are fixed |
 | **Decision**: David approves the boards, the DnD route and the mpv route | | | | | | |
 | **Wave 1** | | | | | | |
@@ -592,7 +604,7 @@ Paths are in hecate unless marked cakeos.
 | P2 | **Portal skeleton** + Settings, Inhibit (portal side), Notification, AppChooser, Access; `hecate.portal`, D-Bus + systemd files, portals.conf, Nix | `crates/hecate-portal/` (core + those interfaces), `resources/hecate-portals.conf`, `nix/portal.nix` | — | Opus | high | The D-Bus contract every later portal task hangs on |
 | F1 | **Files core**: listing, sorting, filters, tasks and progress, trash, openers, mime, config; the yazi crates or ports per F0; the yazi-format keymap as the shared `hecate-keys` crate (part 10) | `crates/hecate-files/src/core/`, `crates/hecate-keys/` | F0 | Sonnet | high | Well-specified logic with tests |
 | S1 | **Clipboard and udisks services** (parts 4 and 5, no UI) with fixtures | `crates/hecate-shell/src/services/{clipboard,udisks}` | — | Sonnet | high | Two D-Bus/Wayland services, clear specs |
-| V1 | **`hecate-preview` + `hecate-mpv` crates** (part 10): mime, thumbnail cache (the shell's `services/images/thumbs.rs` moves here and the shell uses it), `syntect` sets, decode/EXIF, gallery listing; the libmpv iced widget by V0's route | `crates/hecate-preview/`, `crates/hecate-mpv/`, `crates/hecate-shell/src/services/images/thumbs.rs` | V0 | Opus | high | Two shared crates; the mpv widget carries V0's route |
+| V1 | **`hecate-preview` + `hecate-mpv` crates** (part 10): mime, thumbnail cache (the shell's `services/images/thumbs.rs` moves here and the shell uses it), `syntect` sets, decode/EXIF, gallery listing, the native still decoder and image widget (zoom, pan, rotate, decode-ahead) the viewer and the file manager share; the libmpv iced widget by V0's route | `crates/hecate-preview/`, `crates/hecate-mpv/`, `crates/hecate-shell/src/services/images/thumbs.rs` | V0 | Opus | high | Two shared crates; the mpv widget carries V0's route |
 | M1 | **`hecate-sysinfo`** (part 10b): one sampler for the bar's ☼ window, the meters widgets and the monitor; processes, cgroups/units, amdgpu metrics and DRM fdinfo, hwmon, pressure; `hecate-top-helper` (polkit, per-verb actions, pid + start-time check) | `crates/hecate-sysinfo/`, `crates/hecate-top/helper/`, `panels/bar/resources.rs`, `panels/widgets/sampler.rs` | — | Sonnet | high | Well-specified /proc and sysfs parsing with fixtures; the helper is small but checked in X1 |
 | W1 | **Network and Bluetooth services** (part 10c): BlueZ pairing agent with shell dialogs, NM connection editing (IP, DNS, 802.1X, metered), WireGuard create/import, OpenVPN import, hotspot; fixtures for each | `crates/hecate-shell/src/services/{network,bluetooth}`, pairing dialog arm | — | Opus | high | A pairing agent and credential handling: security edges |
 | X1 | **Wave 1 review**: capture under lock, bind registration can't see other keys, portal object paths and request lifetimes, clipboard secrets, udisks never mounts while locked, the top and edit helpers can't be steered at other files or pids, the pairing agent never auto-accepts | none | P1a to S1, V1, M1, W1 | Opus | high | Security-relevant foundations |
@@ -612,11 +624,11 @@ Paths are in hecate unless marked cakeos.
 | E1 | **Text editor** (part 10a): modal keys from `hecate-keys`, highlighting, find/replace, checks on save, Nix-store read-only bar, `hecate-edit-helper` for root files (if open question 14 keeps it), tabs, desktop entry, pad reading layout | `crates/hecate-edit/` | F1, V1, D0 | Opus | high | Text editing correctness and a privileged save path |
 | M2 | **Process monitor UI** (part 10b): overview, processes list/tree, details, signals and priority through the helper, Game Mode view (opens with Game Mode, page in the pad shell menu), desktop entry | `crates/hecate-top/src/`, pad shell menu arm | M1, D0 | Sonnet | high | Repeats panel and meter patterns on M1's data |
 | W2 | **Settings › network and bluetooth** (part 10c) + the pad's **on-screen keyboard** in haiiro-iced, "Network" desktop entry, `settings open network` | `crates/hecate-shell/src/panels/settings/{network,bluetooth}.rs`, `crates/haiiro-iced/src/pad/keyboard.rs` | W1, D0 | Opus | high | Large pages plus a new kit part every pad text field will use |
-| V2 | **Viewer** (part 10d): single, gallery, video/audio views on `hecate-mpv`, `hecate-keys` keys, VA-API hwdec, MPRIS, pad layout, desktop entry and mime list | `crates/hecate-view/` | V1, D0 | Opus | high | Media UI on a new embedding |
+| V2 | **Viewer** (part 10d): single, gallery, video/audio views; stills on the native path, video/audio/animated/HDR on `hecate-mpv`, the per-file path choice, `hecate-keys` keys, VA-API hwdec, MPRIS, pad layout, desktop entry and mime list | `crates/hecate-view/` | V1, D0 | Opus | high | Media UI on a new embedding |
 | X3 | **Wave 3 review**: file chooser against GTK's and KDE's test apps (filters, choices, save overwrite), recordings play back with audio in sync, display revert after a bad mode, cast panel lists every live capture | none | F3, C2, C3, S4 (P5) | Opus | high | User-visible behaviour, many specs |
 | X4 | **Apps review**: editor saves (checks, root helper, Nix files read-only), monitor numbers against `top`/`radeontop`, kill/priority refused where they should be, Wi-Fi/VPN/pairing flows incl. a passkey device, on-screen keyboard from the pad, viewer stills/video/audio and the shared keys behave like the file manager's | none | E1, M2, W2, V2 | Opus | high | Four apps, one independent read |
 | **Wave 4** | | | | | | |
-| T1 | **VM test** `vm-portal-services`: each portal through the `ashpd` client, a screen cast consumed and counted, a file picked by keys, DnD between `hecate-files` and a test client, clipboard copy/paste/secret skip, a udisks loop device mounted and ejected, a recording that plays, a display profile on a second virtual output; the apps: a TOML edited and saved by keys, a test process found and killed in the monitor, a Wi-Fi network joined on `mac80211_hwsim` and a device paired on `btvirt`, a PNG and a short video opened in the viewer (mpv software render); budgets below | `nix/tests/portal*` | all | Opus | high | Integration |
+| T1 | **VM test** `vm-portal-services`: each portal through the `ashpd` client, a screen cast consumed and counted, a file picked by keys, DnD between `hecate-files` and a test client, clipboard copy/paste/secret skip, a udisks loop device mounted and ejected, a recording that plays, a display profile on a second virtual output; the apps: a TOML edited and saved by keys, a test process found and killed in the monitor, a Wi-Fi network joined on `mac80211_hwsim` and a device paired on `btvirt`, a PNG (native path, no mpv started) and a short video (mpv software render) opened in the viewer; budgets below | `nix/tests/portal*` | all | Opus | high | Integration |
 | T2 | **cakeos wiring**: hecate desktop takes the new portal config, udisks2, `defaultApps.fileManager` per open question 2, `textEditor`/`imageViewer`/`videoPlayer`/`audioPlayer` per open questions 14 and 17, NM's openvpn plugin, drops cliphist/wf-recorder/xdpw from the closure; every preset still evaluates | cakeos `modules/desktops/hecate/` | T1 | Sonnet | medium | Plumbing with checks |
 | T3 | **Docs**: hecate `docs/portal.md`, `docs/files.md`, `docs/apps.md` (editor, monitor, network, viewer), `docs/shell.md` sections, cakeos CLAUDE.md | docs | T1 | Haiku | low | Text only |
 | X9 | **Final review**: everything merged against this plan, open findings from X0 to X4, CakeOS evaluates for every preset, no xdpw/cliphist/wf-recorder left in the hecate closure | none | all | Opus | xhigh | Independent read |
@@ -642,7 +654,7 @@ X4 reviews them apart from X3, so they can merge on their own.
 | Display apply + revert | revert fires after 15 s with no answer, every time |
 | Editor | open a 1 MB TOML to first frame ≤ 150 ms; key to frame ≤ 16 ms |
 | Process monitor | ≤ 2% of one core at a 1 s interval with 500 processes; the bar and widgets sample once between them, not twice |
-| Viewer | a still on screen ≤ 150 ms from launch (warm); next/previous in a gallery ≤ 50 ms; 4K60 HEVC with `hwdec=vaapi` without dropped frames on David's PC; resizing never shows a frame of the wrong size |
+| Viewer | a still on screen ≤ 150 ms from launch (warm) without starting mpv; next/previous in a gallery ≤ 50 ms; 4K60 HEVC with `hwdec=vaapi` without dropped frames on David's PC; resizing never shows a frame of the wrong size |
 | Network / Bluetooth | page open ≤ 100 ms; a pairing prompt shows ≤ 200 ms after BlueZ asks |
 | Idle | `portal`, `hecate-files`, `hecate-record` (stopped) and every app with no window open draw nothing and wake up never at idle; the monitor samples only while its window is visible |
 

@@ -15,5 +15,6 @@ the same commit when it moves the plan.
   editor with the file manager's keys, a btop-like process monitor with a Game Mode view, a
   network and Bluetooth manager usable from the pad, and an image and media viewer sharing
   preview code with the file manager.
-- The viewer uses libmpv for everything, stills included (first said mpv wasn't worth it for
-  stills, then the same evening: "Image viewer can use mpv after all").
+- The viewer may use libmpv ("Image viewer can use mpv after all"), but "should not draw
+  everything with mpv": stills are drawn natively in iced; libmpv draws video, audio, animated
+  and HDR images, and formats the native decoder can't read.
