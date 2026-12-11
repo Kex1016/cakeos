@@ -576,6 +576,15 @@ Leaves first, where the gain is visible and the risk is small; the security-sens
 6. **Remove Quickshell**, end4-pC's leftovers, the Qt modules and Python packages only it used.
    Optionally the CakeOS GUI installer, reusing what the Attic setup app proved (gpui in cage).
 
+**The final merge, into the default branches (N18 #4)**: cakeos and hecate-greetd follow
+`github:Kex1016/hecate` (master) and cakeos follows `github:Kex1016/hecate-greetd` (main); only
+their locks point at `feat/native-shell`. cakeos's `flake-update` relocks to those default
+branches on its next run, so merging in any other order leaves CakeOS on the QML hecate (no
+`hecate-shell-native`) and stalls every lock update, nixpkgs included. So, with David's go:
+(1) hecate `feat/native-shell` into `master`; (2) hecate-greetd `feat/native-shell` into `main`,
+relocked to that hecate master; (3) cakeos `feat/native-shell` into `main`, relocked to both. Each
+step's CI is green before the next.
+
 ## Tasks
 
 Same way of working as the Attic plan: a central branch `feat/native-shell` in hecate (and in

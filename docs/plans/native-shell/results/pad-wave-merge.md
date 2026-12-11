@@ -81,5 +81,5 @@ Commits on top of the merges:
 
 ## Still open (not blocking)
 
-- RG1 #4 to #13 (owners in the review), RG2 #12 (nftables reload drops the Decky port rule).
+- RG1 #4 to #13 (owners in the review). RG2 #12 was fixed by G11 `43833e9` before this merge (N18 #10).
 - The square menu's own runner is still local (`TODO(G7)` in `square/mod.rs`).
