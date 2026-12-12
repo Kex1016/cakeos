@@ -107,3 +107,9 @@ the same commit when it moves the plan.
   data-device module sits beside winit on winit's Wayland connection (F2a) and is dropped when
   iced moves to a winit release with `DataTransfer`. X0's review (`reviews/X0.md`, findings 1 to
   4) lists what that module must handle.
+- **mpv embedding route** (2026-12-12, after V0's two PC runs and X0): **Wayland subsurface**
+  under the iced window, with **mpv's software render as the fallback** without a GPU; dmabuf
+  and readback are dropped. On David's RX 7600 the subsurface kept 1,151 resizes and scrolls in
+  step with no late frame, played 4K60 HEVC with VA-API with no dropped frame at 11% of a core,
+  and never slowed iced (dmabuf held it at 43 fps under resizes). V1 waits at most one output
+  frame for a new size (X0 finding 7). Details in `results/V0.md`.

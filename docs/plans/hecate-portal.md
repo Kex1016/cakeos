@@ -722,7 +722,7 @@ previews; every app reads `hecate-keys`). They share code instead of each growin
 | --- | --- | --- | --- |
 | `crates/hecate-keys` | yazi's `keymap.toml` format: parser, sections, chords, the help list; unknown commands listed, not fatal | `hecate-satchel`, the editor, the viewer, the process monitor | F1b |
 | `crates/hecate-preview` | mime by content, the freedesktop thumbnail cache (moved out of the shell's `services/images/thumbs.rs`, which then uses it), `syntect` highlighting, image decode and EXIF, folder listing for galleries | `hecate-satchel` previews, the viewer's gallery, the editor's highlighting, the shell | V1 |
-| `crates/hecate-mpv` | an iced widget hosting libmpv (route picked by V0), with a small command/property API and events | the viewer; `hecate-satchel` video preview if V0's numbers allow it | V1 |
+| `crates/hecate-mpv` | an iced widget hosting libmpv (subsurface, software fallback; V0), with a small command/property API and events | the viewer; `hecate-satchel` video preview if V0's numbers allow it | V1 |
 | `crates/hecate-scribe` (library) | the **editor widget**: buffer, syntax highlighting, find, selection, a read-only mode for previews and the edit mode with modal keys; the `hecate-scribe` binary wraps it | `hecate-scribe`, `hecate-satchel`' text preview, the file chooser's preview | E1 |
 | `crates/hecate-scry` (library) | the **viewer widget**: one file shown by the right path (native still or `hecate-mpv`), zoom/pan/rotate, a preview mode (no chrome, play on a key), info; the `hecate-scry` binary wraps it | `hecate-scry`, `hecate-satchel`' media preview, the file chooser's preview | V2 |
 | `crates/hecate-sysinfo` | the sampler behind the bar's ☼ window (`panels/bar/resources.rs`) and the meters widgets (`panels/widgets/sampler.rs`), grown to processes and GPUs; both shell call sites move to it | the shell, the process monitor | M1 |
@@ -930,12 +930,15 @@ every file the same way, from the same code.
 
 iced draws the chrome (controls, gallery, info pane) in both cases.
 
-**Embedding mpv (V0 decides).** libmpv's render API (`mpv_render_context`, OpenGL) drawing into a
-**Wayland subsurface** of the iced window, placed below the iced surface, which keeps a
-transparent hole and draws controls on top; resizes are synced (`wl_subsurface.set_sync` during
-a resize). The surface handle comes from winit's raw window handle. The fallbacks V0 measures:
-render into a dmabuf imported as a wgpu texture (one surface, no subsurface), and mpv's software
-render API into an iced image (lavapipe VMs, slow but safe).
+**Embedding mpv (decided 2026-12-12 after V0).** libmpv's render API (`mpv_render_context`,
+OpenGL) drawing into a **Wayland subsurface** of the iced window, placed below the iced surface,
+which keeps a transparent hole and draws controls on top. Geometry is applied on iced's thread
+before iced commits; resizes are synced (`wl_subsurface.set_sync` during a resize, waiting at
+most one output frame for mpv's frame at the new size, a stretched frame covering the rest). The
+surface comes from winit's `wl_display` and `wl_surface`. **Fallback**: mpv's software render API
+into an iced image when there is no GPU (lavapipe VMs; fine at 1080p, not 4K). The dmabuf and
+readback routes are dropped. Animated images loop with `loop-playlist`, not `loop-file`.
+Numbers: `plan/hecate-portal/results/V0.md`.
 
 **Views and keys.**
 
@@ -1016,7 +1019,7 @@ Paths are in hecate unless marked cakeos.
 | F1b | **Satchel model**: the yazi-format keymap as the shared `hecate-keys` crate (part 10), config, openers and `hecate-mimeapps.list`, user actions and KDE service menus, places/bookmarks (`user-places.xbel` + GTK), marks, fd/rg/zoxide search, tags/comments/ratings in xattrs, git status (`gix`), per-folder view state, session, the Lua plugin stub (part 8) | `crates/hecate-satchel/src/core/{keys,config,open,places,search,meta,git,state,plugin}`, `crates/hecate-keys/` | F0 | Sonnet | high | Well-specified pieces with tests |
 | F1c | **Satchel archive explorer** (part 8): `libarchive` backend on F1a's VFS trait, nested archives, streaming listing, passwords, extract (selected, here, to), create, change in place, zip-slip/bomb guards with fuzz and fixture tests; no Ark | `crates/hecate-satchel/src/core/archive/` | F0 (F1a's VFS trait) | Opus | high | Untrusted input that writes to disk |
 | S1 | **Clipboard and udisks services** (parts 4 and 5, no UI) with fixtures | `crates/hecate-shell/src/services/{clipboard,udisks}` | — | Sonnet | high | Two D-Bus/Wayland services, clear specs |
-| V1 | **`hecate-preview` + `hecate-mpv` crates** (for Scry and Satchel) (part 10): mime, thumbnail cache (the shell's `services/images/thumbs.rs` moves here and the shell uses it), `syntect` sets, decode/EXIF, gallery listing, the native still decoder and image widget (zoom, pan, rotate, decode-ahead) the viewer and the file manager share; the libmpv iced widget by V0's route | `crates/hecate-preview/`, `crates/hecate-mpv/`, `crates/hecate-shell/src/services/images/thumbs.rs` | V0 | Opus | high | Two shared crates; the mpv widget carries V0's route |
+| V1 | **`hecate-preview` + `hecate-mpv` crates** (for Scry and Satchel) (part 10): mime, thumbnail cache (the shell's `services/images/thumbs.rs` moves here and the shell uses it), `syntect` sets, decode/EXIF, gallery listing, the native still decoder and image widget (zoom, pan, rotate, decode-ahead) the viewer and the file manager share; the libmpv iced widget (subsurface, software fallback) | `crates/hecate-preview/`, `crates/hecate-mpv/`, `crates/hecate-shell/src/services/images/thumbs.rs` | V0 | Opus | high | Two shared crates; the mpv widget carries V0's route |
 | M1 | **`hecate-sysinfo`** (part 10b): one sampler for the bar's ☼ window, the meters widgets and the monitor; processes, cgroups/units, amdgpu metrics and DRM fdinfo, hwmon, pressure; `hecate-wisp-helper` (polkit, per-verb actions, pid + start-time check; may act on other users' and root's processes after the password) | `crates/hecate-sysinfo/`, `crates/hecate-wisp/helper/`, `panels/bar/resources.rs`, `panels/widgets/sampler.rs` | — | Sonnet | high | Well-specified /proc and sysfs parsing with fixtures; the helper is small but checked in X1 |
 | W1 | **Ley services** (network and Bluetooth) (part 10c): BlueZ pairing agent with shell dialogs, NM connection editing (IP, DNS, 802.1X, metered), Tailscale through tailscaled's LocalAPI (status, up/down, exit node, peers), WireGuard create/import, OpenVPN import; no hotspot; fixtures for each | `crates/hecate-shell/src/services/{network,bluetooth}`, pairing dialog arm | — | Opus | high | A pairing agent and credential handling: security edges |
 | X1 | **Wave 1 review**: capture under lock, bind registration can't see other keys, portal object paths and request lifetimes, clipboard secrets, udisks never mounts while locked, the Wisp, Scribe and Satchel helpers can't be steered at other files or pids (symlink swaps, reused pids), the pairing agent never auto-accepts | none | P1a to S1, P1c, F1c (archive guards), V1, M1, W1 | Opus | high | Security-relevant foundations |
@@ -1103,8 +1106,8 @@ X4 reviews them apart from X3, so they can merge on their own.
 - **Two dialogs at once** (portal request while another is open, or the lock comes up): the
   shell queues portal dialogs and never shows one over the lock.
 - **libmpv inside iced**: a subsurface under an iced window has to stay in sync on resize and
-  scale changes, and iced owns the surface; V0 measures the three routes before anything is
-  built on one.
+  scale changes, and iced owns the surface; V0 measured it on David's PC: in sync with no late
+  frame once the wait counts any swap at the new size (decided: subsurface).
 - **Privileged helpers** (Scribe's root save, Wisp's kill/renice, Satchel's admin operations): small, polkit-checked,
   one action per verb, reviewed in X1 and X4; all three are wanted (decided 2026-12-12).
 - **Pad text entry** is new for the whole shell: the on-screen keyboard is a kit part, so its
@@ -1116,7 +1119,7 @@ X4 reviews them apart from X3, so they can merge on their own.
 
 Answered 2026-12-12 (each answer is in `decisions.md` and in the parts above).
 
-**Still open:** none for Wave 0 (the mpv route waits for V0's PC run).
+**Still open:** none for Wave 0.
 
 **Answered:**
 
