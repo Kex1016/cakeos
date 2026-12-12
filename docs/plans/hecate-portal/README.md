@@ -50,7 +50,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | handed back (both routes run on headless hecate; nix checks pass; black flash in resize storms on software GL only, PC check owed) | hecate `portal/scry-media-crates` @ 18524f7 | | [handbacks/V1.md](handbacks/V1.md) |
 | M1 | 1 | hecate-sysinfo + Wisp helper | handed back | hecate `portal/sysinfo` | | [handbacks/M1.md](handbacks/M1.md) |
 | W1 | 1 | Ley services (pairing agent, VPN) | handed back | hecate `portal/ley-services` @ 835bf96 | | [handbacks/W1.md](handbacks/W1.md) |
-| X1 | 1 | Wave 1 review | not started | | | |
+| X1 | 1 | Wave 1 review | in progress (P1a, P1b, C1, P2, F1a, F1b, S1, V1, M1, W1; P1c and F1c not started yet) | cakeos `plan/hecate-portal` | | |
 | E1 | 2 | Scribe widget (embeddable, read-only + edit) | not started | | | |
 | V2 | 2 | Scry widget (embeddable) | not started | | | |
 | P3 | 2 | ScreenCast + Screenshot portals, live share picker | not started | | | |
