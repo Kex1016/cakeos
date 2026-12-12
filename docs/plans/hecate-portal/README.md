@@ -45,7 +45,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | merged (Wave 1, 2026-12-12) | hecate `portal/crossroads` @9d15527 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P2.md](handbacks/P2.md) |
 | F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | merged (Wave 1, 2026-12-12) | hecate `portal/satchel-engine` @a8c69c0 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/F1a.md](handbacks/F1a.md) |
 | F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | merged (Wave 1, 2026-12-12) | hecate `portal/satchel-model` @ 2e3bd2d | hecate draft PR #41 (`feat/portal-services`) | [handbacks/F1b.md](handbacks/F1b.md) |
-| F1c | 1 | Satchel archive explorer | not started | | | |
+| F1c | 1 | Satchel archive explorer | in progress | hecate `portal/satchel-archive` (off `feat/portal-services` 5fd3a62) | | |
 | S1 | 1 | Clipboard and udisks services | merged (Wave 1, 2026-12-12) | hecate `portal/clipboard-drives-services` @ a24690a | hecate draft PR #41 (`feat/portal-services`) | [handbacks/S1.md](handbacks/S1.md) |
 | V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | merged (Wave 1, 2026-12-12) | hecate `portal/scry-media-crates` @ 18524f7 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/V1.md](handbacks/V1.md) |
 | M1 | 1 | hecate-sysinfo + Wisp helper | merged (Wave 1, 2026-12-12) | hecate `portal/sysinfo` @ a72a48c | hecate draft PR #41 (`feat/portal-services`) | [handbacks/M1.md](handbacks/M1.md) |
