@@ -57,7 +57,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | started 2026-12-12 | hecate `portal/shortcuts-background-wallpaper` | | |
 | F2a | 2 | Satchel browser | not started | | | |
 | S2 | 2 | Reliquary panel, drives UI | in progress | hecate `portal/reliquary-drives-ui` | | |
-| S3 | 2 | Idle and lock rules | in progress | hecate `portal/idle-lock-rules` | | |
+| S3 | 2 | Idle and lock rules | handed back | hecate `portal/idle-lock-rules` @ afa337b | | [handbacks/S3.md](handbacks/S3.md) |
 | X2 | 2 | Wave 2 review | not started | | | |
 | F2b | 3 | Satchel integration and finish | not started | | | |
 | F3 | 3 | FileChooser portal | not started | | | |
