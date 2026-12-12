@@ -1,6 +1,6 @@
 # F1b: Satchel model
 
-- **Branch / commits**: hecate `portal/satchel-model` @ `8752176` (8 commits off `feat/portal-services` @ d422e99)
+- **Branch / commits**: hecate `portal/satchel-model` @ `2e3bd2d` (9 commits off `feat/portal-services` @ d422e99)
 - **PR**: none yet (Wave 1 merge into `feat/portal-services` after X1)
 - **Date**: 2026-12-12
 
@@ -33,3 +33,8 @@ Two crates, no UI. `crates/hecate-satchel` here is a library skeleton with only 
 - Zoxide has no writer: Satchel jumps through zoxide's database but doesn't add visits to it. Say so if David wants `zoxide add` parity.
 - The plan's F1b row still says "KDE service menus"; decision 22 says they are not read. The row is corrected in the commit that adds this hand-back.
 - `nix flake check` for the whole hecate flake was not run (the vm checks need KVM); the clippy check above covers the new crates.
+
+## After X1 (2026-12-12)
+
+- Finding 1 (blocking): `meta::read` now stats the path first, so a missing file is an error even where the sandbox refuses xattr calls. `nix build .#checks.x86_64-linux.test` passes on the branch.
+- Finding 5: an executable `.desktop` file that is not an installed application is `Decision::Run { kind: RunKind::DesktopFile }`. F2a must ask, and on yes call `Opener::launch_desktop_file`, not `Opener::run`.
