@@ -569,6 +569,8 @@ cancelled when focus moves.
   file dragged from `hecate-satchel` into Zen and Dolphin, and from Dolphin in, on headless hecate
   and on David's PC. If only (a) works, David decides whether a second iced is acceptable for
   one app (decision after F0).
+  **Decided 2026-12-12: route (b)** on stock iced; F0 and X0 passed it against Dolphin, Firefox,
+  Thunar and Nautilus. X0's findings 1 to 4 are what F2a's module must get right.
 - **One iced everywhere?** David asked (2026-12-12) whether libcosmic's iced could carry
   everything instead of being a second copy for Satchel. So F0 also reports what moving
   **everything** to the fork would cost, for him to pick "one iced everywhere" or "two": the kit
@@ -1114,17 +1116,16 @@ X4 reviews them apart from X3, so they can merge on their own.
 
 Answered 2026-12-12 (each answer is in `decisions.md` and in the parts above).
 
-**Still open:**
-
-4. **DnD route and one iced** (waits for F0): if only libcosmic's iced fork does drag and drop,
-   either Satchel alone uses the fork, or everything moves to it (David's question: "one iced
-   everywhere"; F0 reports the cost), or we patch upstream iced/winit and carry it.
+**Still open:** none for Wave 0 (the mpv route waits for V0's PC run).
 
 **Answered:**
 
 1. Screencast program: **(a)**, the capture control panel (Lens). No streaming, no TV casting.
 2. Dolphin **stays installed** for now after Satchel becomes the default.
 3. yazi Lua plugins: **a later task** (L1), with a stub in F1b now.
+4. DnD route: **route (b), stock iced 0.14 everywhere, no libcosmic fork** (2026-12-12, after F0
+   and X0). Satchel carries its own data-device module beside winit (F2a, `src/dnd`), dropped
+   once iced ships on a winit release with `DataTransfer` (route (c)).
 5. Idle: **Game Mode holds lock and screen off**; **audio alone doesn't** hold idle; a **screen
    cast or recording keeps the screen on and doesn't lock**.
 6. Reliquary: **keeps images**, **starts empty** (no cliphist import); 200 entries / 7 days stay
@@ -1164,7 +1165,7 @@ Answered 2026-12-12 (each answer is in `decisions.md` and in the parts above).
 - [x] D0 design boards (approved 2026-12-12)
 - [ ] H0 David's PC script
 - [ ] V0 libmpv-in-iced spike
-- [ ] X0 Wave 0 review, DnD route and boards decided
+- [x] X0 Wave 0 review, DnD route and boards decided
 - [ ] P1a compositor capture work
 - [ ] P1b compositor binds, activity, output state
 - [ ] P1c output mirroring

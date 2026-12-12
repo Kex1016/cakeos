@@ -102,3 +102,8 @@ the same commit when it moves the plan.
   10c). The two keyboard boards were redrawn. Pad boards for Ley's pages, Orrery, the drives
   list, Lens, the share picker, the portal dialogs and the file chooser were offered and not
   picked: those follow the existing gamepad patterns unless David asks for boards later.
+- **Drag and drop route (question 4)** (2026-12-12, after X0): **route (b)**, one iced (stock
+  0.14) for the kit, the shell, the installer and every app; no libcosmic fork. Satchel's own
+  data-device module sits beside winit on winit's Wayland connection (F2a) and is dropped when
+  iced moves to a winit release with `DataTransfer`. X0's review (`reviews/X0.md`, findings 1 to
+  4) lists what that module must handle.
