@@ -54,7 +54,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | E1 | 2 | Scribe widget (embeddable, read-only + edit) | started 2026-12-12 | hecate `portal/scribe-widget` | | |
 | V2 | 2 | Scry widget (embeddable) | in progress | hecate `portal/scry-widget` | | |
 | P3 | 2 | ScreenCast + Screenshot portals, live share picker | in progress | hecate `portal/screencast-screenshot` | | |
-| P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | started 2026-12-12 | hecate `portal/shortcuts-background-wallpaper` | | |
+| P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | handed back | hecate `portal/shortcuts-background-wallpaper` @ 31dac04 | | [handbacks/P4.md](handbacks/P4.md) |
 | F2a | 2 | Satchel browser | not started | | | |
 | S2 | 2 | Reliquary panel, drives UI | handed back | hecate `portal/reliquary-drives-ui` @ 5370ca0 | | [handbacks/S2.md](handbacks/S2.md) |
 | S3 | 2 | Idle and lock rules | handed back | hecate `portal/idle-lock-rules` @ afa337b | | [handbacks/S3.md](handbacks/S3.md) |
