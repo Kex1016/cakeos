@@ -36,7 +36,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | F0 | 0 | Satchel spike (DnD route, yazi crates) | not started | | | |
 | D0 | 0 | Design boards | not started | | | |
 | H0 | 0 | David's PC script | not started | | | |
-| V0 | 0 | libmpv-in-iced spike | not started | | | |
+| V0 | 0 | libmpv-in-iced spike | in progress | hecate `portal/mpv-spike` | | |
 | X0 | 0 | Wave 0 review | not started | | | |
 | P1a | 1 | Compositor capture work | not started | | | |
 | P1b | 1 | Compositor binds, activity, output state | not started | | | |
