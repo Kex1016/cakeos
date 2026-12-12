@@ -42,7 +42,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | P1b | 1 | Compositor binds, activity, output state | handed back | hecate `portal/compositor-glue` @e849700 | none yet (Wave 1 merge after X1) | [handbacks/P1b.md](handbacks/P1b.md) |
 | P1c | 1 | Output mirroring | not started | | | |
 | C1 | 1 | Lens library (hecate-lens) | in progress | hecate `portal/lens-library` | | |
-| P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | in progress | hecate `portal/crossroads` | | |
+| P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | handed back | hecate `portal/crossroads` @9d15527 | none yet (Wave 1 merge after X1) | [handbacks/P2.md](handbacks/P2.md) |
 | F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | in progress | hecate `portal/satchel-engine` | | |
 | F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | in progress | hecate `portal/satchel-model` | | |
 | F1c | 1 | Satchel archive explorer | not started | | | |
