@@ -52,7 +52,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | W1 | 1 | Ley services (pairing agent, VPN) | merged (Wave 1, 2026-12-12) | hecate `portal/ley-services` @ 835bf96 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/W1.md](handbacks/W1.md) |
 | X1 | 1 | Wave 1 review | handed back (1 blocking: an F1b test fails in the Nix sandbox; gates for F2b and S2; P1c and F1c not reviewed, not started) | cakeos `plan/hecate-portal` | | [reviews/X1.md](reviews/X1.md) |
 | E1 | 2 | Scribe widget (embeddable, read-only + edit) | not started | | | |
-| V2 | 2 | Scry widget (embeddable) | not started | | | |
+| V2 | 2 | Scry widget (embeddable) | in progress | hecate `portal/scry-widget` | | |
 | P3 | 2 | ScreenCast + Screenshot portals, live share picker | not started | | | |
 | P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | not started | | | |
 | F2a | 2 | Satchel browser | not started | | | |
