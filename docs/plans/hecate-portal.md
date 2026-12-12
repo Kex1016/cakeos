@@ -582,19 +582,22 @@ cancelled when focus moves.
   measures, it doesn't move anything.
 
 **Archive explorer** (builtin, no Ark; David, 2026-12-12, "like yazi already has"). An
-archive is a folder you can walk into with `l`/`Enter`, through `libarchive` (a library):
+archive is a folder you can walk into with `l`/`Enter`, through `libarchive` (a library), and
+`sevenz-rust2` (a pure Rust library) for 7z with a password, which libarchive can neither read
+nor write (decided 2026-12-12):
 
 - **Read**: zip, tar (gz, xz, zst, bz2, lz4), 7z, rar (read only), iso, cpio, deb and rpm; nested
   archives open in place (a zip inside a tar); the columns, linemodes, spot and previews work
   inside as anywhere else (a text file previews from the archive without extracting all of it).
   Listing streams, so a 100k-entry tarball opens fast. Encrypted zip and 7z ask for the password
-  in the prompt line.
+  in the prompt line (a 7z with encrypted names asks before it lists).
 - **Extract**: yank from inside an archive and paste anywhere (only those entries are
   extracted), "extract here" (smart: one top-level folder stays one folder; loose files go into a
   folder named after the archive), "extract to" (a path prompt), all as tasks with progress,
   conflicts and undo.
 - **Create**: "compress" on a selection asks for a name whose extension picks the format (zip,
-  tar.gz, tar.xz, tar.zst, 7z), with level and an optional password for zip/7z.
+  tar.gz, tar.xz, tar.zst, 7z), with level and an optional password for zip/7z (AES-256; a
+  7z's names are encrypted too).
 - **Change**: paste into an open archive or delete inside it rewrites the archive (to a temporary
   file, then replaced), for the writable formats; rar and iso stay read only.
 - **Safety**: entries with absolute paths, `..`, or symlinks pointing outside the target are
@@ -1018,7 +1021,7 @@ Paths are in hecate unless marked cakeos.
 | P2 | **Crossroads skeleton** (portal) + Settings, Inhibit (portal side), Notification, AppChooser and Access (portal side and the shell call contract; their dialogs are P4's, decided 2026-12-12); `hecate.portal`, D-Bus + systemd files, portals.conf, Nix | `crates/hecate-crossroads/` (core + those interfaces), `resources/hecate-portals.conf`, `nix/portal.nix` | — | Opus | high | The D-Bus contract every later portal task hangs on |
 | F1a | **Satchel engine** (part 8, "The engine"): VFS (local, trash, GVfs FUSE; the trait the archive backend plugs into), streaming listing, watching, in-process mime, natural sort, tasks (copy/move/link/trash/delete/extract/compress/chmod) with reflink, verification, pause/cancel and conflicts, undo log, per-mount trash, clipboard formats; fault-injection and property tests | `crates/hecate-satchel/src/core/{vfs,ops,tasks,trash,undo,clipboard,mime}` | F0 | Opus | high | Where data can be lost; needs the strongest model and tests |
 | F1b | **Satchel model**: the yazi-format keymap as the shared `hecate-keys` crate (part 10), config, openers and `hecate-mimeapps.list`, user actions (KDE service menus are not read, decision 22), places/bookmarks (`user-places.xbel` + GTK), marks, fd/rg/zoxide search, tags/comments/ratings in xattrs, git status (`gix`), per-folder view state, session, the Lua plugin stub (part 8) | `crates/hecate-satchel/src/core/{keys,config,open,places,search,meta,git,state,plugin}`, `crates/hecate-keys/` | F0 | Sonnet | high | Well-specified pieces with tests |
-| F1c | **Satchel archive explorer** (part 8): `libarchive` backend on F1a's VFS trait, nested archives, streaming listing, passwords, extract (selected, here, to), create, change in place, zip-slip/bomb guards with fuzz and fixture tests; no Ark | `crates/hecate-satchel/src/core/archive/` | F0 (F1a's VFS trait) | Opus | high | Untrusted input that writes to disk |
+| F1c | **Satchel archive explorer** (part 8): `libarchive` backend on F1a's VFS trait (`sevenz-rust2` for encrypted 7z), nested archives, streaming listing, passwords, extract (selected, here, to), create, change in place, zip-slip/bomb guards with fuzz and fixture tests; no Ark | `crates/hecate-satchel/src/core/archive/` | F0 (F1a's VFS trait) | Opus | high | Untrusted input that writes to disk |
 | S1 | **Clipboard and udisks services** (parts 4 and 5, no UI) with fixtures | `crates/hecate-shell/src/services/{clipboard,udisks}` | — | Sonnet | high | Two D-Bus/Wayland services, clear specs |
 | V1 | **`hecate-preview` + `hecate-mpv` crates** (for Scry and Satchel) (part 10): mime, thumbnail cache (the shell's `services/images/thumbs.rs` moves here and the shell uses it), `syntect` sets, decode/EXIF, gallery listing, the native still decoder and image widget (zoom, pan, rotate, decode-ahead) the viewer and the file manager share; the libmpv iced widget (subsurface, software fallback) | `crates/hecate-preview/`, `crates/hecate-mpv/`, `crates/hecate-shell/src/services/images/thumbs.rs` | V0 | Opus | high | Two shared crates; the mpv widget carries V0's route |
 | M1 | **`hecate-sysinfo`** (part 10b): one sampler for the bar's ☼ window, the meters widgets and the monitor; processes, cgroups/units, amdgpu metrics and DRM fdinfo, hwmon, pressure; `hecate-wisp-helper` (polkit, per-verb actions, pid + start-time check; may act on other users' and root's processes after the password) | `crates/hecate-sysinfo/`, `crates/hecate-wisp/helper/`, `panels/bar/resources.rs`, `panels/widgets/sampler.rs` | — | Sonnet | high | Well-specified /proc and sysfs parsing with fixtures; the helper is small but checked in X1 |

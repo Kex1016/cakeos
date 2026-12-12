@@ -131,3 +131,10 @@ the same commit when it moves the plan.
   line of a failed check and line numbers in step with scrolling can't be drawn on it, and it
   lays out the whole file. The widget keeps the text in a rope and lays out only the visible
   rows. David chose it on the decision card.
+- **7z passwords** (2026-12-12, during F1c): libarchive (3.8.9, nixpkgs) can't read an
+  encrypted 7z ("The archive header is encrypted, but currently not supported") and has no 7z
+  encryption option, so part 8's "encrypted zip and 7z ask for the password" and "a password for
+  zip/7z" couldn't be done with it. David chose on the decision card to **add `sevenz-rust2`**
+  (pure Rust, Apache-2.0) for 7z with a password: opening one, creating one (AES-256, names
+  encrypted too) and changing one in place. libarchive keeps every other format, plain 7z
+  included. Zip passwords stay with libarchive (AES-256).
