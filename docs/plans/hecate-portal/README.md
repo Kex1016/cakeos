@@ -36,7 +36,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | F0 | 0 | Satchel spike (DnD route, yazi crates) | handed back (route (b) on stock iced recommended; question 4 waits for X0) | hecate `portal/files-spike` | none (spike) | [handbacks/F0.md](handbacks/F0.md), [results/F0.md](results/F0.md) |
 | D0 | 0 | Design boards | handed back (48 boards on the canvas, waiting for David's approval) | cakeos `plan/hecate-portal` (`mockup-src/`) | [#23](https://github.com/Kex1016/cakeos/pull/23) | [handbacks/D0.md](handbacks/D0.md) |
 | H0 | 0 | David's PC script | handed back | plan/hecate-portal | | [handbacks/H0.md](handbacks/H0.md), [results/H0.md](results/H0.md) (video test: run `h0/video.sh`; USB mount and PIN pairing still to re-run) |
-| V0 | 0 | libmpv-in-iced spike | in progress | hecate `portal/mpv-spike` | | |
+| V0 | 0 | libmpv-in-iced spike | handed back (headless done; David's PC run `harness/pc.sh` owed before the route pick) | hecate `portal/mpv-spike` | none (spike) | [handbacks/V0.md](handbacks/V0.md), [results/V0.md](results/V0.md) |
 | X0 | 0 | Wave 0 review | not started | | | |
 | P1a | 1 | Compositor capture work | not started | | | |
 | P1b | 1 | Compositor binds, activity, output state | not started | | | |
