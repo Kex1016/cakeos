@@ -28,7 +28,7 @@ in git so every change has a commit.
 
 ## Status
 
-Nothing starts until David approves the plan. P5 runs only if David says so (open question 10).
+Nothing starts until David approves the plan. P5 runs only if David says so (open question 10). T4 doesn't depend on anything and can run whenever. L1 (Lua plugins) is a later task with no row yet.
 
 | Task | Wave | What | State | Branch | PR | Hand-back / review |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -40,6 +40,7 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | X0 | 0 | Wave 0 review | not started | | | |
 | P1a | 1 | Compositor capture work | not started | | | |
 | P1b | 1 | Compositor binds, activity, output state | not started | | | |
+| P1c | 1 | Output mirroring | not started | | | |
 | C1 | 1 | Lens library (hecate-lens) | not started | | | |
 | P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | not started | | | |
 | F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | not started | | | |
@@ -74,4 +75,5 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | T1 | 4 | VM test | not started | | | |
 | T2 | 4 | cakeos wiring | not started | | | |
 | T3 | 4 | Docs | not started | | | |
+| T4 | any | Fix $EDITOR (nano on nushell) | not started | | | |
 | X9 | 4 | Final review | not started | | | |

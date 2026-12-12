@@ -1,6 +1,6 @@
 # Plan: hecate's portal and system services
 
-Status: **draft, waiting for David** (written 2026-12-11). Nothing is built yet. Progress will be
+Status: **draft, waiting for David** (written 2026-12-11; open questions answered 2026-12-12 except 4, 10, 15b and 22). Nothing is built yet. Progress will be
 tracked in [hecate-crossroads/](hecate-portal/README.md) the same way as the native shell: the status
 of every task, the decisions log, hand-backs and reviews.
 
@@ -16,7 +16,7 @@ of every task, the decisions log, hand-backs and reviews.
 5. **Screen recording.**
 6. **Display management.**
 7. **A file manager made from yazi's example**: native, in iced, keyboard first like yazi.
-8. **"The screencast program".** Read here as the user-facing capture app (see open question 1).
+8. **"The screencast program".** The user-facing capture app (reading (a), confirmed 2026-12-12).
 
 Added the same day, as tasks in this plan (part 10):
 
@@ -139,7 +139,7 @@ may be up, and a shell crash must not take every app's open dialog with it. It d
 
 | Interface | What hecate does | UI | Task |
 | --- | --- | --- | --- |
-| **Settings** | `org.freedesktop.appearance`: `color-scheme` (haiiro is dark: 1, unless open question 11 adds a light mode), `accent-color` (the haiiro accent from `theme/haiiro.nix`, as RGB doubles), `contrast` (0, or 1 when the shell's high-contrast setting exists), `reduced-motion` (shell `motion.reduced`). A `moe.haiiro.hecate` namespace adds `game-mode` (on while `animations.enable` is off) and `gamepad-mode`, so our own apps can follow them. `SettingChanged` fires from the shell config watch and hecate's event stream | none | P2 |
+| **Settings** | `org.freedesktop.appearance`: `color-scheme` (always 1, prefer dark: haiiro is dark only, decided 2026-12-12), `accent-color` (the haiiro accent from `theme/haiiro.nix`, as RGB doubles), `contrast` (0, or 1 when the shell's high-contrast setting exists), `reduced-motion` (shell `motion.reduced`). A `moe.haiiro.hecate` namespace adds `game-mode` (on while `animations.enable` is off) and `gamepad-mode`, so our own apps can follow them. `SettingChanged` fires from the shell config watch and hecate's event stream | none | P2 |
 | **Inhibit** | `Inhibit` flags: idle → a Wayland idle inhibitor held by the portal for the request's life; suspend → a logind `sleep` block inhibitor; logout / user switch → a list the session menu reads ("Zen is keeping the session: <reason>"). `CreateMonitor` + `SessionStateChanged` (running, query-end, ending) driven by the session menu, `QueryEndResponse` waits up to 5 s | session menu shows who blocks | P2 (+ S3) |
 | **Notification** | `AddNotification` / `RemoveNotification` forwarded to the shell's notification server (buttons, default action, icon bytes or files, priority, category); `ActionInvoked` back | shell popups | P2 |
 | **AppChooser** | what OpenURI uses when the frontend has to ask: candidates in `defaultApps` order, last choice first, "always use this" writes `~/.config/hecate-mimeapps.list` (Home Manager owns `mimeapps.list` read-only; part 8). OpenURI itself lives in the frontend; with `defaultApps` set most links never ask | shell "open with" panel | P2 |
@@ -150,7 +150,7 @@ may be up, and a shell crash must not take every app's open dialog with it. It d
 | **Background** | apps running with no window: `GetAppState` from hecate's window list; `NotifyBackground` asks once per app (allow / close) and remembers | shell dialog | P4 |
 | **Wallpaper** | `SetWallpaperURI` into the shell's wallpaper service, with its preview | shell dialog | P4 |
 | **FileChooser** | `OpenFile`, `SaveFile`, `SaveFiles`: filters, current filter, choices, current folder/name/file, directory mode, multiple; returns URIs, choices and filter | `hecate-satchel --portal` | F3 |
-| RemoteDesktop, InputCapture | **optional** (open question 10): need an EIS server in hecate (`reis`), the frontend's `ConnectToEIS`, and for InputCapture pointer barriers. Not in the waves unless David says so | — | P5 (optional) |
+| RemoteDesktop, InputCapture | **optional, open question 10** (David asked for a better explanation; see the question): need an EIS server in hecate (`reis`), the frontend's `ConnectToEIS`, and for InputCapture pointer barriers. Not in the waves unless David says so | — | P5 (optional) |
 | Print, Email, Account, Lockdown, Usb, DynamicLauncher | left to GTK or the frontend's defaults | — | — |
 | Secret | gnome-keyring, unchanged | — | — |
 
@@ -225,7 +225,7 @@ the rules they follow, gathered in one place; S3 builds what is missing and test
 | keyboard, pointer, touch, tablet on any surface | yes | ext-idle-notify (today) |
 | **pad input**, game or desktop | **yes** (new) | the pad service sees every pad event (it reads, it doesn't grab), and calls a new hecate IPC action `notify-activity` at most once per second; without it a pad-only game locks after `idle.lock` |
 | pad input **while locked** | wakes the screens, doesn't unlock | same call; the pad stays blocked by the lock (`gamepad::block("lock")`) |
-| media playing (MPRIS `Playing`) | no, by itself (open question 5) | players and browsers inhibit for video themselves |
+| media playing (MPRIS `Playing`) | no, by itself (decided 2026-12-12) | players and browsers inhibit for video themselves |
 
 **What holds idle off.**
 
@@ -237,8 +237,8 @@ the rules they follow, gathered in one place; S3 builds what is missing and test
 | portal `Inhibit` with the idle flag | all three | new (P2) |
 | logind inhibitors with `idle` (`systemd-inhibit --what=idle`) | all three | new: the idle service reads logind's `BlockInhibited` |
 | a game holding the pad (owner check says `Game`) | all three | new: pad activity already covers it while playing; this covers a cutscene |
-| **Game Mode** on | lock and screen off; suspend still follows its timer (open question 5) | new |
-| a screen cast or recording running | screen off only (sharing a screen that went black is useless; locking while presenting is still allowed) | new (open question 5) |
+| **Game Mode** on | lock and screen off; suspend still follows its timer (decided 2026-12-12) | new |
+| a screen cast or recording running | lock and screen off (decided 2026-12-12: a shared or recorded screen must neither go black nor lock); suspend still follows its timer | new |
 | Steam in gamescope (`hecate-steam` unit active) | all three | covered by the owner check (Steam inside gamescope holds the pads) |
 
 **When the screen locks.**
@@ -269,14 +269,15 @@ shows.
 
 - **Service** (`services/clipboard`): a Wayland client of `ext-data-control-v1` (hecate serves it
   and the wlr one). On each new selection it reads the offered types it keeps: text
-  (`text/plain;charset=utf-8`), URIs, and images (`image/png`, first one offered) up to 10 MB.
+  (`text/plain;charset=utf-8`), URIs, and images (`image/png`, first one offered) up to 10 MB (images kept, decided 2026-12-12).
   Primary selection is not kept.
 - **Secrets are never stored**: an offer that carries `x-kde-passwordManagerHint` = `secret`,
   or comes from an app in `clipboard.ignore` (password managers by default), is skipped. History
   pauses while locked.
 - **Store**: `$XDG_STATE_HOME/hecate/clipboard/`, one file per entry plus an index, user-only
   (0700); limits `clipboard.max` (default 200 entries) and `clipboard.days` (default 7), pinned
-  entries never expire. No cliphist, no `wl-paste --watch`.
+  entries never expire. No cliphist, no `wl-paste --watch`. Reliquary **starts empty**: the
+  cliphist history is not imported (decided 2026-12-12).
 - **Panel**, Reliquary (`panels/reliquary`, Mod+V and `clipboard toggle` over IPC): newest first, type-ahead
   search, image thumbnails, pin, delete, clear; Enter puts the entry back on the clipboard
   (the service becomes the source) and, with `clipboard.paste = true`, sends Ctrl+V through
@@ -292,7 +293,7 @@ shows.
   locked (then on unlock).
 - **LUKS**: a shell dialog asks for the passphrase (`Encrypted.Unlock`), then mounts; "remember"
   hands it to the keyring, never to a file.
-- **UI**: a toast ("<label> mounted · Open · Eject"), a devices list in the quick panel (and the
+- **UI** (mount automatically, then tell: decided 2026-12-12): a toast ("<label> mounted · Open · Eject"; Open shows it in Satchel, nothing opens by itself), a devices list in the quick panel (and the
   bar's tray area while any is mounted) with eject (unmount, then `Drive.PowerOff` when the drive
   allows it) and "busy" with the processes holding it when unmount fails. The file manager's
   places list reads the same service.
@@ -314,24 +315,33 @@ shows.
   mode, the pad chord View+Menu+LB and the pad shell menu's "record a clip") calls the recorder.
   While recording the bar shows a red dot with the time; click, the same bind or the same chord
   stops. A toast offers "Open" and "Show in folder".
-- **Replay buffer** (open question 8): an optional mode that keeps the last N seconds in memory
-  and saves them on a chord, which is what "record a clip" means on a console.
-- Settings › recording: folder, container, codec, quality, audio sources, replay length.
+- **Replay buffer** (wanted, decided 2026-12-12): an optional mode that keeps the last N seconds
+  in memory and saves them on a chord, which is what "record a clip" means on a console. **N is
+  a setting** (default 30 s, from 5 s to 10 min); the buffer holds encoded packets, not frames,
+  and Settings shows the memory it will take at the chosen length, codec and quality before
+  it is turned on.
+- **Codec**: H.264 in MP4 by default (plays everywhere); **AV1 is a setting** (the RX 7600
+  encodes it), as are H.265 and MKV.
+- Settings › recording: folder, container, codec, quality, audio sources, replay buffer on/off
+  and its length.
 
 ### 7. Display management: Orrery
 
 - **Settings › displays** (a page in the settings app): the outputs drawn to scale as tiles you
   drag (snapping to edges), and per output mode, refresh, scale, rotation, VRR
   (`adaptive_sync`), HDR when hecate has it, enabled, "focus at startup"; "identify" calls
-  `hecate msg identify`. Mirroring only if hecate grows it (open question 9).
+  `hecate msg identify`. **Mirroring** (needed, decided 2026-12-12): drop a tile onto another to
+  mirror it; the mirror shows the source scaled to fit with bars, or stretched (a setting). hecate
+  has no mirroring today, so P1c adds it.
 - **Apply** goes through `wlr-output-management` (hecate serves it), then a "keep these
   settings?" bar that reverts after 15 s, as every desktop does.
 - **Persisting**: `config.toml` is written by Home Manager and read-only, so hecate gains an
   **output state file**, `$XDG_STATE_HOME/hecate/outputs.toml`, merged over the config's
   `[outputs]` at load and on hotplug (P1b). It holds **profiles**: one per set of connected
   monitors, keyed by make/model/serial (not connector names), applied when that set appears
-  (kanshi's idea, inside hecate). Nix-declared outputs stay the defaults (open question 9 asks
-  which wins).
+  (kanshi's idea, inside hecate). Nix-declared outputs are **only the defaults**: what is set in
+  Orrery wins until it is reset (decided 2026-12-12). A "reset to defaults" button drops the
+  state file's entry for the current monitor set.
 - hecate-greetd's per-user sync already copies the monitor layout for the greeter; it reads the
   state file too, so the login screen matches.
 
@@ -387,7 +397,7 @@ exist here; unknown commands are listed, not fatal), so a user's yazi keys carry
   ours);
 - copy text: `cc` path, `cd` folder, `cf` name, `cn` name without extension;
 - open: `o`/`Enter` open, `O` open with, `e` the editor app, `;` shell command, `:` shell command
-  that waits, `T` terminal here, `Alt+T` linked terminal;
+  that waits, `T` terminal here;
 - views: `.` hidden, `,` sort prefix, `m` linemode, `Tab` spot, `w` tasks, `~`/`F1` help.
 
 On top of those, a **few desktop chords that clash with nothing** in yazi's map, in the default
@@ -463,10 +473,11 @@ name). The shell's clipboard history keeps file copies as URI entries.
 - **User actions** (Dolphin's service menus): `[[action]]` entries in `hecate-satchel.toml` with a
   name, a mime/glob match, a command and "for each file" or "all at once"; they show in `:`'s
   completion and in the context menu. KDE service-menu `.desktop` files that apps ship
-  (`kio/servicemenus/`) are read too, since they are plain desktop actions (open question 22).
-- **Terminal here** (`T`): kitty in the current folder. The answer to Dolphin's F4 terminal
-  panel is a **linked terminal** (`Alt+T`): a kitty window that follows the file manager's
-  folder through kitty's remote control, until either closes (open question 23).
+  (`kio/servicemenus/`) are read too, since they are plain desktop actions (open question 22, still
+  open: David asked for an explanation).
+- **Terminal here** (`T`): the **default terminal** in the current folder, started through
+  `xdg-terminal-exec` (the default-terminal spec; cakeos lists kitty first), falling back to
+  `$TERMINAL`. No terminal panel and no linked terminal (decided 2026-12-12).
 - **Templates**: `a` offers the files in `~/Templates` (`XDG_TEMPLATES_DIR`) as starting points,
   as Dolphin's "Create New" does.
 
@@ -485,7 +496,7 @@ and group, times (modified, accessed, created, changed), mime and the app that o
 filesystem and free space; image size and EXIF, media streams and duration, PDF pages (from
 `hecate-preview`); **git status** of the file in a repository; checksums (SHA-256, SHA-1, MD5) on
 request. In the spot the same keys edit: permissions (`c` chmod prompt with the usual checkboxes
-for the mouse), owner and group (root needed, open question 21), and **tags, comment and rating**
+for the mouse), owner and group (through the admin helper below), and **tags, comment and rating**
 stored in xattrs the KDE way (`user.xdg.tags`, `user.xdg.comment`, `user.baloo.rating`), so tags
 set in Dolphin show here and back. Rows carry small marks for symlinks, read-only, mount points
 and git status (modified, untracked, ignored), the git ones read with `gix` off the UI thread and
@@ -529,9 +540,13 @@ cancelled when focus moves.
 with one name per line (yazi's bulk rename, without leaving for `$EDITOR`); saving shows the
 changes as a list (old → new, clashes in red) and applies them as one undoable task.
 
-**Admin.** A folder you can't write shows that in the status line. Root-owned operations (copy
-into `/etc`, chown) go through a polkit-checked helper only if open question 21 says so;
-`/etc/cakeos` and Nix-managed paths are pointed out the way the editor does it.
+**Admin** (wanted, decided 2026-12-12). A folder you can't write shows that in the status line.
+Root-owned operations (copy or move into a root-owned folder, rename or delete root's files,
+chmod, chown) go through **`hecate-satchel-helper`**, a polkit-checked helper that asks for your
+password: one polkit action per verb, paths passed as open file descriptors where it can (so a
+swapped symlink can't redirect it), each run shown in the task list as "as root". Nix-managed
+paths (`/nix/store` links, `/etc` entries from NixOS) are refused with the reason, the way Scribe
+points them out; `/etc/cakeos` is allowed.
 
 **Integration.**
 
@@ -554,12 +569,12 @@ into `/etc`, chown) go through a polkit-checked helper only if open question 21 
 | Dolphin | hecate-satchel | How |
 | --- | --- | --- |
 | Icons / compact / details views | **not copied** | Miller columns + linemodes (`m`); photo folders in the viewer's gallery |
-| Split view (F3) | **open question 20** | tabs + yank/paste cover it in yazi; a two-pane layout is possible |
+| Split view (F3) | **no** (decided 2026-12-12) | tabs + yank/paste do the job |
 | Places panel | yes | `g` goto (+ optional sidebar), `user-places.xbel` shared |
 | Breadcrumb / editable location bar | yes | header crumb, `Ctrl+L` |
 | Tabs, restore on start | yes | `t`, `1`-`9`, session restore |
 | Information panel, properties dialog | yes | the spot (`Tab`) |
-| Permissions / owner editing | yes / q21 | spot, helper for root |
+| Permissions / owner editing | yes | spot, admin helper for root |
 | Checksums | yes | spot, on request |
 | Folder size | yes | spot, background count |
 | Filter bar (Ctrl+I) | yes | `f` |
@@ -579,8 +594,8 @@ into `/etc`, chown) go through a polkit-checked helper only if open question 21 
 | Archives as folders (KIO) | yes, read-only | `libarchive` backend |
 | Network (sftp, smb, WebDAV), MTP (KIO) | yes | GVfs FUSE mounts + connect prompt |
 | Mount / unmount / eject, LUKS | yes | udisks service (part 5) |
-| Terminal panel (F4) | different | linked kitty window (`T`), q23 |
-| Open terminal here | yes | `T` |
+| Terminal panel (F4) | **no** (decided 2026-12-12) | "terminal here" (`T`) only |
+| Open terminal here | yes | `T`, the default terminal |
 | Previews and thumbnails | yes | embedded viewer/editor, shared thumbnail cache |
 | Show hidden, sort per folder | yes | `.`, `,`, remembered per folder |
 | Select markers on hover, rubber band | yes | mouse |
@@ -588,7 +603,7 @@ into `/etc`, chown) go through a polkit-checked helper only if open question 21 
 | Open with, set default | yes | `O`, `hecate-mimeapps.list` |
 | FileManager1 D-Bus ("show in folder") | yes | single instance |
 | Recent files / locations | yes | `recently-used.xbel`, zoxide |
-| Admin mode (kio-admin) | q21 | polkit helper or nothing |
+| Admin mode (kio-admin) | yes | `hecate-satchel-helper` (polkit, asks for the password) |
 | Disk usage (Filelight) | later | folder size in the spot; a treemap is out of scope |
 | Activities, KDE Connect menu | no | not on hecate |
 | Toolbar, menu bar, configurable toolbar | **not copied** | keys, which-key hints, context menu |
@@ -599,11 +614,15 @@ no stable API, and some pull the TUI stack. F0 checks whether `yazi-fs` and `yaz
 build without ratatui and do what we need; if yes, they are pinned and wrapped; if not, the logic
 is ported with credit. Either way the keymap format is yazi's.
 
-**Lua plugins: deferred.** yazi's plugins are written against its TUI (`ui.*` widgets, the `cx`
-context, `ya.*` with terminal previews). Running them in a GUI means emulating a terminal UI
-API, and most popular plugins are previewers we draw natively anyway. Deferred until after
-Wave 4; if David wants it, a later task can host "functional" plugins only (entry and fetcher
-plugins through `mlua` with a small `ya` subset), never the UI ones (open question 3).
+**Lua plugins: a later task, with a stub now** (decided 2026-12-12). yazi's plugins are written
+against its TUI (`ui.*` widgets, the `cx` context, `ya.*` with terminal previews). Running them in
+a GUI means emulating a terminal UI API, and most popular plugins are previewers we draw natively
+anyway. So the waves only leave room for it: F1b defines a `Plugin` trait at the two places a
+plugin would hook in (an entry command from the keymap's `plugin <name>`, and a fetcher that adds
+to a file's metadata), parses `[plugin]` in the config and yazi's `plugin` keymap commands, and
+reports them as "plugins aren't supported yet" in the help instead of failing. **L1** (after
+Wave 4, not scheduled) would host "functional" plugins only (entry and fetcher plugins through
+`mlua` with a small `ya` subset), never the UI ones.
 
 **As the portal's file chooser** (`hecate-satchel --portal`, F3): the same browser with a bottom
 row: file name field (save), the filters as a select, the portal's `choices` as toggles and
@@ -612,7 +631,7 @@ folders. It opens as a dialog child of the app's window (xdg-foreign), starts in
 `current_folder` or the last folder for that app, and returns through the portal. Places: XDG
 folders, GTK bookmarks, mounted drives from part 5.
 
-### 9. "The screencast program": Lens (open question 1)
+### 9. "The screencast program": Lens
 
 Read as **one place for everything the capture path does**, **Lens**, a panel in the shell
 (an app window if it grows):
@@ -622,18 +641,17 @@ Read as **one place for everything the capture path does**, **Lens**, a panel in
 - **who is capturing now**: every live capture from the compositor's `capture-sessions` event and
   every portal ScreenCast session, with "stop" (privacy control);
 - **library**: recent recordings and screenshots with thumbnails, open, show in files, delete;
-- optional: **stream** to an RTMP URL (Twitch, YouTube) with the same pipeline (`rtmp2sink`), if
-  open question 1 says so.
-
-The other readings, casting the screen to a TV (Chromecast, Miracast) or a full OBS-like
-studio, are out of this plan unless David picks them.
+David confirmed this reading (a) on 2026-12-12: no live streaming, no casting to a TV, no
+OBS-like studio.
 
 ### 10. Native apps: editor, process monitor, network and Bluetooth, viewer
 
 (Added 2026-12-11 at David's request.) Four iced apps drawn with haiiro-iced, each an xdg
 toplevel with a desktop entry, a pad layout (G6's pattern, the kit's `haiiro_iced::pad`) and
-the haiiro look. Names are placeholders (open question 13). They share code instead of each
-growing its own copy:
+the haiiro look. **Reuse first** (David, 2026-12-12): each app is standalone, but takes what the
+shell, the kit and the shared crates already have before writing its own (Ley is pages of the
+settings app on the shell's services; Wisp's numbers are the meters'; Satchel and Scry share
+previews; every app reads `hecate-keys`). They share code instead of each growing its own copy:
 
 | Shared crate | What it holds | Users | Task |
 | --- | --- | --- | --- |
@@ -654,16 +672,18 @@ question 19 asks whether the pane may switch to editing in place). The file choo
 uses it too.
 
 **What it is.** A small editor for config files and quick edits, not an IDE: CakeVim (nvf) stays
-the editor for real work. Opens from the file manager (`e`, and the `textEditor` role if David
-makes it the default, open question 14), from `hecate-scribe <file>[:line]`, and as `$VISUAL` for
-other programs. The file manager's bulk rename uses the widget directly.
+the editor for real work. Opens from the file manager (`e`) and from `hecate-scribe <file>[:line]`.
+**nvim stays `defaultApps.textEditor`, `$EDITOR` and `$VISUAL`** (decided 2026-12-12); Scribe is
+not made the default. Today `$EDITOR` is actually `nano` on hecate: the Home Manager
+`sessionVariables` that set nvim only reach POSIX shells, and the login shell is nushell, so
+NixOS's default wins. T4 fixes that, separately from the waves. The file manager's bulk rename uses the widget directly.
 
 **Keys: the file manager's.** Read from the same `keymap.toml` through `hecate-keys`, under an
 `[editor]` section with yazi-style defaults: a **normal** mode where `h j k l`, `gg`/`G`, `/`,
 `n`/`N`, `y`/`x`/`p`, `v` (visual), `u`/`Ctrl+r`, `:` (commands: `w`, `q`, `wq`, `e <file>`,
 `set`) work as they do in the file manager, and an **insert** mode (`i`, `a`, `o`; Escape
-leaves). Tabs as in the file manager (`t`, `1`-`9`). Plain typing editors can set
-`editor.modal = false` (insert only, Ctrl chords), see open question 14.
+leaves). Tabs as in the file manager (`t`, `1`-`9`). **Modal by default** (decided
+2026-12-12); `editor.modal = false` gives insert only with Ctrl chords for anyone who wants it.
 
 **Capabilities.**
 
@@ -685,10 +705,10 @@ leaves). Tabs as in the file manager (`t`, `1`-`9`). Plain typing editors can se
   Home Manager links), and "open the CakeOS source" for `/etc/cakeos`;
 - **root files**: opening a file you can't write shows a "save as root" action that writes
   through a polkit-checked helper (`hecate-scribe-helper`, copy to a temp file then an atomic
-  rename by the helper, owner and mode kept). Open question 14 asks whether to have it at all;
+  rename by the helper, owner and mode kept). Kept (decided 2026-12-12);
 - large files (> 20 MB) open read-only; binary files are refused with a hex hint.
 - Pad: browsing and reading work with the pad (scroll, find next, tabs); typing needs a keyboard
-  or the on-screen keyboard (open question 18).
+  or the pad's on-screen keyboard (part 10c).
 
 #### 10b. Process monitor: Wisp (`hecate-wisp`)
 
@@ -717,14 +737,16 @@ only while a window is open; one sampling thread, at `top.interval` (default 1 s
   its CPU, GPU, VRAM, RAM, threads and temperatures with history, the system's CPU and GPU
   temperatures and clocks, and two actions, "end the game" (SIGTERM, then SIGKILL after a
   confirm) and "priority". It opens by itself when Game Mode is on (a setting) and is a page of
-  the pad shell menu.
+  the pad shell menu. *Open (question 15b): David asked what this view would look like; D0 draws
+  it as a board first, and he decides from that whether it stays and whether it opens by itself.*
 
 **Actions.** Signals (TERM, KILL, STOP, CONT, HUP, INT, USR1/2) to one process, a selection or a
 whole unit (`systemctl --user stop` for user units, `kill` per pid otherwise); **priority**: nice
 (-20 to 19) and I/O class/priority (`ioprio_set`), and for a unit its `CPUWeight`/`IOWeight`
 through systemd. Raising priority or touching other users' processes needs privileges: a small
 polkit-checked helper (`hecate-wisp-helper`, one action per verb, the target pid re-checked by
-start time so a reused pid is refused), or none at all (open question 15). Killing hecate,
+start time so a reused pid is refused); it asks for the password through polkit. **Allowed for
+other users' and root's processes** (decided 2026-12-12). Killing hecate,
 hecate-shell or the session's own services asks twice.
 
 Keys through `hecate-keys` (`j`/`k` move, `K` kill menu, `n` nice, `t` tree, `g` Game Mode
@@ -736,17 +758,29 @@ view, `/` filter, `~` help).
 for the quick toggles. It builds on the shell's existing services (`services/network`, NM over
 D-Bus; `services/bluetooth`, BlueZ), so it lives **in the settings app** as two pages, Settings ›
 network and Settings › bluetooth, with a desktop entry ("Network") and `hecate-shell msg
-settings open network` to open them; a separate binary would duplicate both services (open
-question 16).
+settings open network` to open them; a separate binary would duplicate both services (decided
+2026-12-12: reuse as much as possible).
 
 **Network.** Wi-Fi: scan list with strength, security and band, connect (WPA2/3 personal,
 **WPA enterprise** 802.1X with PEAP/TTLS/TLS fields), hidden networks, forget, share as a QR
 code. Saved connections: edit autoconnect and priority, metered, MAC randomisation, IPv4/IPv6
-(auto or manual addresses, DNS, routes), proxy. Ethernet with the same page. **VPN**: WireGuard
-(import a `.conf`, or create one: keys generated, peers edited) through NM's native WireGuard,
-OpenVPN by importing a `.ovpn` through NM's openvpn plugin (cakeos adds the plugin), other NM
-VPN plugins listed if installed; connect/disconnect and "on with this Wi-Fi". A **hotspot**
-toggle. Connectivity check and the public IP (already in the service).
+(auto or manual addresses, DNS, routes), proxy. Ethernet with the same page. **VPN**
+(decided 2026-12-12: Tailscale first, WireGuard and OpenVPN welcome, no hotspot):
+
+- **Tailscale** (cakeos already runs `tailscaled` on every machine): up/down, the signed-in
+  account and tailnet, the exit node (pick one, or none; "allow LAN access"), the peers with
+  their Tailscale IPs and MagicDNS names (copy either, online state, OS), and the login link
+  when it needs one. Read and set through tailscaled's **LocalAPI** on its unix socket (what the
+  `tailscale` CLI uses); changing settings needs the user to be tailscaled's **operator**, which
+  T2 sets in cakeos (`services.tailscale.extraSetFlags = [ "--operator=<primary user>" ]`).
+  Tailscale shows in the quick panel's VPN list beside the NM ones.
+- **WireGuard** (import a `.conf`, or create one: keys generated, peers edited) through NM's
+  native WireGuard.
+- **OpenVPN** by importing a `.ovpn` through NM's openvpn plugin (cakeos adds the plugin); other
+  NM VPN plugins listed if installed.
+- connect/disconnect and "on with this Wi-Fi" for the NM ones.
+
+**No hotspot.** Connectivity check and the public IP (already in the service).
 
 **Bluetooth.** Adapters (power, name, discoverable), devices grouped as connected, paired and
 nearby, with type icons and battery (already read). **Pairing**: the shell registers a **BlueZ
@@ -756,9 +790,32 @@ they also show when the app is closed. Trust, block, rename, forget; audio devic
 profile (A2DP / HFP) through the audio service; the AirPods extras stay with librepods.
 
 **Pad.** Every list and toggle is reachable with the pad (G6's pattern). Passwords and PINs
-need text entry from the pad: the plan adds an **on-screen keyboard** part to haiiro-iced's pad
-layer (D0 draws it, W2 builds it, open question 18), which the editor, the launcher and the
-file chooser can then use.
+need text entry from the pad, so W2 adds an **on-screen keyboard** part to haiiro-iced's pad
+layer (D0 draws it first), which Scribe, the launcher, Satchel's prompts and the file chooser
+then use. Not Steam's keyboard (only there while Steam runs).
+
+**The dual-stick keyboard** (decided 2026-12-12, after the keyboard app David uses): the
+keyboard is split into **two halves**, left hand and right hand, as on a real keyboard. The
+**left stick points into the left half and the right stick into the right half**: the stick's
+direction and how far it is pushed pick a key (the stick is an absolute pointer inside its half,
+so a key is always at the same stick position and can be learned by feel), and the picked key in
+each half is lit. The **trigger on the same side types** that half's key (LT for the left, RT for
+the right), so both hands can type at once. The other buttons do the rest:
+
+| Button | Does |
+| --- | --- |
+| LB / RB | layer down / up: letters, numbers and symbols, accents |
+| B | backspace (hold to repeat) |
+| A | enter / done |
+| Y | space |
+| X | shift, held; tapped twice, caps lock |
+| d-pad | moves the text cursor; up/down picks a suggestion when the field has them |
+| View | hides the keyboard (cancel) |
+| Menu | switches the layout |
+
+Layouts: QWERTY first, plus the layouts in `cakeos.keyboardLayouts`. The button map is part of
+the per-controller pad maps (G12's), so it follows each controller's real labels and can be
+changed. Open question 18b asks which app David uses, so D0 can draw from it.
 
 #### 10d. Image and media viewer: Scry (`hecate-scry`)
 
@@ -830,7 +887,7 @@ pane that scrolls, resizes and gets clipped is part of what V0 tests.
 - The haiiro design system (tokens in `theme/haiiro.nix`, the kit's parts in hecate's
   `haiiro-iced` gallery). New kit parts D0 is expected to need: a tree/column list with
   selection, a path crumb, a progress row for tasks, a monitor-layout canvas, graphs (per-core CPU, history lines), a
-  sortable table/tree, an on-screen keyboard for the pad, media controls (seek bar, volume).
+  sortable table/tree, the dual-stick on-screen keyboard for the pad (both halves, the lit key per stick, layers), media controls (seek bar, volume).
 - Mockup scripts go in [`hecate-portal/mockup-src/`](hecate-portal/mockup-src/).
 
 ## Tasks
@@ -864,15 +921,16 @@ Paths are in hecate unless marked cakeos.
 | **Wave 1** | | | | | | |
 | P1a | **Compositor capture work** (part 2): P0's fixes, frames for hidden windows, captures under lock, `capture-sessions` IPC event and stop | `crates/hecate/src/handlers/image_copy_capture.rs`, `protocols/screencopy.rs`, capture arms in `crates/hecate/src/ipc` | P0 | Opus | high | Compositor rendering and a privacy rule |
 | P1b | **Compositor glue**: client-registered binds with press/release events (for GlobalShortcuts), `notify-activity` action, the output state file and profiles | `crates/hecate/src/config/`, bind and idle arms in `crates/hecate/src/ipc`, `crates/hecate/src/input` (binds) | — | Opus | high | Input and config in the compositor; must not leak keys |
+| P1c | **Output mirroring** in hecate (part 7, decided 2026-12-12): an output can mirror another (scaled to fit with bars, or stretched), set in the output state file, `[outputs."<name>"] mirror = "<source>"` and over IPC; the mirror is a copy of the source's frame, not a second layout | `crates/hecate/src/backend/mirror.rs`, the mirror arms of `crates/hecate/src/config/` and `ipc` | — | Opus | high | Rendering one output's frame on another, per backend |
 | C1 | **Lens library** (`hecate-lens`) + CLI (part 2) | `crates/hecate-lens/` | P0 | Opus | high | Shared by four users; PipeWire negotiation |
 | P2 | **Crossroads skeleton** (portal) + Settings, Inhibit (portal side), Notification, AppChooser, Access; `hecate.portal`, D-Bus + systemd files, portals.conf, Nix | `crates/hecate-crossroads/` (core + those interfaces), `resources/hecate-crossroadss.conf`, `nix/portal.nix` | — | Opus | high | The D-Bus contract every later portal task hangs on |
 | F1a | **Satchel engine** (part 8, "The engine"): VFS (local, trash, archives, GVfs FUSE), streaming listing, watching, in-process mime, natural sort, tasks (copy/move/link/trash/delete/extract/compress/chmod) with reflink, verification, pause/cancel and conflicts, undo log, per-mount trash, clipboard formats; fault-injection and property tests | `crates/hecate-satchel/src/core/{vfs,ops,tasks,trash,undo,clipboard,mime}` | F0 | Opus | high | Where data can be lost; needs the strongest model and tests |
-| F1b | **Satchel model**: the yazi-format keymap as the shared `hecate-keys` crate (part 10), config, openers and `hecate-mimeapps.list`, user actions and KDE service menus, places/bookmarks (`user-places.xbel` + GTK), marks, fd/rg/zoxide search, tags/comments/ratings in xattrs, git status (`gix`), per-folder view state, session | `crates/hecate-satchel/src/core/{keys,config,open,places,search,meta,git,state}`, `crates/hecate-keys/` | F0 | Sonnet | high | Well-specified pieces with tests |
+| F1b | **Satchel model**: the yazi-format keymap as the shared `hecate-keys` crate (part 10), config, openers and `hecate-mimeapps.list`, user actions and KDE service menus, places/bookmarks (`user-places.xbel` + GTK), marks, fd/rg/zoxide search, tags/comments/ratings in xattrs, git status (`gix`), per-folder view state, session, the Lua plugin stub (part 8) | `crates/hecate-satchel/src/core/{keys,config,open,places,search,meta,git,state,plugin}`, `crates/hecate-keys/` | F0 | Sonnet | high | Well-specified pieces with tests |
 | S1 | **Clipboard and udisks services** (parts 4 and 5, no UI) with fixtures | `crates/hecate-shell/src/services/{clipboard,udisks}` | — | Sonnet | high | Two D-Bus/Wayland services, clear specs |
 | V1 | **`hecate-preview` + `hecate-mpv` crates** (for Scry and Satchel) (part 10): mime, thumbnail cache (the shell's `services/images/thumbs.rs` moves here and the shell uses it), `syntect` sets, decode/EXIF, gallery listing, the native still decoder and image widget (zoom, pan, rotate, decode-ahead) the viewer and the file manager share; the libmpv iced widget by V0's route | `crates/hecate-preview/`, `crates/hecate-mpv/`, `crates/hecate-shell/src/services/images/thumbs.rs` | V0 | Opus | high | Two shared crates; the mpv widget carries V0's route |
-| M1 | **`hecate-sysinfo`** (part 10b): one sampler for the bar's ☼ window, the meters widgets and the monitor; processes, cgroups/units, amdgpu metrics and DRM fdinfo, hwmon, pressure; `hecate-wisp-helper` (polkit, per-verb actions, pid + start-time check) | `crates/hecate-sysinfo/`, `crates/hecate-wisp/helper/`, `panels/bar/resources.rs`, `panels/widgets/sampler.rs` | — | Sonnet | high | Well-specified /proc and sysfs parsing with fixtures; the helper is small but checked in X1 |
-| W1 | **Ley services** (network and Bluetooth) (part 10c): BlueZ pairing agent with shell dialogs, NM connection editing (IP, DNS, 802.1X, metered), WireGuard create/import, OpenVPN import, hotspot; fixtures for each | `crates/hecate-shell/src/services/{network,bluetooth}`, pairing dialog arm | — | Opus | high | A pairing agent and credential handling: security edges |
-| X1 | **Wave 1 review**: capture under lock, bind registration can't see other keys, portal object paths and request lifetimes, clipboard secrets, udisks never mounts while locked, the top and edit helpers can't be steered at other files or pids, the pairing agent never auto-accepts | none | P1a to S1, V1, M1, W1 | Opus | high | Security-relevant foundations |
+| M1 | **`hecate-sysinfo`** (part 10b): one sampler for the bar's ☼ window, the meters widgets and the monitor; processes, cgroups/units, amdgpu metrics and DRM fdinfo, hwmon, pressure; `hecate-wisp-helper` (polkit, per-verb actions, pid + start-time check; may act on other users' and root's processes after the password) | `crates/hecate-sysinfo/`, `crates/hecate-wisp/helper/`, `panels/bar/resources.rs`, `panels/widgets/sampler.rs` | — | Sonnet | high | Well-specified /proc and sysfs parsing with fixtures; the helper is small but checked in X1 |
+| W1 | **Ley services** (network and Bluetooth) (part 10c): BlueZ pairing agent with shell dialogs, NM connection editing (IP, DNS, 802.1X, metered), Tailscale through tailscaled's LocalAPI (status, up/down, exit node, peers), WireGuard create/import, OpenVPN import; no hotspot; fixtures for each | `crates/hecate-shell/src/services/{network,bluetooth}`, pairing dialog arm | — | Opus | high | A pairing agent and credential handling: security edges |
+| X1 | **Wave 1 review**: capture under lock, bind registration can't see other keys, portal object paths and request lifetimes, clipboard secrets, udisks never mounts while locked, the Wisp, Scribe and Satchel helpers can't be steered at other files or pids (symlink swaps, reused pids), the pairing agent never auto-accepts | none | P1a to S1, P1c, V1, M1, W1 | Opus | high | Security-relevant foundations |
 | **Wave 2** | | | | | | |
 | P3 | **ScreenCast + Screenshot portals**, restore tokens, share picker with live previews, capture dot in the bar, xdpw removed | `crates/hecate-crossroads/src/{screencast,screenshot}`, `crates/hecate-shell/src/panels/share`, bar capture arm | C1, P1a, P2 | Opus | high | The most used portal; picker + PipeWire |
 | P4 | **GlobalShortcuts, Background, Wallpaper portals** + their dialogs and the Settings › shortcuts page | `crates/hecate-crossroads/src/{global_shortcuts,background,wallpaper}`, `crates/hecate-shell/src/panels/portal/`, settings page | P1b, P2 | Opus | medium | Assembly on P1b's contract |
@@ -883,25 +941,30 @@ Paths are in hecate unless marked cakeos.
 | S3 | **Idle and lock rules** (part 3): pad activity, logind idle inhibitors, Game Mode, portal Inhibit, capture holds screen off, `lock.beforeSleep`, `idle.lockedScreenOff`, the session menu's inhibitor list | `crates/hecate-shell/src/services/idle*`, `crates/hecate-shell/src/panels/lock/{idle,sleep}.rs`, session menu arm | P1b, P2 | Opus | high | Rules with security edges (never sleep unlocked) |
 | X2 | **Wave 2 review**: a window shared from a hidden workspace keeps updating, restore tokens can't be replayed by another app, shortcut dialog can't be spoofed, each idle rule row tested, clipboard panel shows no secrets, the editor widget's read-only mode can't write, the preview pane never starts mpv until asked | none | P3 to S3, E1, V2 | Opus | high | Privacy and lock rules |
 | **Wave 3** | | | | | | |
-| F2b | **Satchel integration and finish**: tasks list (`w`), trash place, bulk rename on the editor widget, connect to server, drives and remotes in goto, terminal here and the linked terminal, templates, admin helper if q21 says so, single instance, `org.freedesktop.FileManager1`, desktop entry, `--chooser-file`/`--cwd-file`, session restore, pad layout | `crates/hecate-satchel/src/{app,dbus,dialogs,pad}`, `crates/hecate-satchel/helper/` | F2a, S1, W2 (pad keyboard) | Opus | high | Many small features that make it a daily driver |
+| F2b | **Satchel integration and finish**: tasks list (`w`), trash place, bulk rename on the editor widget, connect to server, drives and remotes in goto, terminal here (default terminal), templates, admin operations through `hecate-satchel-helper`, single instance, `org.freedesktop.FileManager1`, desktop entry, `--chooser-file`/`--cwd-file`, session restore, pad layout | `crates/hecate-satchel/src/{app,dbus,dialogs,pad}`, `crates/hecate-satchel/helper/` | F2a, S1, W2 (pad keyboard) | Opus | high | Many small features that make it a daily driver |
 | F3 | **FileChooser portal** on `hecate-satchel --portal` (part 8) | `crates/hecate-crossroads/src/file_chooser`, `crates/hecate-satchel/src/portal` | F2a, P2 | Opus | high | Spec details (filters, choices, xdg-foreign) |
-| C2 | **Memento** (`hecate-memento`) + recorder service + Settings › recording, `record.sh` removed, replay buffer if David wants it | `crates/hecate-memento/`, `crates/hecate-shell/src/services/recorder`, `scripts/videos/` | C1 | Opus | high | GStreamer, VA-API, audio mixing |
-| C3 | **Lens panel** (part 9, per open question 1) | `crates/hecate-shell/src/panels/lens` | C2, P3 | Sonnet | high | Assembly on C2 and P3 |
-| S4 | **Orrery** (display management, part 7): Settings › displays, apply + revert, profiles; hecate-greetd sync reads the state file | `crates/hecate-shell/src/panels/settings/orrery.rs`, hecate-greetd sync arm | P1b | Opus | high | Layout editor and a revert that must always work |
+| C2 | **Memento** (`hecate-memento`) + recorder service + Settings › recording, `record.sh` removed, AV1/H.265 as settings, replay buffer with an adjustable length and its memory estimate | `crates/hecate-memento/`, `crates/hecate-shell/src/services/recorder`, `scripts/videos/` | C1 | Opus | high | GStreamer, VA-API, audio mixing |
+| C3 | **Lens panel** (part 9, reading (a)) | `crates/hecate-shell/src/panels/lens` | C2, P3 | Sonnet | high | Assembly on C2 and P3 |
+| S4 | **Orrery** (display management, part 7): Settings › displays, apply + revert, profiles, mirroring, reset to the Nix defaults; hecate-greetd sync reads the state file | `crates/hecate-shell/src/panels/settings/orrery.rs`, hecate-greetd sync arm | P1b, P1c | Opus | high | Layout editor and a revert that must always work |
 | P5 | *(optional, open question 10)* **RemoteDesktop + InputCapture**: EIS in hecate, the two portals | `crates/hecate/src/eis/`, `crates/hecate-crossroads/src/{remote_desktop,input_capture}` | P2, P3 | Opus | high | Input injection into the compositor |
-| E2 | **Scribe app** (text editor) (part 10a) on E1's widget: tabs, `:` commands, find/replace, checks on save, Nix-store read-only bar, `hecate-scribe-helper` for root files (if open question 14 keeps it), desktop entry, pad reading layout | `crates/hecate-scribe/src/{app,helper}`, `crates/hecate-scribe/src/main.rs` | E1, D0 | Opus | high | A privileged save path |
+| E2 | **Scribe app** (text editor) (part 10a) on E1's widget: tabs, `:` commands, find/replace, checks on save, Nix-store read-only bar, `hecate-scribe-helper` for root files, desktop entry, pad reading layout | `crates/hecate-scribe/src/{app,helper}`, `crates/hecate-scribe/src/main.rs` | E1, D0 | Opus | high | A privileged save path |
 | M2 | **Wisp app** (process monitor, part 10b): overview, processes list/tree, details, signals and priority through the helper, Game Mode view (opens with Game Mode, page in the pad shell menu), desktop entry | `crates/hecate-wisp/src/`, pad shell menu arm | M1, D0 | Sonnet | high | Repeats panel and meter patterns on M1's data |
-| W2 | **Ley pages** (Settings › network and bluetooth) (part 10c) + the pad's **on-screen keyboard** in haiiro-iced, "Network" desktop entry, `settings open network` | `crates/hecate-shell/src/panels/settings/{network,bluetooth}.rs`, `crates/haiiro-iced/src/pad/keyboard.rs` | W1, D0 | Opus | high | Large pages plus a new kit part every pad text field will use |
+| W2 | **Ley pages** (Settings › network and bluetooth) (part 10c) + the pad's **dual-stick on-screen keyboard** in haiiro-iced (part 10c), "Network" desktop entry, `settings open network` | `crates/hecate-shell/src/panels/settings/{network,bluetooth}.rs`, `crates/haiiro-iced/src/pad/keyboard.rs` | W1, D0 | Opus | high | Large pages plus a new kit part every pad text field will use |
 | V3 | **Scry app** (viewer) (part 10d) on V2's widget: single, gallery, video/audio controls, the per-file path toggle, `hecate-keys` keys, VA-API hwdec, MPRIS, pad layout, desktop entry and mime list | `crates/hecate-scry/src/{app,gallery,media}`, `crates/hecate-scry/src/main.rs` | V2, D0 | Opus | high | Media UI on V2's embedding |
 | X3 | **Wave 3 review**: file chooser against GTK's and KDE's test apps (filters, choices, save overwrite), recordings play back with audio in sync, display revert after a bad mode, cast panel lists every live capture | none | F3, C2, C3, S4 (P5) | Opus | high | User-visible behaviour, many specs |
 | XF | **Satchel review** (Dolphin replacement): the parity table row by row on headless hecate, then a daily-driver script: copy 20 GB with conflicts, pause, cancel and undo; a USB stick from plug to eject; an sftp share; archives in and out; clipboard and DnD with Dolphin, Zen and kitty; Zen's "show in folder"; a 100k folder; non-UTF-8 names; ENOSPC on a full loop device; yazi's keymap of David's dotfiles loaded | none | F1a, F1b, F2a, F2b, F3 | Opus | xhigh | It replaces a daily tool; one more independent read |
 | H1 | **David's Satchel trial**: a week with `hecate-satchel` as his file manager on his PC (Dolphin still installed), a short form for what he missed or what annoyed him; fixes go back to F1a-F2b before T2 makes it the default | `docs/plans/hecate-portal/results/h1.md` (cakeos) | XF | Sonnet | medium | His word decides the default |
-| X4 | **Apps review**: editor app saves (checks, root helper, Nix files read-only), monitor numbers against `top`/`radeontop`, kill/priority refused where they should be, Wi-Fi/VPN/pairing flows incl. a passkey device, on-screen keyboard from the pad, viewer stills/video/audio and the shared keys behave like the file manager's | none | E2, M2, W2, V3 | Opus | high | Four apps, one independent read |
+| X4 | **Apps review**: editor app saves (checks, root helper, Nix files read-only), monitor numbers against `top`/`radeontop`, kill/priority refused where they should be, Wi-Fi/VPN/pairing flows incl. a passkey device, the dual-stick keyboard typing a Wi-Fi password, Tailscale exit node switch, viewer stills/video/audio and the shared keys behave like the file manager's | none | E2, M2, W2, V3 | Opus | high | Four apps, one independent read |
 | **Wave 4** | | | | | | |
 | T1 | **VM test** `vm-portal-services`: each portal through the `ashpd` client, a screen cast consumed and counted, a file picked by keys, DnD between `hecate-satchel` and a test client, files yanked in `hecate-satchel` pasted by a GTK test client and back, a `FileManager1.ShowItems` call selecting the file, a move undone, clipboard copy/paste/secret skip, a udisks loop device mounted and ejected, a recording that plays, a display profile on a second virtual output; the apps: a TOML edited and saved by keys, a test process found and killed in the monitor, a Wi-Fi network joined on `mac80211_hwsim` and a device paired on `btvirt`, a PNG (native path, no mpv started) and a short video (mpv software render) opened in the viewer; budgets below | `nix/tests/portal*` | all | Opus | high | Integration |
-| T2 | **cakeos wiring** (needs H1 for the file manager default): hecate desktop takes the new portal config, udisks2, `defaultApps.fileManager` = hecate-satchel once H1 passes (Dolphin removed or kept per open question 2), `textEditor`/`imageViewer`/`videoPlayer`/`audioPlayer` per open questions 14 and 17, NM's openvpn plugin, drops cliphist/wf-recorder/xdpw from the closure; every preset still evaluates | cakeos `modules/desktops/hecate/` | T1 | Sonnet | medium | Plumbing with checks |
+| T2 | **cakeos wiring** (needs H1 for the file manager default): hecate desktop takes the new portal config, udisks2, `defaultApps.fileManager` = Satchel once H1 passes (Dolphin stays installed), `imageViewer`/`videoPlayer`/`audioPlayer` = Scry once X4 passes (Gwenview and mpv stay installed), `textEditor` stays nvim, NM's openvpn plugin, tailscaled's operator set to the primary user, kitty first in `xdg-terminals.list`, drops cliphist/wf-recorder/xdpw from the closure; every preset still evaluates | cakeos `modules/desktops/hecate/` | T1 | Sonnet | medium | Plumbing with checks |
+| T4 | **Fix `$EDITOR`** (cakeos, independent of the waves, can go now): `EDITOR`/`VISUAL` are `nano` on hecate because Home Manager's `sessionVariables` (nvim, and `TERMINAL=kitty`) only reach POSIX shells and the login shell is nushell; set them where nushell and the graphical session both see them (nushell's `environmentVariables` and the systemd user environment, or the system default when CakeVim is on), for every desktop preset, not only hecate | cakeos `modules/home/shell/`, `modules/home/editor/cakevim.nix`, the desktops' `home.nix`/`terminal.nix` | — | Sonnet | medium | A small config fix with an eval check |
 | T3 | **Docs**: hecate `docs/portal.md`, `docs/satchel.md`, `docs/apps.md` (Scribe, Wisp, Ley, Scry), `docs/shell.md` sections, cakeos CLAUDE.md | docs | T1 | Haiku | low | Text only |
 | X9 | **Final review**: everything merged against this plan, open findings from X0 to X4, CakeOS evaluates for every preset, no xdpw/cliphist/wf-recorder left in the hecate closure | none | all | Opus | xhigh | Independent read |
+
+**Later, not scheduled:** L1, yazi "functional" Lua plugins in Satchel (entry and fetcher
+plugins through `mlua`, a small `ya` subset), on the stub F1b leaves (decided 2026-12-12: a
+later task, maybe never; the stub costs little).
 
 Fable is used once (D0). Haiku only for docs (T3). Agent type is general-purpose throughout.
 
@@ -953,8 +1016,8 @@ X4 reviews them apart from X3, so they can merge on their own.
 - **libmpv inside iced**: a subsurface under an iced window has to stay in sync on resize and
   scale changes, and iced owns the surface; V0 measures the three routes before anything is
   built on one.
-- **Privileged helpers** (editor's root save, monitor's kill/renice): small, polkit-checked,
-  one action per verb, reviewed in X1 and X4; each can be left out (open questions 14, 15).
+- **Privileged helpers** (Scribe's root save, Wisp's kill/renice, Satchel's admin operations): small, polkit-checked,
+  one action per verb, reviewed in X1 and X4; all three are wanted (decided 2026-12-12).
 - **Pad text entry** is new for the whole shell: the on-screen keyboard is a kit part, so its
   design (D0) and its first user (W2) decide what every later pad text field gets.
 - **Scope**: this is about the size of Waves 2 and 3 of the native shell together, plus four apps. The waves are
@@ -962,57 +1025,50 @@ X4 reviews them apart from X3, so they can merge on their own.
 
 ## Open questions for David
 
-1. **"The screencast program"**: is it (a) the capture control panel described in part 9
-   (record, who is capturing, library), (b) that plus live streaming to Twitch/YouTube, or
-   (c) casting the screen to a TV (Chromecast/Miracast)? The plan assumes (a).
-2. **File manager** (named Satchel): it replaces Dolphin (decided
-   2026-12-11) and becomes the default after your trial (H1); after that, should Dolphin be
-   removed from the hecate desktop, or stay installed as a fallback (plan: stays until you say)?
-3. **yazi Lua plugins**: deferred (recommended), or a later task for functional plugins only?
+Answered 2026-12-12 (each answer is in `decisions.md` and in the parts above); four stay open.
+
+**Still open:**
+
 4. **DnD route** (after F0): if only libcosmic's iced fork works, is a second iced build for
-   `hecate-satchel` acceptable, or should we patch upstream iced/winit and carry it?
-5. **Idle**: does Game Mode hold off lock and screen off (plan: yes, suspend still runs)? Does
-   playing audio alone hold idle (plan: no)? Does a running screen cast or recording keep the
-   screen on (plan: yes, but it may still lock)?
-6. **Clipboard**: keep images? 200 entries / 7 days as defaults? Import the current cliphist
-   history once, or start empty (plan: start empty)?
-7. **Drives**: mount automatically (plan) or ask first? Open the folder on mount (plan: no, the
-   toast has "Open")?
-8. **Recording**: do you want the replay buffer ("save the last 30 s")? Default codec AV1 on the
-   RX 7600 or H.264 for compatibility (plan: H.264 in MP4, AV1 a setting)?
-9. **Displays**: do runtime changes from Settings win over the outputs set in Nix (plan: yes,
-   the Nix values are defaults until you change them in Settings)? Is mirroring needed?
-10. **RemoteDesktop / InputCapture** (EIS in hecate): in this plan (P5) or later?
-11. **Colour scheme**: is haiiro dark only, so the Settings portal always says "prefer dark"?
-12. **Portal UI without the shell**: refuse (plan) or fall back to GTK's dialogs?
-13. ~~Names~~ **Decided** (David, 2026-12-12): every program is named; see Names.
-14. **Editor**: modal by default with the file manager's keys (plan), or plain insert with
-    `editor.modal` as an opt-in? Should it replace nvim as `defaultApps.textEditor` (plan: no,
-    nvim stays the default; the file manager's `e` opens it)? Keep "save as root" through a polkit
-    helper (plan), or open root files read-only?
-15. **Process monitor**: allow killing and renicing other users' and root's processes through a
-    polkit helper that asks for a password (plan), or own processes only? Should the Game Mode
-    view open by itself when Game Mode turns on (plan: off by default, a setting)?
-16. **Network and Bluetooth**: pages in the settings app with a "Network" desktop entry (plan,
-    reuses the shell's services), or a separate window app? Which VPNs besides WireGuard and
-    OpenVPN? Is a hotspot wanted?
-17. **Viewer**: make it the default for images, video and audio instead of Gwenview and mpv
-    (plan: yes once X4 passes; both stay installed)? Should rotations be written back to the
-    file (plan: only on request)?
-18. **Pad text entry**: an on-screen keyboard in the kit (plan), or rely on Steam's keyboard
-    (only while Steam runs)? Layout: QWERTY plus the layouts in `cakeos.keyboardLayouts`?
-19. ~~Embedded editor in the file manager: read-only or editable?~~ **Read-only** (David,
-    2026-12-11).
-20. **Split view**: yazi has none (tabs and yank/paste do the job). Add an optional two-pane
-    layout (`[mgr] layout = "dual"`, the active pane's columns shrink), or leave it out (plan:
-    leave it out, revisit after H1)?
-21. **Admin operations**: copy into root-owned folders, chown, and deleting root's files through
-    a polkit helper that asks for your password (as Dolphin's admin mode), or never (plan: never
-    in the first version; use `sudo` in a terminal)?
-22. **KDE service menus**: read the `.desktop` service menus apps ship (Ark, Kate, ...) into the
-    context menu (plan: yes, read-only), or only our own `[[action]]` entries?
-23. **Terminal panel**: Dolphin's F4 panel has no iced equivalent. A kitty window that follows
-    the folder (plan), or just "terminal here"?
+   `hecate-satchel` acceptable, or should we patch upstream iced/winit and carry it? *David
+   asked what this means; the coordinator is explaining.*
+10. **RemoteDesktop / InputCapture** (EIS in hecate): in this plan (P5) or later? *David asked
+    for a better explanation.*
+15b. **Wisp's Game Mode view**: what it would look like (D0 draws it), whether to keep it, and
+    whether it opens by itself when Game Mode turns on.
+18b. **The dual-stick keyboard**: which app does David use, so D0 can draw from it?
+22. **KDE service menus**: read the `.desktop` service menus apps ship (Ark, Kate, ...) into
+    Satchel's context menu, or only our own `[[action]]` entries? *David asked for an
+    explanation.*
+
+**Answered:**
+
+1. Screencast program: **(a)**, the capture control panel (Lens). No streaming, no TV casting.
+2. Dolphin **stays installed** for now after Satchel becomes the default.
+3. yazi Lua plugins: **a later task** (L1), with a stub in F1b now.
+5. Idle: **Game Mode holds lock and screen off**; **audio alone doesn't** hold idle; a **screen
+   cast or recording keeps the screen on and doesn't lock**.
+6. Reliquary: **keeps images**, **starts empty** (no cliphist import); 200 entries / 7 days stay
+   the defaults.
+7. Drives: **mount automatically**, with a toast that offers Open.
+8. Recording: **replay buffer** with an **adjustable length**; **AV1 a setting**, H.264 the
+   default.
+9. Displays: **Nix values are only defaults**; **mirroring is needed** (P1c).
+11. haiiro is **dark only**; the Settings portal always says prefer dark.
+12. Portal UI without the shell: **refuse**.
+13. Names: all decided (see Names).
+14. Scribe: **modal by default**, **nvim stays the default editor**, **save as root through
+    polkit stays**. `$EDITOR` is `nano` today: T4 fixes it.
+15. Wisp: **may kill and renice other users' and root's processes** through polkit.
+16. Ley: **settings pages reusing the shell's services**; VPNs **Tailscale**, WireGuard,
+    OpenVPN; **no hotspot**.
+17. Scry **becomes the default** for images, video and audio (Gwenview and mpv stay installed);
+    rotations written **only on request**.
+18. Pad text entry: **our own on-screen keyboard, dual-stick** (part 10c), not Steam's.
+19. The embedded editor in Satchel's preview is **read-only**.
+20. **No split view**; tabs do it.
+21. **Admin operations: yes**, through a polkit helper that asks for the password.
+23. **No terminal panel**; "terminal here" with the default terminal.
 
 ## Checklist
 
@@ -1025,6 +1081,7 @@ X4 reviews them apart from X3, so they can merge on their own.
 - [ ] X0 Wave 0 review, DnD route and boards decided
 - [ ] P1a compositor capture work
 - [ ] P1b compositor binds, activity, output state
+- [ ] P1c output mirroring
 - [ ] C1 Lens library
 - [ ] P2 Crossroads skeleton + simple interfaces
 - [ ] F1a Satchel engine
@@ -1059,4 +1116,5 @@ X4 reviews them apart from X3, so they can merge on their own.
 - [ ] T1 VM test
 - [ ] T2 cakeos wiring
 - [ ] T3 docs
+- [ ] T4 fix $EDITOR (any time)
 - [ ] X9 final review

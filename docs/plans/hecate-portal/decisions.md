@@ -37,3 +37,32 @@ the same commit when it moves the plan.
   (open question 13).
 - The last two names: the process monitor is **Wisp** (`hecate-wisp`, was `hecate-top`) and the
   clipboard history is **Reliquary** (panel `panels/reliquary`). Open question 13 is closed.
+- Answers to the open questions:
+  - (1) "The screencast program" is (a), the capture control panel (Lens): no streaming, no TV
+    casting.
+  - (2) Dolphin stays installed for now, after Satchel becomes the default.
+  - (3) yazi Lua plugins: a later task (L1); leave a stub ready in F1b.
+  - (5) Game Mode holds lock and screen off; audio alone doesn't hold idle; a screen cast or
+    recording keeps the screen on and must not lock.
+  - (6) Reliquary keeps images and starts empty (no cliphist import).
+  - (7) Drives mount automatically, with a toast that says what to open.
+  - (8) Memento: AV1 is a setting; the replay buffer's length is adjustable.
+  - (9) Orrery: the Nix values are only defaults; mirroring is needed (new task P1c in hecate).
+  - (11) haiiro is dark only.
+  - (12) Portal requests that need the shell are refused when it isn't running (no GTK fallback).
+  - (14) Scribe is modal by default, nvim stays the default editor, save as root through polkit
+    stays. `$EDITOR` is `nano` today (Home Manager session variables don't reach nushell): new
+    cakeos task T4.
+  - (15) Wisp may kill and renice other users' and root's processes through polkit.
+  - (16) Ley: settings pages reusing the shell's services ("reuse as much as possible" goes for
+    every app); VPNs: Tailscale (David uses it), WireGuard, OpenVPN; no hotspot.
+  - (17) Scry becomes the default for images, video and audio; Gwenview and mpv stay installed;
+    rotations are written only on request.
+  - (18) Pad text entry: our own keyboard on the dual-stick model of the app David uses (each
+    stick picks a key in one half of the keyboard, the trigger on that side types it, other
+    buttons for layers, backspace, enter, ...), not Steam's keyboard.
+  - (20) No split view: tabs do it.
+  - (21) Satchel gets admin operations through a polkit helper that asks for the password.
+  - (23) No terminal panel: "terminal here" with the default terminal.
+  - Still open (David asked for explanations): (4) the DnD route, (10) RemoteDesktop /
+    InputCapture, (22) KDE service menus; and (15b) what Wisp's Game Mode view would look like.
