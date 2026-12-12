@@ -91,3 +91,5 @@ the same commit when it moves the plan.
   each stick pointing absolutely at a key, LT/LB and RT/RB/A type, B backspace, X space, Y cycles
   abc → ABC (one-shot) → #+=, Menu enter and close, View close, d-pad caret, auto-open on text
   focus. Part 10c's earlier guessed button table is replaced.
+- CakeTV is David's own code: any of it may be used, including porting code (not only the
+  design) into the kit's keyboard.

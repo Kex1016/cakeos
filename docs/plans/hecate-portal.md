@@ -861,9 +861,9 @@ then use. Not Steam's keyboard (only there while Steam runs).
 **The dual-stick keyboard** (decided 2026-12-12). It follows the twin-stick keyboard of
 **CakeTV**, David's own controller-first browser (C++/Qt, source uploaded 2026-12-12, kept for
 reference in project files `hecate-portal/osk-reference/`: `SplitKeyboardModel.{h,cpp}`,
-`SplitKeyboardPanel.qml`, `test_keyboard.cpp` and the README). The archive carries **no licence
-file**; it is David's code, and only its design and mapping are taken here: the kit's keyboard is
-written anew in Rust, so nothing is copied. What it does, as CakeTV does it:
+`SplitKeyboardPanel.qml`, `test_keyboard.cpp` and the README). The archive carries no licence
+file, but it is **David's own code and he allows any of it to be used** (2026-12-12), so W2 may
+port its model and tests to Rust directly, not only follow the design. What it does, as CakeTV does it:
 
 - **Two halves of 4 rows × 5 columns**, side by side, left hand and right hand of a QWERTY
   keyboard (`q`-`t` / `y`-`p` on the first row, `a`-`g` / `h`-`'`, `z`-`b` / `n`-`?`, and the
