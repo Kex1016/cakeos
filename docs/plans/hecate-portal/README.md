@@ -44,7 +44,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | C1 | 1 | Lens library (hecate-lens) | in progress | hecate `portal/lens-library` | | |
 | P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | handed back | hecate `portal/crossroads` @9d15527 | none yet (Wave 1 merge after X1) | [handbacks/P2.md](handbacks/P2.md) |
 | F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | in progress | hecate `portal/satchel-engine` | | |
-| F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | in progress | hecate `portal/satchel-model` | | |
+| F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | handed back | hecate `portal/satchel-model` @ 8752176 | none yet (Wave 1 merge after X1) | [handbacks/F1b.md](handbacks/F1b.md) |
 | F1c | 1 | Satchel archive explorer | not started | | | |
 | S1 | 1 | Clipboard and udisks services | handed back | hecate `portal/clipboard-drives-services` @ a24690a | | [handbacks/S1.md](handbacks/S1.md) |
 | V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | in progress | hecate `portal/scry-media-crates` | | |
