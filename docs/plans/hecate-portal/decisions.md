@@ -66,3 +66,22 @@ the same commit when it moves the plan.
   - (23) No terminal panel: "terminal here" with the default terminal.
   - Still open (David asked for explanations): (4) the DnD route, (10) RemoteDesktop /
     InputCapture, (22) KDE service menus; and (15b) what Wisp's Game Mode view would look like.
+- The last answers:
+  - (4) DnD route: wait for F0. David asked whether libcosmic's iced could be used for
+    everything instead of a second copy for Satchel; F0 now also reports what moving the kit,
+    the shell and every app to the fork would cost, so he can choose one iced or two.
+  - (10) RemoteDesktop / InputCapture (P5): dropped from this plan; the planned Sunshine update
+    to the desktop already covers it.
+  - (15b) Wisp's Game Mode view: approved as a compact overlay over the game (CPU and GPU load,
+    temperatures, RAM, frame rate when available, the top few processes), pad-usable, off by
+    default.
+  - (22) KDE service menus are not read: Satchel's context-menu entries are its own builtins in
+    its code, and Satchel moves away from external apps inside the file manager in favour of
+    builtins. Satchel also gets a builtin archive explorer like yazi's (browse, extract, create),
+    with no Ark: new task F1c.
+- P5 checked against the Sunshine / wake-on-LAN work at David's request, and **restored**: that
+  work streams to Moonlight with Sunshine capturing through wlr-screencopy and injecting input
+  through its own uinput devices (wake-on-LAN plan §8a.9 and §8b.2, cakeos PR #16, hecate PR #15);
+  it has no RemoteDesktop or InputCapture portal, no EIS, no shared clipboard and no consent
+  dialog. So RustDesk, KDE Connect input, RDP servers and Deskflow / Input Leap would still not
+  work on hecate. P5 is back in Wave 3, scoped to those, and leaves Sunshine's path alone.

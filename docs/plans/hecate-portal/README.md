@@ -28,7 +28,7 @@ in git so every change has a commit.
 
 ## Status
 
-Nothing starts until David approves the plan. P5 runs only if David says so (open question 10). T4 doesn't depend on anything and can run whenever. L1 (Lua plugins) is a later task with no row yet.
+Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshine work doesn't cover the RemoteDesktop and InputCapture portals). T4 doesn't depend on anything and can run whenever. L1 (Lua plugins) is a later task with no row yet.
 
 | Task | Wave | What | State | Branch | PR | Hand-back / review |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -45,6 +45,7 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | not started | | | |
 | F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | not started | | | |
 | F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | not started | | | |
+| F1c | 1 | Satchel archive explorer | not started | | | |
 | S1 | 1 | Clipboard and udisks services | not started | | | |
 | V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | not started | | | |
 | M1 | 1 | hecate-sysinfo + Wisp helper | not started | | | |
@@ -63,7 +64,7 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | C2 | 3 | Memento (hecate-memento) | not started | | | |
 | C3 | 3 | Lens panel | not started | | | |
 | S4 | 3 | Orrery (display management) | not started | | | |
-| P5 | 3 | RemoteDesktop + InputCapture (optional) | not started | | | |
+| P5 | 3 | RemoteDesktop + InputCapture | not started | | | |
 | E2 | 3 | Scribe app | not started | | | |
 | M2 | 3 | Wisp app (process monitor) | not started | | | |
 | W2 | 3 | Ley pages, pad keyboard | not started | | | |
