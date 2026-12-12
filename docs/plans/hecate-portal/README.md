@@ -39,7 +39,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | V0 | 0 | libmpv-in-iced spike | handed back (route decided: subsurface, software fallback) | hecate `portal/mpv-spike` | none (spike) | [handbacks/V0.md](handbacks/V0.md), [results/V0.md](results/V0.md) |
 | X0 | 0 | Wave 0 review | handed back (no blocking finding; route (b), stock iced recommended) | cakeos `plan/hecate-portal` | | [reviews/X0.md](reviews/X0.md) |
 | P1a | 1 | Compositor capture work | in progress | hecate `portal/compositor-capture` | | |
-| P1b | 1 | Compositor binds, activity, output state | not started | | | |
+| P1b | 1 | Compositor binds, activity, output state | in progress | hecate `portal/compositor-glue` | | |
 | P1c | 1 | Output mirroring | not started | | | |
 | C1 | 1 | Lens library (hecate-lens) | in progress | hecate `portal/lens-library` | | |
 | P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | not started | | | |
