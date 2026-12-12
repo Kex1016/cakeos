@@ -32,7 +32,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 
 | Task | Wave | What | State | Branch | PR | Hand-back / review |
 | --- | --- | --- | --- | --- | --- | --- |
-| P0 | 0 | Capture spike | not started | | | |
+| P0 | 0 | Capture spike | in progress | hecate `portal/capture-spike` | | |
 | F0 | 0 | Satchel spike (DnD route, yazi crates) | not started | | | |
 | D0 | 0 | Design boards | not started | | | |
 | H0 | 0 | David's PC script | not started | | | |
