@@ -876,7 +876,7 @@ written anew in Rust, so nothing is copied. What it does, as CakeTV does it:
   Triggers type on the press edge (crossing 0.55), so a held trigger types once.
 - **B** backspace, **X** space, **Y** cycles the layer **abc → ABC → #+=**; capitals are
   **one-shot** (after one capital it drops back to abc). The `#+=` layer holds
-  `! @ # $ % ^ & * ( )`, `- _ = + / \ : ; " \``, `[ ] { } ~ < > | € £`.
+  `! @ # $ % ^ & * ( )`, `` - _ = + / \ : ; " ` ``, `[ ] { } ~ < > | € £`.
 - **Menu** is Enter: it submits and closes the keyboard. **View** closes it without submitting.
   The **d-pad** moves the text caret.
 - It **opens by itself** when a text field gets focus in pad mode, and **closes by itself** when
