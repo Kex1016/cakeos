@@ -41,7 +41,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | P1a | 1 | Compositor capture work | handed back (cheap fixes cut a small-window capture from +75% to +11-27% of a core; full-screen motion unchanged, redesign waits for a PC number) | hecate `portal/compositor-capture` @ 3ef349e | | [handbacks/P1a.md](handbacks/P1a.md) |
 | P1b | 1 | Compositor binds, activity, output state | handed back | hecate `portal/compositor-glue` @e849700 | none yet (Wave 1 merge after X1) | [handbacks/P1b.md](handbacks/P1b.md) |
 | P1c | 1 | Output mirroring | not started | | | |
-| C1 | 1 | Lens library (hecate-lens) | in progress | hecate `portal/lens-library` | | |
+| C1 | 1 | Lens library (hecate-lens) | handed back (1080p cast at 60 fps, 14 ms p50, Lens 0.6% of a core; DMA-BUF waits for a PC run) | hecate `portal/lens-library` @ 16abd06 | | [handbacks/C1.md](handbacks/C1.md) |
 | P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | handed back | hecate `portal/crossroads` @9d15527 | none yet (Wave 1 merge after X1) | [handbacks/P2.md](handbacks/P2.md) |
 | F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | handed back | hecate `portal/satchel-engine` @a8c69c0 | none yet (Wave 1 merge after X1) | [handbacks/F1a.md](handbacks/F1a.md) |
 | F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | handed back | hecate `portal/satchel-model` @ 8752176 | none yet (Wave 1 merge after X1) | [handbacks/F1b.md](handbacks/F1b.md) |
