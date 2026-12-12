@@ -40,7 +40,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | X0 | 0 | Wave 0 review | handed back (no blocking finding; route (b), stock iced recommended) | cakeos `plan/hecate-portal` | | [reviews/X0.md](reviews/X0.md) |
 | P1a | 1 | Compositor capture work | merged (Wave 1, 2026-12-12) | hecate `portal/compositor-capture` @ 3ef349e | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P1a.md](handbacks/P1a.md) |
 | P1b | 1 | Compositor binds, activity, output state | merged (Wave 1, 2026-12-12) | hecate `portal/compositor-glue` @e849700 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P1b.md](handbacks/P1b.md) |
-| P1c | 1 | Output mirroring | not started | | | |
+| P1c | 1 | Output mirroring | in progress | hecate `portal/output-mirroring` | | |
 | C1 | 1 | Lens library (hecate-lens) | merged (Wave 1, 2026-12-12) | hecate `portal/lens-library` @ 16abd06 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/C1.md](handbacks/C1.md) |
 | P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | merged (Wave 1, 2026-12-12) | hecate `portal/crossroads` @9d15527 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P2.md](handbacks/P2.md) |
 | F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | merged (Wave 1, 2026-12-12) | hecate `portal/satchel-engine` @a8c69c0 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/F1a.md](handbacks/F1a.md) |
