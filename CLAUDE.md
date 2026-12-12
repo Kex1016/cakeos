@@ -128,7 +128,11 @@ Haiiro colour scheme, kitty/foot includes, `monospace` as the haiiro mono stack)
 coloured from a wallpaper. Zen Browser gets hecate's `nix/haiiro/zen/` templates through
 `hecate/theme/zen.nix`: `userChrome.css`, `userContent.css`, `prefs.nix` as profile settings, the
 two kept mods, and `motion.cfg.js` as autoconfig (`extraPrefsFiles`), which cuts Zen's own motion
-without `ui.prefersReducedMotion`. `hecate/home.nix` must not enable Home Manager's `gtk` module (it would
+without `ui.prefersReducedMotion`. Zellij (themes `haiiro` / `haiiro-legacy` plus `simplified_ui`, square frames) and starship (the
+haiiro prompt line) get hecate's `nix/haiiro/{zellij,starship}/` templates through
+`hecate/theme/{zellij,starship}.nix`, each behind `builtins.pathExists` so a hecate without them
+still evaluates; other desktops keep stock zellij and starship (`programs.starship` itself is
+enabled in `modules/home/shell/nushell.nix`). `hecate/home.nix` must not enable Home Manager's `gtk` module (it would
 fight those templates over `gtk.css`). `hecate/system.nix` also puts the haiiro mono stack first in
 `fonts.fontconfig.defaultFonts.monospace`. The window frame is hecate's haiiro double frame: don't
 set `border.width` or `border.radius` in `hecate/home.nix`, its `settings` override the frame.
@@ -194,6 +198,33 @@ import everything unconditionally and let the install-time choice decide.
 - `modules/home/shell/` — nushell + ssh. Nushell is the default login shell
   (`users.defaultUserShell` in `system.nix`, listed in `environment.shells` so the display
   manager lists the user)
+- `modules/cakeos/mainframe.nix` / `mainframe-remote.nix` — both gated on `cakeos.mainframe.enable`.
+  `cakeos.mainframe.wakeOnLan.{enable,interfaces}` arms Wake on LAN on the wired NIC (udev rule,
+  NetworkManager `wake-on-lan`, re-arm before suspend). Remote mode (`cakeos.mainframe.remote.*`):
+  `cakeos-remote` / `cakeos-return` (`modules/cakeos/remote/cakeos-remote.nu`), `awake` and `keep`
+  (`scripts/`, sleep inhibitors), the root helper `cakeos-remote-root` (Python + evdev), and the
+  watch/presleep/resume and user idle/hold/end units. Tailscale SSH is on through
+  `services.tailscale.extraSetFlags`, and the primary user lingers. A Tailscale SSH *command*
+  (`ssh pc cmd`, `-t` or not) runs through `su -l`: no pam_systemd and a cleared environment,
+  so `XDG_RUNTIME_DIR` is unset; the wrappers and the nu scripts set it from the uid, and
+  anything else run that way that needs `systemctl --user` must too. The polkit rule grants the
+  primary user suspend, `inhibit-block-sleep` (needed for the hold and `awake` outside an active
+  local session) and start/stop of the watcher, nothing else. WoL is armed by a udev rule on
+  `NAME` (at `add`, `KERNEL` is still `eth0`), by NetworkManager, before sleep
+  (`sleep-actions.service`, via `powerDownCommands`) and at poweroff (`cakeos-wol-poweroff`). Builds run nu-check and flake8
+  (R3's `flakeIgnore` replaces flake8's default ignore list, so it spells the defaults out); the
+  wrappers append `/run/current-system/sw/bin` to PATH because NixOS units only get coreutils and
+  systemd. Tests: `python3 -I -m unittest discover -s modules/cakeos/remote -p test_root.py` and
+  `nu modules/cakeos/remote/test_remote.nu`
+- `modules/server/` — server-side Wake on LAN: `nixosModules.wake-mainframe`
+  (`services.wake-mainframe`, writes `/etc/wake-mainframe.conf`) and `packages.wake-mainframe`
+  (`wake-mainframe`: magic packet, wait for Tailscale, then `cakeos-remote start` over SSH; its
+  default `remoteCommand` is `/run/current-system/sw/bin/cakeos-remote`). Tests:
+  `nix build .#wake-mainframe.tests.script`; module cases in `modules/server/tests/module.nix`.
+  Security: Tailscale SSH authenticates the source node, not a Unix user on it, so every
+  account and service on the server gets a shell as the PC user with no prompt. Keep the server
+  single-purpose, tag it, and let the tailnet policy's `ssh` rule accept only that tag with
+  `"users": ["majo"]` (the PC's primary user; no `root`, no `autogroup:nonroot`)
 - `modules/home/xdg/` — XDG user directories
 - `modules/home/editor/cakevim.nix` — CakeVim: Neovim through upstream nvf's Home Manager
   module (`programs.nvf`, the `nvf` input, `git+https` like hecate), set up after NvChad:

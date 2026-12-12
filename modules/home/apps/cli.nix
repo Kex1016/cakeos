@@ -35,6 +35,14 @@ in
   ];
 
   programs = {
+    zellij = {
+      enable = true;
+      # No auto-start: remote mode attaches by hand. Nushell has no
+      # integration option, so this only silences the shells that do.
+      enableBashIntegration = false;
+      enableZshIntegration = false;
+      enableFishIntegration = false;
+    };
     direnv = {
       enable = true;
       nix-direnv.enable = true;

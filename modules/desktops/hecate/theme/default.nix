@@ -8,8 +8,8 @@
 
 # The haiiro look of the hecate desktop outside the shell: the pixel cursor, the
 # haiiro fonts with their fontconfig fallback order (IBM VGA, Jacquard 24, GNU
-# Unifont as the glyph fallback), Zen Browser (zen.nix), Vesktop (vesktop.nix) and
-# Cider (cider.nix).
+# Unifont as the glyph fallback), Zen Browser (zen.nix), Vesktop (vesktop.nix),
+# Cider (cider.nix), zellij (zellij.nix) and starship (starship.nix).
 # The shell draws itself from its own tokens, and hecate's Home Manager module
 # gives kitty, foot, GTK, Qt and `monospace` their fixed haiiro templates
 # (shell.theming.apps and .qt).
@@ -24,7 +24,9 @@ in
   imports = [
     ../../../home/apps/cursor.nix
     ./cider.nix
+    ./starship.nix
     ./vesktop.nix
+    ./zellij.nix
     ./zen.nix
   ];
 
