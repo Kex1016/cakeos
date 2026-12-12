@@ -48,7 +48,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | F1c | 1 | Satchel archive explorer | not started | | | |
 | S1 | 1 | Clipboard and udisks services | in progress | hecate `portal/clipboard-drives-services` | | |
 | V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | in progress | hecate `portal/scry-media-crates` | | |
-| M1 | 1 | hecate-sysinfo + Wisp helper | not started | | | |
+| M1 | 1 | hecate-sysinfo + Wisp helper | in progress | hecate `portal/sysinfo` | | |
 | W1 | 1 | Ley services (pairing agent, VPN) | not started | | | |
 | X1 | 1 | Wave 1 review | not started | | | |
 | E1 | 2 | Scribe widget (embeddable, read-only + edit) | not started | | | |
