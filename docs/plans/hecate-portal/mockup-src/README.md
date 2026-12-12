@@ -19,6 +19,8 @@ the project files (`portal/D0/`), not in git.
 | `art.py`, `assets.json` | the placeholder pictures (night scenes in the palette) and their asset ids on the canvas |
 | `note.txt` | the teal note beside the rows |
 | `render.js` | static screenshots without the canvas runtime (Playwright) |
+| `ds.py`, `ds-assets.json` | cuts the approved parts out of the built boards into design-system cards (`components/<Name>/README.md` and `preview.html`) and the stylesheet block; the json maps picture names to the design system's own asset ids |
+| `ds_check.js` | renders each card with the design system's stylesheet and again with the canvas's, for a pixel comparison |
 
 ## Changing a board
 
@@ -37,3 +39,26 @@ the canvas page has saved `canvas.json` itself (it does when the canvas is opene
 page wrote it. Always start from the live `canvas.json`: a publish that undoes lines the page
 wrote is refused. `render.js` reports elements whose
 content is cut or sits outside its board.
+
+## The design system
+
+After David approved the boards (2026-12-12) their parts went into the haiiro design system
+(https://claude.ai/artifact/YMSijrDsHwzCfhFi4jDaSA): the group Apps (20 cards) and two more
+cards in Gamepad (StickKeyboard, PadAppRows).
+
+```sh
+# <project dir> is the built canvas folder from above
+python3 ds.py <project dir> <out dir> ds-assets.json
+# <ds dir> holds the design system's bundle.css as it was before the Apps block, tokens.json and fonts/
+CANVAS_FONTS=1 node ds_check.js <out dir> <ds dir> <blob dir>   # shots/<Name>.ds.png and .cv.png must be equal
+node ds_check.js <out dir> <ds dir> <blob dir>                  # prints any card taller or wider than its frame
+```
+
+`ds.py` writes `portal.ds.css`: `portal.css` with every rule scoped under `.apps` and ten classes
+renamed, because the design system's stylesheet already has unscoped `.code`, `.fld`, `.tabs`,
+`.ask`, `.tip`, `.k`, `.dim`, `.cap`, `.hd` and `.big` (they become `.ed`, `.ifld`, `.atabs`,
+`.qline`, `.stip`, `.ky`, `.dm`, `.pcap`, `.shd`, `.mnum`; the pad's `.tile`, `.cells`, `.pbar2`
+are `.ptile`, `.pcells`, `.padbar` as in N20). It is the block at the end of the design system's
+`components/bundle.css` that starts `/* ---- Apps (`: when `portal.css` changes, rerun and
+replace that block. `CANVAS_FONTS=1` renders both sides with the canvas's font stack, since the
+design system's Unifont fallback draws a few glyphs (★ … ×) differently.
