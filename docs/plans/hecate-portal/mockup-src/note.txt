@@ -11,7 +11,7 @@ One shape for every app:
 - A square love dot always means "something is looking at the screen"; gold dot = something controls this PC.
 - Mouse works everywhere, and the context menu shows each action's key.
 
-New parts these boards would add to the design system once approved (all in portal.css):
+New parts from these boards, in the design system since 2026-12-12 (group Apps, and StickKeyboard and PadAppRows in Gamepad; all in portal.css):
 - Column list (Miller columns) with row marks, linemodes and link badges; path crumb with tabs
 - Status line and mode block; which-key hint sheet; prompt-line question; in-app menu and sheet
 - Task row with progress; the spot (key and value list with sections)
