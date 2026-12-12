@@ -113,3 +113,9 @@ the same commit when it moves the plan.
   step with no late frame, played 4K60 HEVC with VA-API with no dropped frame at 11% of a core,
   and never slowed iced (dmabuf held it at 43 fps under resizes). V1 waits at most one output
   frame for a new size (X0 finding 7). Details in `results/V0.md`.
+- **Who draws the access and open-with dialogs** (2026-12-12, during P2; a coordinator scoping
+  decision, easy to change if David prefers otherwise): no task owned them. **P4** adds them to
+  `panels/portal/` beside its other portal dialogs (one dialog shape, one owner). P2 ships the
+  portal side and the shell call contract (`portal ask/update/close`, documented in hecate's
+  `crates/hecate-crossroads/src/shell.rs`), and `hecate-portals.conf` keeps AppChooser and
+  Access on GTK until P4's dialogs land, so no state in between loses a working portal.
