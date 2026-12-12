@@ -35,3 +35,5 @@ the same commit when it moves the plan.
   **Ley**. Crates are `hecate-<name>`; the old names are mapped in the plan's Names table. The
   process monitor (Familiar and Cauldron turned down) and the clipboard history are not named yet
   (open question 13).
+- The last two names: the process monitor is **Wisp** (`hecate-wisp`, was `hecate-top`) and the
+  clipboard history is **Reliquary** (panel `panels/reliquary`). Open question 13 is closed.

@@ -46,7 +46,7 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | not started | | | |
 | S1 | 1 | Clipboard and udisks services | not started | | | |
 | V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | not started | | | |
-| M1 | 1 | hecate-sysinfo + monitor helper | not started | | | |
+| M1 | 1 | hecate-sysinfo + Wisp helper | not started | | | |
 | W1 | 1 | Ley services (pairing agent, VPN) | not started | | | |
 | X1 | 1 | Wave 1 review | not started | | | |
 | E1 | 2 | Scribe widget (embeddable, read-only + edit) | not started | | | |
@@ -54,7 +54,7 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | P3 | 2 | ScreenCast + Screenshot portals, live share picker | not started | | | |
 | P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | not started | | | |
 | F2a | 2 | Satchel browser | not started | | | |
-| S2 | 2 | Clipboard panel, drives UI | not started | | | |
+| S2 | 2 | Reliquary panel, drives UI | not started | | | |
 | S3 | 2 | Idle and lock rules | not started | | | |
 | X2 | 2 | Wave 2 review | not started | | | |
 | F2b | 3 | Satchel integration and finish | not started | | | |
@@ -64,7 +64,7 @@ Nothing starts until David approves the plan. P5 runs only if David says so (ope
 | S4 | 3 | Orrery (display management) | not started | | | |
 | P5 | 3 | RemoteDesktop + InputCapture (optional) | not started | | | |
 | E2 | 3 | Scribe app | not started | | | |
-| M2 | 3 | Process monitor UI | not started | | | |
+| M2 | 3 | Wisp app (process monitor) | not started | | | |
 | W2 | 3 | Ley pages, pad keyboard | not started | | | |
 | V3 | 3 | Scry app | not started | | | |
 | X3 | 3 | Wave 3 review | not started | | | |
