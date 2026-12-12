@@ -1,6 +1,6 @@
 # Plan: hecate's portal and system services
 
-Status: **draft, waiting for David** (written 2026-12-11; open questions answered 2026-12-12; only 4 waits on F0 and 18b on David). Nothing is built yet. Progress will be
+Status: **draft, waiting for David** (written 2026-12-11; open questions answered 2026-12-12; only 4 waits on F0). Nothing is built yet. Progress will be
 tracked in [hecate-crossroads/](hecate-portal/README.md) the same way as the native shell: the status
 of every task, the decisions log, hand-backs and reviews.
 
@@ -858,28 +858,42 @@ need text entry from the pad, so W2 adds an **on-screen keyboard** part to haiir
 layer (D0 draws it first), which Scribe, the launcher, Satchel's prompts and the file chooser
 then use. Not Steam's keyboard (only there while Steam runs).
 
-**The dual-stick keyboard** (decided 2026-12-12, after the keyboard app David uses): the
-keyboard is split into **two halves**, left hand and right hand, as on a real keyboard. The
-**left stick points into the left half and the right stick into the right half**: the stick's
-direction and how far it is pushed pick a key (the stick is an absolute pointer inside its half,
-so a key is always at the same stick position and can be learned by feel), and the picked key in
-each half is lit. The **trigger on the same side types** that half's key (LT for the left, RT for
-the right), so both hands can type at once. The other buttons do the rest:
+**The dual-stick keyboard** (decided 2026-12-12). It follows the twin-stick keyboard of
+**CakeTV**, David's own controller-first browser (C++/Qt, source uploaded 2026-12-12, kept for
+reference in project files `hecate-portal/osk-reference/`: `SplitKeyboardModel.{h,cpp}`,
+`SplitKeyboardPanel.qml`, `test_keyboard.cpp` and the README). The archive carries **no licence
+file**; it is David's code, and only its design and mapping are taken here: the kit's keyboard is
+written anew in Rust, so nothing is copied. What it does, as CakeTV does it:
 
-| Button | Does |
-| --- | --- |
-| LB / RB | layer down / up: letters, numbers and symbols, accents |
-| B | backspace (hold to repeat) |
-| A | enter / done |
-| Y | space |
-| X | shift, held; tapped twice, caps lock |
-| d-pad | moves the text cursor; up/down picks a suggestion when the field has them |
-| View | hides the keyboard (cancel) |
-| Menu | switches the layout |
+- **Two halves of 4 rows × 5 columns**, side by side, left hand and right hand of a QWERTY
+  keyboard (`q`-`t` / `y`-`p` on the first row, `a`-`g` / `h`-`'`, `z`-`b` / `n`-`?`, and the
+  digits `1`-`5` / `6`-`0` as the bottom row on every layer).
+- **Each stick points absolutely at a key of its half**: at rest it sits on the centre key, full
+  deflection reaches the corners. Per axis the key is `round(centre + v × (centre + 0.49))`,
+  clamped, with a **0.12 deadzone** so a resting stick doesn't flicker across a row boundary.
+  The key under each stick is lit (its half's accent, a bigger key, bold label).
+- **Typing**: the left half's key with **LT or LB**, the right half's with **RT, RB or A**.
+  Triggers type on the press edge (crossing 0.55), so a held trigger types once.
+- **B** backspace, **X** space, **Y** cycles the layer **abc → ABC → #+=**; capitals are
+  **one-shot** (after one capital it drops back to abc). The `#+=` layer holds
+  `! @ # $ % ^ & * ( )`, `- _ = + / \ : ; " \``, `[ ] { } ~ < > | € £`.
+- **Menu** is Enter: it submits and closes the keyboard. **View** closes it without submitting.
+  The **d-pad** moves the text caret.
+- It **opens by itself** when a text field gets focus in pad mode, and **closes by itself** when
+  that field loses focus (CakeTV polls focus every 600 ms; the kit gets focus events, so no
+  poll). It also opens on demand (CakeTV uses Y outside the keyboard; here a pad chord that G7
+  assigns). The layer name sits between the halves, with the button hints.
+- There is **no prediction and no key repeat** in CakeTV, and the kit doesn't add any in this
+  plan.
 
-Layouts: QWERTY first, plus the layouts in `cakeos.keyboardLayouts`. The button map is part of
-the per-controller pad maps (G12's), so it follows each controller's real labels and can be
-changed. Open question 18b asks which app David uses, so D0 can draw from it.
+What the kit adds on top, because it serves a whole desktop rather than one browser: the haiiro
+look from D0's board instead of CakeTV's colours; the button map lives in the per-controller pad
+maps (G12's), so it follows each controller's real labels and can be changed (CakeTV's map is
+the default); layouts beyond QWERTY (`cakeos.keyboardLayouts`) only if D0 shows they fit the
+5-column halves, else QWERTY only. Text goes to the focused field through the kit when the field
+is ours (Scribe, Satchel's prompts, Ley, the launcher) and through `zwp_virtual_keyboard` into
+other apps. The model is pure and unit-tested like CakeTV's (`indexForStick`, one-shot shift,
+layer cycling).
 
 #### 10d. Image and media viewer: Scry (`hecate-scry`)
 
@@ -951,7 +965,7 @@ pane that scrolls, resizes and gets clipped is part of what V0 tests.
 - The haiiro design system (tokens in `theme/haiiro.nix`, the kit's parts in hecate's
   `haiiro-iced` gallery). New kit parts D0 is expected to need: a tree/column list with
   selection, a path crumb, a progress row for tasks, a monitor-layout canvas, graphs (per-core CPU, history lines), a
-  sortable table/tree, the dual-stick on-screen keyboard for the pad (both halves, the lit key per stick, layers), media controls (seek bar, volume).
+  sortable table/tree, the dual-stick on-screen keyboard for the pad (CakeTV's twin-stick layout: two 4×5 halves, the lit key per stick, the layer name and button hints between them), media controls (seek bar, volume).
 - Mockup scripts go in [`hecate-portal/mockup-src/`](hecate-portal/mockup-src/).
 
 ## Tasks
@@ -1014,7 +1028,7 @@ Paths are in hecate unless marked cakeos.
 | P5 | **RemoteDesktop + InputCapture** (restored 2026-12-12: the Sunshine / wake-on-LAN work doesn't cover these; see "Not covered by the Sunshine work" below): EIS server in hecate (`reis`), virtual-input rules shared with the WoL plan's §8a.9, the two portals and their dialogs, clipboard in remote sessions, release chord, never while locked | `crates/hecate/src/eis/`, `crates/hecate-crossroads/src/{remote_desktop,input_capture}`, `crates/hecate-shell/src/panels/portal/remote.rs` | P2, P3, S1 | Opus | high | Input injection into the compositor; a security edge |
 | E2 | **Scribe app** (text editor) (part 10a) on E1's widget: tabs, `:` commands, find/replace, checks on save, Nix-store read-only bar, `hecate-scribe-helper` for root files, desktop entry, pad reading layout | `crates/hecate-scribe/src/{app,helper}`, `crates/hecate-scribe/src/main.rs` | E1, D0 | Opus | high | A privileged save path |
 | M2 | **Wisp app** (process monitor, part 10b): overview, processes list/tree, details, signals and priority through the helper, Game Mode overlay (`--overlay`, layer surface, off by default) (opens with Game Mode, page in the pad shell menu), desktop entry | `crates/hecate-wisp/src/`, pad shell menu arm | M1, D0 | Sonnet | high | Repeats panel and meter patterns on M1's data |
-| W2 | **Ley pages** (Settings › network and bluetooth) (part 10c) + the pad's **dual-stick on-screen keyboard** in haiiro-iced (part 10c), "Network" desktop entry, `settings open network` | `crates/hecate-shell/src/panels/settings/{network,bluetooth}.rs`, `crates/haiiro-iced/src/pad/keyboard.rs` | W1, D0 | Opus | high | Large pages plus a new kit part every pad text field will use |
+| W2 | **Ley pages** (Settings › network and bluetooth) (part 10c) + the pad's **dual-stick on-screen keyboard** in haiiro-iced, after CakeTV's twin-stick keyboard (part 10c; pure model with `indexForStick`/layer tests, auto-open on text focus, `zwp_virtual_keyboard` for other apps), "Network" desktop entry, `settings open network` | `crates/hecate-shell/src/panels/settings/{network,bluetooth}.rs`, `crates/haiiro-iced/src/pad/keyboard.rs` | W1, D0 | Opus | high | Large pages plus a new kit part every pad text field will use |
 | V3 | **Scry app** (viewer) (part 10d) on V2's widget: single, gallery, video/audio controls, the per-file path toggle, `hecate-keys` keys, VA-API hwdec, MPRIS, pad layout, desktop entry and mime list | `crates/hecate-scry/src/{app,gallery,media}`, `crates/hecate-scry/src/main.rs` | V2, D0 | Opus | high | Media UI on V2's embedding |
 | X3 | **Wave 3 review**: file chooser against GTK's and KDE's test apps (filters, choices, save overwrite), recordings play back with audio in sync, display revert after a bad mode, cast panel lists every live capture, RemoteDesktop driven by a libei test client and refused under the lock, an InputCapture barrier crossed and released | none | F3, C2, C3, S4, P5 | Opus | high | User-visible behaviour, many specs |
 | XF | **Satchel review** (Dolphin replacement): the parity table row by row on headless hecate, then a daily-driver script: copy 20 GB with conflicts, pause, cancel and undo; a USB stick from plug to eject; an sftp share; archives browsed, extracted, created and changed (and a zip-slip archive refused); clipboard and DnD with Dolphin, Zen and kitty; Zen's "show in folder"; a 100k folder; non-UTF-8 names; ENOSPC on a full loop device; yazi's keymap of David's dotfiles loaded | none | F1a, F1b, F1c, F2a, F2b, F3 | Opus | xhigh | It replaces a daily tool; one more independent read |
@@ -1097,7 +1111,6 @@ Answered 2026-12-12 (each answer is in `decisions.md` and in the parts above).
 4. **DnD route and one iced** (waits for F0): if only libcosmic's iced fork does drag and drop,
    either Satchel alone uses the fork, or everything moves to it (David's question: "one iced
    everywhere"; F0 reports the cost), or we patch upstream iced/winit and carry it.
-18b. **The dual-stick keyboard**: which app does David use, so D0 can draw from it?
 
 **Answered:**
 
@@ -1123,6 +1136,7 @@ Answered 2026-12-12 (each answer is in `decisions.md` and in the parts above).
 17. Scry **becomes the default** for images, video and audio (Gwenview and mpv stay installed);
     rotations written **only on request**.
 18. Pad text entry: **our own on-screen keyboard, dual-stick** (part 10c), not Steam's.
+18b. The app is **CakeTV**, David's own browser; its twin-stick keyboard is the model (part 10c).
 19. The embedded editor in Satchel's preview is **read-only**.
 20. **No split view**; tabs do it.
 21. **Admin operations: yes**, through a polkit helper that asks for the password.

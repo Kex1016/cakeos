@@ -85,3 +85,9 @@ the same commit when it moves the plan.
   it has no RemoteDesktop or InputCapture portal, no EIS, no shared clipboard and no consent
   dialog. So RustDesk, KDE Connect input, RDP servers and Deskflow / Input Leap would still not
   work on hecate. P5 is back in Wave 3, scoped to those, and leaves Sunshine's path alone.
+- (18b) The pad keyboard follows the twin-stick keyboard of CakeTV, David's own browser (source
+  uploaded, reference copy in project files `hecate-portal/osk-reference/`; no licence file, so
+  only the design and mapping are taken and the kit's keyboard is written anew): two 4×5 halves,
+  each stick pointing absolutely at a key, LT/LB and RT/RB/A type, B backspace, X space, Y cycles
+  abc → ABC (one-shot) → #+=, Menu enter and close, View close, d-pad caret, auto-open on text
+  focus. Part 10c's earlier guessed button table is replaced.
