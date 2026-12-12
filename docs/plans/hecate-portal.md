@@ -752,8 +752,9 @@ leaves). Tabs as in the file manager (`t`, `1`-`9`). **Modal by default** (decid
 
 **Capabilities.**
 
-- **syntax highlighting** in both modes (widget): iced 0.14's `text_editor` (cosmic-text) with a
-  highlighter on `hecate-preview`'s `syntect` grammars (TOML, Nix, JSON, YAML, INI, shell, Rust,
+- **syntax highlighting** in both modes (widget): the widget's own text area on the haiiro cell
+  grid (IBM VGA 8x16, the kit's fixed-width model, not iced's `text_editor`, whose highlighter
+  can only set colour and font; decided 2026-12-12), coloured by `hecate-preview`'s `syntect` grammars (TOML, Nix, JSON, YAML, INI, shell, Rust,
   Lua, Python, Markdown, KDL, CSS, `.desktop`, systemd units, diff, logs, and every grammar
   syntect ships), detected by name, mime and shebang, with a manual override; the colour theme
   is made from the haiiro tokens (`theme/haiiro.nix`), so code looks the same in the editor,

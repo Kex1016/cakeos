@@ -124,3 +124,10 @@ the same commit when it moves the plan.
   that costs 4-17% against `cp` on 10k tiny files. David: "I wouldn't care too much about a safety
   feature slowing down a tiny bit." The copy budget stays 5% for large files and is loosened to
   about 20% for many tiny files; XF does not flag it.
+- **Scribe's widget draws its own text** (2026-12-12, during E1): not on iced 0.14's
+  `text_editor`, as part 10a said, but on its own cell grid like the kit's `TextInput`
+  (IBM VGA 8x16, 8px cells, 20px rows). iced's highlighter can only set a text colour and font,
+  so the approved boards' block cursor, lit find matches, the gold current match, the love
+  line of a failed check and line numbers in step with scrolling can't be drawn on it, and it
+  lays out the whole file. The widget keeps the text in a rope and lays out only the visible
+  rows. David chose it on the decision card.
