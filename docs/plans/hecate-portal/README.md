@@ -46,7 +46,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | in progress | hecate `portal/satchel-engine` | | |
 | F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | in progress | hecate `portal/satchel-model` | | |
 | F1c | 1 | Satchel archive explorer | not started | | | |
-| S1 | 1 | Clipboard and udisks services | in progress | hecate `portal/clipboard-drives-services` | | |
+| S1 | 1 | Clipboard and udisks services | handed back | hecate `portal/clipboard-drives-services` @ a24690a | | [handbacks/S1.md](handbacks/S1.md) |
 | V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | in progress | hecate `portal/scry-media-crates` | | |
 | M1 | 1 | hecate-sysinfo + Wisp helper | in progress | hecate `portal/sysinfo` | | |
 | W1 | 1 | Ley services (pairing agent, VPN) | in progress | hecate `portal/ley-services` | | |
