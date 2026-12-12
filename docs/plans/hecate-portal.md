@@ -869,10 +869,16 @@ port its model and tests to Rust directly, not only follow the design. What it d
 - **Two halves of 4 rows × 5 columns**, side by side, left hand and right hand of a QWERTY
   keyboard (`q`-`t` / `y`-`p` on the first row, `a`-`g` / `h`-`'`, `z`-`b` / `n`-`?`, and the
   digits `1`-`5` / `6`-`0` as the bottom row on every layer).
-- **Each stick points absolutely at a key of its half**: at rest it sits on the centre key, full
-  deflection reaches the corners. Per axis the key is `round(centre + v × (centre + 0.49))`,
-  clamped, with a **0.12 deadzone** so a resting stick doesn't flicker across a row boundary.
-  The key under each stick is lit (its half's accent, a bigger key, bold label).
+- **Each stick points absolutely at a key of its half**: full deflection reaches the corners.
+  Per axis the key is `round(centre + v × (centre + 0.49))`, clamped, with a **0.12 deadzone**
+  so a resting stick doesn't flicker across a row boundary. The key under each stick is lit
+  (its half's accent, a bigger key, bold label).
+- **At rest a stick sits on the home row**, on its middle key: `d` on the left, `k` on the right
+  (David, 2026-12-12). This is the one place the kit leaves CakeTV's model: four rows have no
+  middle row (`centre` is 1.5), CakeTV rounds that half up and rests on `c` and `,`, the kit
+  rounds the row's half **down**. So up past half is the top row, a light push down is the third
+  row and all the way down is the digits. CakeTV's test "the 4-row center (1.5) rounds to row 2"
+  becomes row 1 when W2 ports it.
 - **Typing**: the left half's key with **LT or LB**, the right half's with **RT, RB or A**.
   Triggers type on the press edge (crossing 0.55), so a held trigger types once.
 - **B** backspace, **X** space, **Y** cycles the layer **abc → ABC → #+=**; capitals are
@@ -890,8 +896,9 @@ port its model and tests to Rust directly, not only follow the design. What it d
 What the kit adds on top, because it serves a whole desktop rather than one browser: the haiiro
 look from D0's board instead of CakeTV's colours; the button map lives in the per-controller pad
 maps (G12's), so it follows each controller's real labels and can be changed (CakeTV's map is
-the default); layouts beyond QWERTY (`cakeos.keyboardLayouts`) only if D0 shows they fit the
-5-column halves, else QWERTY only. Text goes to the focused field through the kit when the field
+the default). **QWERTY only**: D0 found that a layout which only moves letters (QWERTZ, AZERTY)
+would fit the 5-column halves, but letters beyond a to z need a layer of their own after `#+=`
+(the three layers are full), which this plan doesn't add. Text goes to the focused field through the kit when the field
 is ours (Scribe, Satchel's prompts, Ley, the launcher) and through `zwp_virtual_keyboard` into
 other apps. The model is pure and unit-tested like CakeTV's (`indexForStick`, one-shot shift,
 layer cycling).
@@ -1154,7 +1161,7 @@ Answered 2026-12-12 (each answer is in `decisions.md` and in the parts above).
 - [ ] David approves the plan
 - [ ] P0 capture spike
 - [ ] F0 Satchel spike
-- [ ] D0 design boards
+- [x] D0 design boards (approved 2026-12-12)
 - [ ] H0 David's PC script
 - [ ] V0 libmpv-in-iced spike
 - [ ] X0 Wave 0 review, DnD route and boards decided

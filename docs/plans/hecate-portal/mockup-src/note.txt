@@ -1,4 +1,4 @@
-Portal and services (proposal, 2026-12-12, task D0 of the hecate portal plan)
+Portal and services (approved 2026-12-12, task D0 of the hecate portal plan)
 
 48 boards for the new apps and panels: Satchel and the file chooser, Reliquary, drives, Orrery, Lens and Memento, the share picker, Crossroads' dialogs, Scribe, Wisp, Ley, Scry, and the gamepad layouts with the two-stick keyboard. Nothing here is built yet.
 
@@ -26,6 +26,6 @@ New parts these boards would add to the design system once approved (all in port
 Icons are the portal icon set (app icons and the shared 16px set), drawn inline. Pictures are drawn for these boards (night scenes in the palette), not photos.
 
 Things to look at:
-- The two-stick keyboard rests on c and the comma (four rows have no middle row; this is what CakeTV does). The home row is a light push up.
+- The two-stick keyboard rests on the home row, d and k (David, 2026-12-12). CakeTV rests one row lower, on c and the comma.
 - Other keyboard layouts: letters beyond a to z would need a layer of their own. Drawn as "qwerty only for now".
 - The share picker here replaces the one on the older Dialogs board.

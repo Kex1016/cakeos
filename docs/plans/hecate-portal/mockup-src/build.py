@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 # Writes every "Portal and services" board into a copy of the canvas's project folder and lays
 # them out in canvas.json below the rows that are already there.
-# usage: build.py <canvas project dir> [--index]     (--index also rewrites canvas.json)
+# usage: build.py <canvas project dir> [--index | --notes]
+#   --index  also lays the rows out in canvas.json (first run, or when boards are added or resized)
+#   --notes  only rewrites the texts of this row's notes in canvas.json, everything else stays
+#            as the canvas page wrote it
 import os, sys, json, shutil, importlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -49,14 +52,24 @@ if '--index' in sys.argv:
             c['boards'][f] = {'x': x, 'y': y, 'w': w, 'h': h, 'title': t}
             c['order'].append(f); placed.add(f)
             x += w + GAP; hmax = max(hmax, h)
-        c['notes'][nid] = {'kind': 'title1', 'maxW': x - GAP, 'w': 240, 'x': 0, 'y': y - TITLE,
-                           'text': f'{title} (proposal, {DATE})'}
+            # the canvas page caps a title's width at 8000 and sorts keys, so write it that way
+        c['notes'][nid] = {'kind': 'title1', 'maxW': min(x - GAP, 8000), 'text': f'{title} (approved {DATE})',
+                           'w': 240, 'x': 0, 'y': y - TITLE}
         c['noteOrder'].append(nid)
         y += hmax + ROWGAP + TITLE - 20
     assert placed == mine, mine - placed
     note = open(os.path.join(HERE, 'note.txt')).read().strip()
-    c['notes']['portal'] = {'fill': 'teal', 'size': 24, 'w': 680, 'x': -800, 'y': TOP, 'text': note}
+    c['notes']['portal'] = {'fill': 'teal', 'size': 24, 'text': note, 'w': 680, 'x': -800, 'y': TOP}
     c['noteOrder'].append('portal')
     if last_note: c['noteOrder'].append(last_note)
-    json.dump(c, open(path, 'w'), ensure_ascii=False, indent=1)
+    open(path, 'w').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')   # the page's own format
     print('index: rows to y =', y)
+
+if '--notes' in sys.argv:
+    path = os.path.join(OUT, 'canvas.json')
+    c = json.load(open(path))
+    for nid, title, files in ROWS:
+        c['notes'][nid]['text'] = f'{title} (approved {DATE})'
+    c['notes']['portal']['text'] = open(os.path.join(HERE, 'note.txt')).read().strip()
+    open(path, 'w').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')
+    print('notes: texts rewritten')

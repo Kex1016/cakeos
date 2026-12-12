@@ -31,7 +31,9 @@ node render.js <project dir> <blob dir> <out dir> 2 SatchelBrowse.dc.html
 ```
 
 `--index` removes the boards and notes an earlier run placed and places them again below the
-rows that are already there, so it can be run on the live `canvas.json` any number of times.
-It keeps the last entry of `noteOrder` last: the canvas page wrote that line itself, and a
-publish that changes a line the page wrote is refused. `render.js` reports elements whose
+rows that are already there. It is for the first run and for added or resized boards. Once
+the canvas page has saved `canvas.json` itself (it does when the canvas is opened), prefer
+`--notes`: it only rewrites the texts of this row's notes and leaves every other line as the
+page wrote it. Always start from the live `canvas.json`: a publish that undoes lines the page
+wrote is refused. `render.js` reports elements whose
 content is cut or sits outside its board.

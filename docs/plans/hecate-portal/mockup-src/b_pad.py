@@ -18,7 +18,7 @@ def half(rows, side, on=None, hit=False):
 def stick(x, y, ink):
     """a stick's square: the dashed centre, and where the stick is now (x, y in -1..1)"""
     return f'<span class="stk"><b></b><i style="left: {22 + x * 20}px; top: {22 + y * 20}px; background: var(--color-{ink});"></i></span>'
-def kb(layer='abc', lon=(2, 2), ron=(2, 2), lhit=False, rhit=False, lxy=(0, 0), rxy=(0, 0), mid=True, style=''):
+def kb(layer='abc', lon=(1, 2), ron=(1, 2), lhit=False, rhit=False, lxy=(0, 0), rxy=(0, 0), mid=True, style=''):
     L, R = LAYERS[layer]
     ly = ''.join(f'<span class="{"on" if k == layer else ""}">{E(k)}</span>' for k in LAYERS)
     h = lambda g, t: f'<span>{"".join(pg(x) for x in g)}{t}</span>'
@@ -37,12 +37,12 @@ def keyboard():
     panel = f'''<section class="window" style="position: absolute; left: 360px; top: 104px; width: 1200px;"><span class="section-header">settings: ~/network/wi-fi</span>
         <div class="content" style="{COL} gap: 10px; padding: 16px 24px 20px;">{nets}
         <div style="display: flex; align-items: center; gap: 20px; padding: 8px 20px 0;"><span class="c3">password</span>
-          <div class="pfield focus" style="flex: 1 1 auto;"><span>moonlake-21</span><span class="c6">k</span><span class="caret"></span></div>
+          <div class="pfield focus" style="flex: 1 1 auto;"><span>moonlake-21</span><span class="c6">l</span><span class="caret"></span></div>
           <span class="chip on" style="font-size: 16px;">shown</span></div>
         <p class="sm c1" style="padding: 0 20px;">12 typed &middot; the lit key on each side is where that stick points &middot; a preview of the right one is in foam</p></div></section>'''
-    board = kb('abc', (0, 2), (1, 2), False, True, (0, -.8), (0, -.3), style='position: absolute; left: 0; right: 0; bottom: 0;')
+    board = kb('abc', (0, 2), (1, 3), False, True, (0, -.8), (.4, 0), style='position: absolute; left: 0; right: 0; bottom: 0;')
     page('PadKeyboard', 'Pad keyboard: two sticks, two halves', pbar(ic('wifi', 32, 'text'), 'network') + '<div class="veil heavy" style="top: 64px;"></div>' + panel + board +
-         f'<p class="c4 sm" style="position: absolute; left: 80px; right: 80px; bottom: 372px; text-align: center;">It opens by itself when a text field takes the focus in gamepad mode, and closes when the field loses it. At rest the left stick is on c and the right one on the comma; a light push up is the home row.</p>',
+         f'<p class="c4 sm" style="position: absolute; left: 80px; right: 80px; bottom: 372px; text-align: center;">It opens by itself when a text field takes the focus in gamepad mode, and closes when the field loses it. At rest both sticks are on the home row: d on the left, k on the right.</p>',
          1920, 1080, pad=True)
 
 def anatomy():
@@ -53,27 +53,27 @@ def anatomy():
     for r in range(4):
         for c in range(5):
             on = (r, c) == (0, 4)
-            cells += f'<span style="border: 1px solid var(--ink-hairline); display: flex; align-items: center; justify-content: center; {"background: var(--color-overlay); color: var(--color-iris); outline: 3px solid var(--color-iris); outline-offset: -3px;" if on else ("color: var(--color-subtle);" if (r, c) != (2, 2) else "")}">{"qwert"[c] if r == 0 else ("asdfg"[c] if r == 1 else ("zxcvb"[c] if r == 2 else "12345"[c]))}</span>'
+            cells += f'<span style="border: 1px solid var(--ink-hairline); display: flex; align-items: center; justify-content: center; {"background: var(--color-overlay); color: var(--color-iris); outline: 3px solid var(--color-iris); outline-offset: -3px;" if on else ("color: var(--color-subtle);" if (r, c) != (1, 2) else "")}">{"qwert"[c] if r == 0 else ("asdfg"[c] if r == 1 else ("zxcvb"[c] if r == 2 else "12345"[c]))}</span>'
     sq = f'''<div style="position: relative; width: 400px; height: 320px; flex: none; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); font-size: 24px;">{cells}
-        <span style="position: absolute; left: 176px; top: 176px; width: 48px; height: 48px; border: 2px dashed var(--color-muted); box-sizing: border-box;"></span>
+        <span style="position: absolute; left: 176px; top: 96px; width: 48px; height: 48px; border: 2px dashed var(--color-muted); box-sizing: border-box;"></span>
         <span style="position: absolute; left: 340px; top: 22px; width: 20px; height: 20px; background: var(--color-iris);"></span>
-        <svg viewBox="0 0 400 320" width="400" height="320" style="position: absolute; inset: 0;" aria-hidden="true"><path d="M200 200 L350 32" style="stroke: var(--color-iris); stroke-width: 2; stroke-dasharray: 6 6; fill: none;"></path></svg></div>'''
+        <svg viewBox="0 0 400 320" width="400" height="320" style="position: absolute; inset: 0;" aria-hidden="true"><path d="M200 120 L350 32" style="stroke: var(--color-iris); stroke-width: 2; stroke-dasharray: 6 6; fill: none;"></path></svg></div>'''
     row = lambda g, t, s='': f'<div style="display: flex; align-items: center; gap: 16px; min-height: 44px;"><span style="display: flex; gap: 8px; width: 150px; flex: none;">{"".join(pg(x) for x in g)}</span><span>{t}</span><span class="sm c1">{s}</span></div>'
     left = f'''<div style="position: absolute; left: 80px; top: 60px; width: 800px; {COL} gap: 22px;">
         <h1 class="disp" style="font-size: 96px; text-shadow: var(--shadow-title);">two sticks, two halves</h1>
         <p class="c4 md">The keyboard from CakeTV, in haiiro. A qwerty keyboard cut down the middle: the left stick owns the left half, the right stick the right half. No cursor to walk across the keys: a stick points straight at a key.</p>
         <div style="display: flex; gap: 32px; align-items: flex-start;">{sq}
-          <div class="md" style="{COL} gap: 12px;"><p>At rest a stick sits on the middle key of its half (the dashed square, <span class="c7">c</span> here; four rows have no middle, so it is the third).</p><p>Pushing it all the way reaches the edge: up and right is <span class="c7">t</span>.</p>
-          <p class="sm c1">A small dead zone (0.12) keeps a resting stick from flickering between rows.</p></div></div>
+          <div class="md" style="{COL} gap: 12px;"><p>At rest a stick sits on the home row, on the middle key (the dashed square, <span class="c7">d</span> here, <span class="c7">k</span> on the right).</p><p>Pushing it all the way reaches the edge: up and right is <span class="c7">t</span>. A light push down is the row below, all the way down the digits.</p>
+          <p class="sm c1">A small dead zone (0.12) keeps a resting stick from flickering between rows. CakeTV rests one row lower; this is the one change.</p></div></div>
         <div class="md" style="{COL} gap: 2px;">
           {row(['btn-lt', 'btn-lb'], 'type the left half&rsquo;s key')}{row(['btn-rt', 'btn-rb', 'btn-a'], 'type the right half&rsquo;s key')}
           {row(['btn-x'], 'space')}{row(['btn-b'], 'backspace')}{row(['btn-y'], 'abc &rarr; ABC &rarr; #+=', 'a capital drops back to abc after one letter')}
           {row(['dpad-lr'], 'move the caret')}{row(['btn-menu'], 'enter: send it and close')}{row(['btn-view'], 'close without sending')}</div>
         <p class="sm c1">A held trigger types once. No repeat, no word guesses. The buttons follow each controller&rsquo;s own map and can be changed in Settings &rsaquo; gamepad.</p></div>'''
     right = f'''<div style="position: absolute; left: 1020px; top: 80px; width: 800px; {COL} gap: 24px;">
-        {small('abc', (2, 2), (2, 2), 'abc &middot; both sticks at rest')}
+        {small('abc', (1, 2), (1, 2), 'abc &middot; both sticks at rest')}
         {small('ABC', (0, 0), (2, 4), 'ABC &middot; one capital, then back to abc')}
-        {small('#+=', (2, 2), (0, 3), '#+= &middot; the digits stay on the bottom row of every layer')}
+        {small('#+=', (1, 2), (0, 3), '#+= &middot; the digits stay on the bottom row of every layer')}
         <div class="md" style="{COL} gap: 10px;"><p class="c6">where it shows up</p>
           <p>Ley&rsquo;s passwords and PINs, Scribe, the launcher, Satchel&rsquo;s prompts, the file chooser&rsquo;s name field, and any other app&rsquo;s text field (typed in as a virtual keyboard).</p>
           <p class="c6" style="padding-top: 8px;">other layouts</p>

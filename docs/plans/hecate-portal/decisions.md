@@ -95,3 +95,10 @@ the same commit when it moves the plan.
   design) into the kit's keyboard.
 
 - H0 (David's PC run, 2026-12-12) changed the plan in one place: the idle service also owns `org.freedesktop.ScreenSaver` (and may serve `org.gnome.Mutter.IdleMonitor`), because Steam, SDL games and Zen call them and get `ServiceUnknown` today (part 3, S3). Details in `results/H0.md`.
+- **D0's boards are approved** (2026-12-12): the 48 boards in the "Portal and services" rows of
+  the canvas are the reference for Waves 1 to 4, and their new parts go into the design system.
+  One change came with the approval: the two-stick keyboard **rests on the home row** (`d` and
+  `k`), not on `c` and `,` as CakeTV does; the kit's model rounds the 4-row centre down (part
+  10c). The two keyboard boards were redrawn. Pad boards for Ley's pages, Orrery, the drives
+  list, Lens, the share picker, the portal dialogs and the file chooser were offered and not
+  picked: those follow the existing gamepad patterns unless David asks for boards later.
