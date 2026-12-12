@@ -76,5 +76,5 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | T1 | 4 | VM test | not started | | | |
 | T2 | 4 | cakeos wiring | not started | | | |
 | T3 | 4 | Docs | not started | | | |
-| T4 | any | Fix $EDITOR (nano on nushell) | not started | | | |
+| T4 | any | Fix $EDITOR (nano on nushell) | merged | | b5c24b4 | [T4](handbacks/T4.md) |
 | X9 | 4 | Final review | not started | | | |
