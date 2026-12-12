@@ -26,3 +26,12 @@ the same commit when it moves the plan.
   clone: it feels like yazi. Part 8 was rewritten around that: yazi decides the feel, Dolphin's
   capabilities are the checklist (a parity table), and F1/F2 were split into F1a/F1b/F2a/F2b with
   a Dolphin-replacement review (XF) and a trial on David's PC (H1) before it becomes the default.
+
+## 2026-12-12
+
+- Names: the portal backend is **Crossroads**, the capture library and capture panel **Lens**,
+  the screen recorder **Memento**, display management **Orrery**, the file manager **Satchel**,
+  the text editor **Scribe**, the image and media viewer **Scry**, the network and Bluetooth pages
+  **Ley**. Crates are `hecate-<name>`; the old names are mapped in the plan's Names table. The
+  process monitor (Familiar and Cauldron turned down) and the clipboard history are not named yet
+  (open question 13).
