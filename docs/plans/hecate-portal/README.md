@@ -38,18 +38,18 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | H0 | 0 | David's PC script | handed back | plan/hecate-portal | | [handbacks/H0.md](handbacks/H0.md), [results/H0.md](results/H0.md) (video and USB re-run done; only a PIN/passkey pairing is open) |
 | V0 | 0 | libmpv-in-iced spike | handed back (route decided: subsurface, software fallback) | hecate `portal/mpv-spike` | none (spike) | [handbacks/V0.md](handbacks/V0.md), [results/V0.md](results/V0.md) |
 | X0 | 0 | Wave 0 review | handed back (no blocking finding; route (b), stock iced recommended) | cakeos `plan/hecate-portal` | | [reviews/X0.md](reviews/X0.md) |
-| P1a | 1 | Compositor capture work | handed back (cheap fixes cut a small-window capture from +75% to +11-27% of a core; full-screen motion unchanged, redesign waits for a PC number) | hecate `portal/compositor-capture` @ 3ef349e | | [handbacks/P1a.md](handbacks/P1a.md) |
-| P1b | 1 | Compositor binds, activity, output state | handed back | hecate `portal/compositor-glue` @e849700 | none yet (Wave 1 merge after X1) | [handbacks/P1b.md](handbacks/P1b.md) |
+| P1a | 1 | Compositor capture work | merged (Wave 1, 2026-12-12) | hecate `portal/compositor-capture` @ 3ef349e | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P1a.md](handbacks/P1a.md) |
+| P1b | 1 | Compositor binds, activity, output state | merged (Wave 1, 2026-12-12) | hecate `portal/compositor-glue` @e849700 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P1b.md](handbacks/P1b.md) |
 | P1c | 1 | Output mirroring | not started | | | |
-| C1 | 1 | Lens library (hecate-lens) | handed back (1080p cast at 60 fps, 14 ms p50, Lens 0.6% of a core; DMA-BUF waits for a PC run) | hecate `portal/lens-library` @ 16abd06 | | [handbacks/C1.md](handbacks/C1.md) |
-| P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | handed back | hecate `portal/crossroads` @9d15527 | none yet (Wave 1 merge after X1) | [handbacks/P2.md](handbacks/P2.md) |
-| F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | handed back | hecate `portal/satchel-engine` @a8c69c0 | none yet (Wave 1 merge after X1) | [handbacks/F1a.md](handbacks/F1a.md) |
-| F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | handed back | hecate `portal/satchel-model` @ 2e3bd2d | none yet (Wave 1 merge after X1) | [handbacks/F1b.md](handbacks/F1b.md) |
+| C1 | 1 | Lens library (hecate-lens) | merged (Wave 1, 2026-12-12) | hecate `portal/lens-library` @ 16abd06 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/C1.md](handbacks/C1.md) |
+| P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | merged (Wave 1, 2026-12-12) | hecate `portal/crossroads` @9d15527 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P2.md](handbacks/P2.md) |
+| F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | merged (Wave 1, 2026-12-12) | hecate `portal/satchel-engine` @a8c69c0 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/F1a.md](handbacks/F1a.md) |
+| F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | merged (Wave 1, 2026-12-12) | hecate `portal/satchel-model` @ 2e3bd2d | hecate draft PR #41 (`feat/portal-services`) | [handbacks/F1b.md](handbacks/F1b.md) |
 | F1c | 1 | Satchel archive explorer | not started | | | |
-| S1 | 1 | Clipboard and udisks services | handed back | hecate `portal/clipboard-drives-services` @ a24690a | | [handbacks/S1.md](handbacks/S1.md) |
-| V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | handed back (both routes run on headless hecate; nix checks pass; black flash in resize storms on software GL only, PC check owed) | hecate `portal/scry-media-crates` @ 18524f7 | | [handbacks/V1.md](handbacks/V1.md) |
-| M1 | 1 | hecate-sysinfo + Wisp helper | handed back | hecate `portal/sysinfo` | | [handbacks/M1.md](handbacks/M1.md) |
-| W1 | 1 | Ley services (pairing agent, VPN) | handed back | hecate `portal/ley-services` @ 835bf96 | | [handbacks/W1.md](handbacks/W1.md) |
+| S1 | 1 | Clipboard and udisks services | merged (Wave 1, 2026-12-12) | hecate `portal/clipboard-drives-services` @ a24690a | hecate draft PR #41 (`feat/portal-services`) | [handbacks/S1.md](handbacks/S1.md) |
+| V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | merged (Wave 1, 2026-12-12) | hecate `portal/scry-media-crates` @ 18524f7 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/V1.md](handbacks/V1.md) |
+| M1 | 1 | hecate-sysinfo + Wisp helper | merged (Wave 1, 2026-12-12) | hecate `portal/sysinfo` @ a72a48c | hecate draft PR #41 (`feat/portal-services`) | [handbacks/M1.md](handbacks/M1.md) |
+| W1 | 1 | Ley services (pairing agent, VPN) | merged (Wave 1, 2026-12-12) | hecate `portal/ley-services` @ 835bf96 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/W1.md](handbacks/W1.md) |
 | X1 | 1 | Wave 1 review | handed back (1 blocking: an F1b test fails in the Nix sandbox; gates for F2b and S2; P1c and F1c not reviewed, not started) | cakeos `plan/hecate-portal` | | [reviews/X1.md](reviews/X1.md) |
 | E1 | 2 | Scribe widget (embeddable, read-only + edit) | not started | | | |
 | V2 | 2 | Scry widget (embeddable) | not started | | | |
