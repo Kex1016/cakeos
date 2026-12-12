@@ -119,3 +119,8 @@ the same commit when it moves the plan.
   portal side and the shell call contract (`portal ask/update/close`, documented in hecate's
   `crates/hecate-crossroads/src/shell.rs`), and `hecate-portals.conf` keeps AppChooser and
   Access on GTK until P4's dialogs land, so no state in between loses a working portal.
+- **Tiny-file copy speed** (2026-12-12, X1's open call on F1a): keep the safety. Satchel stages
+  every copy as an unnamed temp file and links it in when done, so a file is never half-written;
+  that costs 4-17% against `cp` on 10k tiny files. David: "I wouldn't care too much about a safety
+  feature slowing down a tiny bit." The copy budget stays 5% for large files and is loosened to
+  about 20% for many tiny files; XF does not flag it.

@@ -1077,7 +1077,7 @@ X4 reviews them apart from X3, so they can merge on their own.
 | Screenshot (non-interactive, one 1440p output) to URI | ≤ 200 ms |
 | File manager: open a folder of 10k files | first rows ≤ 100 ms, full list with icons ≤ 1 s; key to frame ≤ 16 ms; a 100k folder scrolls at 60 fps |
 | File manager: start | a new window from the running instance ≤ 100 ms; cold start ≤ 400 ms |
-| File manager: copy | within 5% of `cp --reflink=auto` on the same files; a reflink copy on btrfs is instant |
+| File manager: copy | within 5% of `cp --reflink=auto` on large files; a reflink copy on btrfs is instant. Many tiny files may run up to ~20% slower, the cost of never leaving a half-written file (David, 2026-12-12) |
 | File manager: watch | a file created by another program shows ≤ 200 ms later |
 | File manager: never lose data | every fault-injection case (ENOSPC, EIO, EACCES, vanished source, cancel mid-file) leaves the source whole and no partial file behind |
 | Preview of a 24 MP JPEG | ≤ 300 ms, never blocks keys |
