@@ -34,7 +34,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | --- | --- | --- | --- | --- | --- | --- |
 | P0 | 0 | Capture spike | handed back | hecate `portal/capture-spike` | none (spike) | [handbacks/P0.md](handbacks/P0.md), [results/P0.md](results/P0.md) |
 | F0 | 0 | Satchel spike (DnD route, yazi crates) | not started | | | |
-| D0 | 0 | Design boards | in progress | cakeos `plan/hecate-portal` (`mockup-src/`) | [#23](https://github.com/Kex1016/cakeos/pull/23) | |
+| D0 | 0 | Design boards | handed back (48 boards on the canvas, waiting for David's approval) | cakeos `plan/hecate-portal` (`mockup-src/`) | [#23](https://github.com/Kex1016/cakeos/pull/23) | [handbacks/D0.md](handbacks/D0.md) |
 | H0 | 0 | David's PC script | in progress | plan/hecate-portal | | [handbacks/H0.md](handbacks/H0.md) (script ready, waiting for his run) |
 | V0 | 0 | libmpv-in-iced spike | in progress | hecate `portal/mpv-spike` | | |
 | X0 | 0 | Wave 0 review | not started | | | |
