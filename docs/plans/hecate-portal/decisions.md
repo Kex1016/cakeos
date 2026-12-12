@@ -93,3 +93,5 @@ the same commit when it moves the plan.
   focus. Part 10c's earlier guessed button table is replaced.
 - CakeTV is David's own code: any of it may be used, including porting code (not only the
   design) into the kit's keyboard.
+
+- H0 (David's PC run, 2026-12-12) changed the plan in one place: the idle service also owns `org.freedesktop.ScreenSaver` (and may serve `org.gnome.Mutter.IdleMonitor`), because Steam, SDL games and Zen call them and get `ServiceUnknown` today (part 3, S3). Details in `results/H0.md`.

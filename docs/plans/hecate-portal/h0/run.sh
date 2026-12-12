@@ -22,19 +22,23 @@
 set -u
 export LC_ALL=C
 
-ONLY=""; SKIP=""; HEVC=""; AV1=""; NOSUDO=0
+ONLY=""; SKIP=""; HEVC=""; AV1=""; NOSUDO=0; QUIET=0
 while [ $# -gt 0 ]; do
     case $1 in
         --only) ONLY=$2; shift 2 ;;
         --skip) SKIP=$2; shift 2 ;;
-        --hevc) HEVC=$2; shift 2 ;;
-        --av1) AV1=$2; shift 2 ;;
+        --hevc) HEVC=$(realpath -- "$2" 2>/dev/null || echo "$2"); shift 2 ;;
+        --av1) AV1=$(realpath -- "$2" 2>/dev/null || echo "$2"); shift 2 ;;
         --no-sudo) NOSUDO=1; shift ;;
+        --quiet) QUIET=1; shift ;;
         -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
 
+for f in "$HEVC" "$AV1"; do
+    [ -n "$f" ] && [ ! -f "$f" ] && { echo "file not found: $f" >&2; exit 2; }
+done
 STAMP=$(date +%Y%m%d-%H%M%S)
 OUT=$HOME/h0-results/$STAMP
 mkdir -p "$OUT"
@@ -111,9 +115,7 @@ step_sys() {
         env | grep -E '^(XDG_|WAYLAND_|DISPLAY|LIBVA|MESA|GBM|__GL|VK_|NIXOS_OZONE|QT_QPA|GDK_BACKEND|XCURSOR)' | sort
         cap pgrep -a -u "$(id -u)" 'hecate|pipewire|wireplumber|xdg-desktop|xdg-document|udisks|bluetoothd|NetworkManager|polkit'
         cap systemctl --user list-units --no-pager 'xdg-*' 'pipewire*' 'wireplumber*' 'hecate*'
-        cap lspci -nnk -d ::0300
-        cap lspci -nnk -d ::0302
-        cap lspci -nnk -d ::0380
+        LSPCI=$(tool lspci pciutils) && { cap "$LSPCI" -nnk -d ::0300; cap "$LSPCI" -nnk -d ::0302; cap "$LSPCI" -nnk -d ::0380; }
     } >01-sys.txt
 }
 
@@ -207,13 +209,12 @@ step_net() {
     say "net: Wi-Fi and Bluetooth hardware (no network names, no addresses)"
     {
         section net
-        cap lspci -nnk -d ::0280
-        cap lspci -nnk -d ::0d11
-        cap lspci -nnk -d ::0200
+        local LSPCI LSUSB
+        LSPCI=$(tool lspci pciutils) && { cap "$LSPCI" -nnk -d ::0280; cap "$LSPCI" -nnk -d ::0d11; cap "$LSPCI" -nnk -d ::0200; }
         printf '\nUSB devices (Bluetooth / Wi-Fi dongles show here):\n'
-        lsusb 2>&1 | mask_mac
+        LSUSB=$(tool lsusb usbutils) && "$LSUSB" 2>&1 | mask_mac
         cap rfkill list
-        cap nmcli -t -f DEVICE,TYPE,STATE,DRIVER device
+        cap nmcli -t -f DEVICE,TYPE,STATE device
         printf '\nwireless drivers/firmware from the kernel log:\n'
         dmesg 2>/dev/null | grep -iE 'iwlwifi|ath1[0-2]k|ath9k|mt76|mt79|rtw8|rtl8|brcm|Bluetooth: hci|btusb|btmtk|btintel|btrtl|firmware.*(wifi|bluetooth)' | head -60 \
             || echo "(dmesg is restricted for your user; fine)"
@@ -454,11 +455,13 @@ for s in sys gpu dmabuf va net hwdec usb portals btpair; do
     want "$s" && "step_$s"
 done
 
-say "last questions"
-ask "How many monitors, their resolution/refresh, and is VRR on? (one line):"
-printf 'monitors: %s\n' "$REPLY" >>"$OUT/answers.txt"
-ask "Anything else odd about this PC the plan should know? (one line, or Enter):"
-printf 'notes: %s\n' "$REPLY" >>"$OUT/answers.txt"
+if [ "$QUIET" -eq 0 ]; then
+    say "last questions"
+    ask "How many monitors, their resolution/refresh, and is VRR on? (one line):"
+    printf 'monitors: %s\n' "$REPLY" >>"$OUT/answers.txt"
+    ask "Anything else odd about this PC the plan should know? (one line, or Enter):"
+    printf 'notes: %s\n' "$REPLY" >>"$OUT/answers.txt"
+fi
 
 say "masking and packing"
 host=$(hostname)

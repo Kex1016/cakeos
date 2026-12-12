@@ -258,6 +258,7 @@ the rules they follow, gathered in one place; S3 builds what is missing and test
 | keep-awake toggle | all three | today |
 | portal `Inhibit` with the idle flag | all three | new (P2) |
 | logind inhibitors with `idle` (`systemd-inhibit --what=idle`) | all three | new: the idle service reads logind's `BlockInhibited` |
+| **`org.freedesktop.ScreenSaver`** `Inhibit`/`SimulateUserActivity` (Steam, SDL games, Zen) and `org.gnome.Mutter.IdleMonitor` `GetIdletime` | all three | new (S3), found by H0: nothing on the session bus owns these names today, so every call fails with `ServiceUnknown`; the idle service serves `ScreenSaver` (and may serve `IdleMonitor`) |
 | a game holding the pad (owner check says `Game`) | all three | new: pad activity already covers it while playing; this covers a cutscene |
 | **Game Mode** on | lock and screen off; suspend still follows its timer (decided 2026-12-12) | new |
 | a screen cast or recording running | lock and screen off (decided 2026-12-12: a shared or recorded screen must neither go black nor lock); suspend still follows its timer | new |
