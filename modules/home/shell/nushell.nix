@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 
 {
   programs.starship = {
@@ -26,6 +26,12 @@
         case_sensitive = false;
       };
     };
+
+    # `home.sessionVariables` only reaches POSIX shells, so nushell never saw the
+    # EDITOR/VISUAL/TERMINAL the desktops set and NixOS's default (nano) won.
+    environmentVariables = lib.filterAttrs (
+      name: _: builtins.elem name [ "EDITOR" "VISUAL" "TERMINAL" ]
+    ) config.home.sessionVariables;
 
     shellAliases = {
       cp = "^/run/current-system/sw/bin/cp --reflink=auto -v";
@@ -102,4 +108,10 @@
       }
     '';
   };
+
+  # The graphical session (launcher, desktop entries, apps that spawn $EDITOR) is
+  # started by systemd/the compositor, not by a shell, so give it the same variables.
+  systemd.user.sessionVariables = lib.filterAttrs (
+    name: _: builtins.elem name [ "EDITOR" "VISUAL" "TERMINAL" ]
+  ) config.home.sessionVariables;
 }
