@@ -1,0 +1,80 @@
+# Portal and system services: progress
+
+Plan: [../hecate-portal.md](../hecate-portal.md). This folder is the record of how it goes, kept
+in git so every change has a commit.
+
+| File | What goes in it |
+| --- | --- |
+| `README.md` (this file) | one row per task: state, branch, PR, hand-back |
+| [`decisions.md`](decisions.md) | David's decisions, newest last, with the date |
+| `handbacks/<task-id>.md` | what a task built, how it was checked, what it leaves open ([template](handbacks/TEMPLATE.md)) |
+| `reviews/<review-id>.md` | a review's findings, blocking or not, and their fixes ([template](reviews/TEMPLATE.md)) |
+| `results/` | measurements and reports (P0, F0, V0, H0, H1, T1 budgets) |
+| `mockup-src/` | the scripts that draw D0's boards |
+
+## Rules
+
+- **States**: `not started`, `in progress`, `handed back`, `in review`, `merged`, `dropped`
+  (say why in the hand-back or the decisions log).
+- A task updates its own row when it starts (state, branch), when it hands back (state, PR,
+  hand-back link) and when it merges. The row is the only place a task edits outside the
+  paths it owns.
+- A wave merges into `feat/portal-services` only when its review has no open blocking finding.
+- Screenshots are not committed: they go to the project files (`hecate-portal/<task-id>/`) and
+  the hand-back lists them.
+- Commits: author and committer `Kex1016 <cakes@haiiro.moe>`, one conventional-commit subject
+  line, no body, no trailers. Branches: descriptive (`portal/<what>`, `feat/portal-services`),
+  never `claude/...` or a bare task id.
+
+## Status
+
+Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshine work doesn't cover the RemoteDesktop and InputCapture portals). T4 doesn't depend on anything and can run whenever. L1 (Lua plugins) is a later task with no row yet.
+
+| Task | Wave | What | State | Branch | PR | Hand-back / review |
+| --- | --- | --- | --- | --- | --- | --- |
+| P0 | 0 | Capture spike | in progress | hecate `portal/capture-spike` | | |
+| F0 | 0 | Satchel spike (DnD route, yazi crates) | not started | | | |
+| D0 | 0 | Design boards | in progress | cakeos `plan/hecate-portal` (`mockup-src/`) | [#23](https://github.com/Kex1016/cakeos/pull/23) | |
+| H0 | 0 | David's PC script | in progress | plan/hecate-portal | | [handbacks/H0.md](handbacks/H0.md) (script ready, waiting for his run) |
+| V0 | 0 | libmpv-in-iced spike | in progress | hecate `portal/mpv-spike` | | |
+| X0 | 0 | Wave 0 review | not started | | | |
+| P1a | 1 | Compositor capture work | not started | | | |
+| P1b | 1 | Compositor binds, activity, output state | not started | | | |
+| P1c | 1 | Output mirroring | not started | | | |
+| C1 | 1 | Lens library (hecate-lens) | not started | | | |
+| P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | not started | | | |
+| F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | not started | | | |
+| F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | not started | | | |
+| F1c | 1 | Satchel archive explorer | not started | | | |
+| S1 | 1 | Clipboard and udisks services | not started | | | |
+| V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | not started | | | |
+| M1 | 1 | hecate-sysinfo + Wisp helper | not started | | | |
+| W1 | 1 | Ley services (pairing agent, VPN) | not started | | | |
+| X1 | 1 | Wave 1 review | not started | | | |
+| E1 | 2 | Scribe widget (embeddable, read-only + edit) | not started | | | |
+| V2 | 2 | Scry widget (embeddable) | not started | | | |
+| P3 | 2 | ScreenCast + Screenshot portals, live share picker | not started | | | |
+| P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | not started | | | |
+| F2a | 2 | Satchel browser | not started | | | |
+| S2 | 2 | Reliquary panel, drives UI | not started | | | |
+| S3 | 2 | Idle and lock rules | not started | | | |
+| X2 | 2 | Wave 2 review | not started | | | |
+| F2b | 3 | Satchel integration and finish | not started | | | |
+| F3 | 3 | FileChooser portal | not started | | | |
+| C2 | 3 | Memento (hecate-memento) | not started | | | |
+| C3 | 3 | Lens panel | not started | | | |
+| S4 | 3 | Orrery (display management) | not started | | | |
+| P5 | 3 | RemoteDesktop + InputCapture | not started | | | |
+| E2 | 3 | Scribe app | not started | | | |
+| M2 | 3 | Wisp app (process monitor) | not started | | | |
+| W2 | 3 | Ley pages, pad keyboard | not started | | | |
+| V3 | 3 | Scry app | not started | | | |
+| X3 | 3 | Wave 3 review | not started | | | |
+| X4 | 3 | Apps review | not started | | | |
+| XF | 3 | Satchel review (Dolphin replacement) | not started | | | |
+| H1 | 3 | David's Satchel trial | not started | | | |
+| T1 | 4 | VM test | not started | | | |
+| T2 | 4 | cakeos wiring | not started | | | |
+| T3 | 4 | Docs | not started | | | |
+| T4 | any | Fix $EDITOR (nano on nushell) | merged | | b5c24b4 | [T4](handbacks/T4.md) |
+| X9 | 4 | Final review | not started | | | |

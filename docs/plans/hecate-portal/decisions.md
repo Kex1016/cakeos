@@ -1,0 +1,95 @@
+# Portal and system services: decisions
+
+David's decisions, newest last. Add an entry the day a decision is made, and change the plan in
+the same commit when it moves the plan.
+
+## 2026-12-11
+
+- Asked for a plan (not code): a hecate portal backend (file picker, screen cast, screenshot,
+  open URI, settings, inhibit, global shortcuts and more), idle and lock rules, clipboard
+  history, auto-mounting removable drives, screen recording, display management, a native file
+  manager after yazi, and "the screencast program".
+- Carried over from the native shell: iced + haiiro-iced, the haiiro design system, no QML, Rust
+  in hecate's workspace.
+- Added four native iced apps to this plan (part 10, tasks V0-V2, M1-M2, W1-W2, E1, X4): a text
+  editor with the file manager's keys, a btop-like process monitor with a Game Mode view, a
+  network and Bluetooth manager usable from the pad, and an image and media viewer sharing
+  preview code with the file manager.
+- The viewer may use libmpv ("Image viewer can use mpv after all"), but "should not draw
+  everything with mpv": stills are drawn natively in iced; libmpv draws video, audio, animated
+  and HDR images, and formats the native decoder can't read.
+- The viewer and the text editor are embeddable widgets (E1, V2) with apps around them (E2,
+  V3), so the file manager previews images and media with the viewer and text with the editor
+  (read-only, open question 19). The editor has syntax highlighting.
+- The embedded editor in the file manager's preview is read-only (open question 19).
+- The file manager replaces Dolphin for David, so it must be polished, but it is not a Dolphin
+  clone: it feels like yazi. Part 8 was rewritten around that: yazi decides the feel, Dolphin's
+  capabilities are the checklist (a parity table), and F1/F2 were split into F1a/F1b/F2a/F2b with
+  a Dolphin-replacement review (XF) and a trial on David's PC (H1) before it becomes the default.
+
+## 2026-12-12
+
+- Names: the portal backend is **Crossroads**, the capture library and capture panel **Lens**,
+  the screen recorder **Memento**, display management **Orrery**, the file manager **Satchel**,
+  the text editor **Scribe**, the image and media viewer **Scry**, the network and Bluetooth pages
+  **Ley**. Crates are `hecate-<name>`; the old names are mapped in the plan's Names table. The
+  process monitor (Familiar and Cauldron turned down) and the clipboard history are not named yet
+  (open question 13).
+- The last two names: the process monitor is **Wisp** (`hecate-wisp`, was `hecate-top`) and the
+  clipboard history is **Reliquary** (panel `panels/reliquary`). Open question 13 is closed.
+- Answers to the open questions:
+  - (1) "The screencast program" is (a), the capture control panel (Lens): no streaming, no TV
+    casting.
+  - (2) Dolphin stays installed for now, after Satchel becomes the default.
+  - (3) yazi Lua plugins: a later task (L1); leave a stub ready in F1b.
+  - (5) Game Mode holds lock and screen off; audio alone doesn't hold idle; a screen cast or
+    recording keeps the screen on and must not lock.
+  - (6) Reliquary keeps images and starts empty (no cliphist import).
+  - (7) Drives mount automatically, with a toast that says what to open.
+  - (8) Memento: AV1 is a setting; the replay buffer's length is adjustable.
+  - (9) Orrery: the Nix values are only defaults; mirroring is needed (new task P1c in hecate).
+  - (11) haiiro is dark only.
+  - (12) Portal requests that need the shell are refused when it isn't running (no GTK fallback).
+  - (14) Scribe is modal by default, nvim stays the default editor, save as root through polkit
+    stays. `$EDITOR` is `nano` today (Home Manager session variables don't reach nushell): new
+    cakeos task T4.
+  - (15) Wisp may kill and renice other users' and root's processes through polkit.
+  - (16) Ley: settings pages reusing the shell's services ("reuse as much as possible" goes for
+    every app); VPNs: Tailscale (David uses it), WireGuard, OpenVPN; no hotspot.
+  - (17) Scry becomes the default for images, video and audio; Gwenview and mpv stay installed;
+    rotations are written only on request.
+  - (18) Pad text entry: our own keyboard on the dual-stick model of the app David uses (each
+    stick picks a key in one half of the keyboard, the trigger on that side types it, other
+    buttons for layers, backspace, enter, ...), not Steam's keyboard.
+  - (20) No split view: tabs do it.
+  - (21) Satchel gets admin operations through a polkit helper that asks for the password.
+  - (23) No terminal panel: "terminal here" with the default terminal.
+  - Still open (David asked for explanations): (4) the DnD route, (10) RemoteDesktop /
+    InputCapture, (22) KDE service menus; and (15b) what Wisp's Game Mode view would look like.
+- The last answers:
+  - (4) DnD route: wait for F0. David asked whether libcosmic's iced could be used for
+    everything instead of a second copy for Satchel; F0 now also reports what moving the kit,
+    the shell and every app to the fork would cost, so he can choose one iced or two.
+  - (10) RemoteDesktop / InputCapture (P5): dropped from this plan; the planned Sunshine update
+    to the desktop already covers it.
+  - (15b) Wisp's Game Mode view: approved as a compact overlay over the game (CPU and GPU load,
+    temperatures, RAM, frame rate when available, the top few processes), pad-usable, off by
+    default.
+  - (22) KDE service menus are not read: Satchel's context-menu entries are its own builtins in
+    its code, and Satchel moves away from external apps inside the file manager in favour of
+    builtins. Satchel also gets a builtin archive explorer like yazi's (browse, extract, create),
+    with no Ark: new task F1c.
+- P5 checked against the Sunshine / wake-on-LAN work at David's request, and **restored**: that
+  work streams to Moonlight with Sunshine capturing through wlr-screencopy and injecting input
+  through its own uinput devices (wake-on-LAN plan §8a.9 and §8b.2, cakeos PR #16, hecate PR #15);
+  it has no RemoteDesktop or InputCapture portal, no EIS, no shared clipboard and no consent
+  dialog. So RustDesk, KDE Connect input, RDP servers and Deskflow / Input Leap would still not
+  work on hecate. P5 is back in Wave 3, scoped to those, and leaves Sunshine's path alone.
+- (18b) The pad keyboard follows the twin-stick keyboard of CakeTV, David's own browser (source
+  uploaded, reference copy in project files `hecate-portal/osk-reference/`; no licence file, so
+  only the design and mapping are taken and the kit's keyboard is written anew): two 4×5 halves,
+  each stick pointing absolutely at a key, LT/LB and RT/RB/A type, B backspace, X space, Y cycles
+  abc → ABC (one-shot) → #+=, Menu enter and close, View close, d-pad caret, auto-open on text
+  focus. Part 10c's earlier guessed button table is replaced.
+- CakeTV is David's own code: any of it may be used, including porting code (not only the
+  design) into the kit's keyboard.
