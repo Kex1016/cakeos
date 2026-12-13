@@ -69,7 +69,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | M2 | 3 | Wisp app (process monitor) | handed back (2026-12-13) | hecate `portal/wisp-app` @ fbc6023 | none (merges into `feat/portal-services` with Wave 3) | [handbacks/M2.md](handbacks/M2.md) |
 | W2 | 3 | Ley pages, pad keyboard | handed back (2026-12-13) | hecate `portal/ley-pages` @ f470d60 (off `feat/portal-services` 988f15d) | | [handbacks/W2.md](handbacks/W2.md) |
 | V3 | 3 | Scry app | handed back (2026-12-13; pad input source unwired until David picks the route) | hecate `portal/scry-app` @ c35a6bc | | [handbacks/V3.md](handbacks/V3.md) |
-| X3 | 3 | Wave 3 review | not started | | | |
+| X3 | 3 | Wave 3 review | started (2026-12-13) | cakeos `plan/hecate-portal` | | |
 | J1 | 3 | Pad route to apps | handed back (2026-12-13) | hecate `portal/pad-route` @ 0554911, app branches `portal/pad-route-{scribe,scry,wisp,satchel}` | none (merges into `feat/portal-services` with Wave 3) | [handbacks/J1.md](handbacks/J1.md) |
 | X4 | 3 | Apps review | not started | | | |
 | XF | 3 | Satchel review (Dolphin replacement) | not started | | | |
