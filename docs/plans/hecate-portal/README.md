@@ -67,7 +67,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | P5 | 3 | RemoteDesktop + InputCapture | not started | | | |
 | E2 | 3 | Scribe app | not started | | | |
 | M2 | 3 | Wisp app (process monitor) | not started | | | |
-| W2 | 3 | Ley pages, pad keyboard | not started | | | |
+| W2 | 3 | Ley pages, pad keyboard | in progress | hecate `portal/ley-pages` (off `feat/portal-services` 988f15d) | | |
 | V3 | 3 | Scry app | not started | | | |
 | X3 | 3 | Wave 3 review | not started | | | |
 | X4 | 3 | Apps review | not started | | | |
