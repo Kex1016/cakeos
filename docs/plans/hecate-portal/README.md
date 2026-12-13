@@ -55,7 +55,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | V2 | 2 | Scry widget (embeddable) | handed back | hecate `portal/scry-widget` @ 3344c67 | none (merges with Wave 2) | [handbacks/V2.md](handbacks/V2.md) |
 | P3 | 2 | ScreenCast + Screenshot portals, live share picker | in progress | hecate `portal/screencast-screenshot` | | |
 | P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | handed back | hecate `portal/shortcuts-background-wallpaper` @ 31dac04 | | [handbacks/P4.md](handbacks/P4.md) |
-| F2a | 2 | Satchel browser | not started | | | |
+| F2a | 2 | Satchel browser | in progress | hecate `portal/satchel-browser` | | |
 | S2 | 2 | Reliquary panel, drives UI | handed back | hecate `portal/reliquary-drives-ui` @ 5370ca0 | | [handbacks/S2.md](handbacks/S2.md) |
 | S3 | 2 | Idle and lock rules | handed back | hecate `portal/idle-lock-rules` @ afa337b | | [handbacks/S3.md](handbacks/S3.md) |
 | X2 | 2 | Wave 2 review | not started | | | |
