@@ -64,7 +64,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | C2 | 3 | Memento (hecate-memento) | in progress | hecate `portal/memento-recorder` | | |
 | C3 | 3 | Lens panel | not started | | | |
 | S4 | 3 | Orrery (display management) | in progress | hecate `portal/orrery-displays`, hecate-greetd `portal/orrery-greetd-sync` | | |
-| P5 | 3 | RemoteDesktop + InputCapture | not started | | | |
+| P5 | 3 | RemoteDesktop + InputCapture | in progress | hecate `portal/remote-input-capture` (off `feat/portal-services` 988f15d) | | |
 | E2 | 3 | Scribe app | in progress | hecate `portal/scribe-app` | | |
 | M2 | 3 | Wisp app (process monitor) | not started | | | |
 | W2 | 3 | Ley pages, pad keyboard | in progress | hecate `portal/ley-pages` (off `feat/portal-services` 988f15d) | | |
