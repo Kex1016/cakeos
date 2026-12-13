@@ -138,3 +138,19 @@ the same commit when it moves the plan.
   (pure Rust, Apache-2.0) for 7z with a password: opening one, creating one (AES-256, names
   encrypted too) and changing one in place. libarchive keeps every other format, plain 7z
   included. Zip passwords stay with libarchive (AES-256).
+
+## 2026-12-13
+
+- **The Game Mode overlay is a hecate-shell panel and a pad-menu page, not a `hecate-wisp
+  --overlay` process** (M2; chosen by the coordinator while David was away, so he can revisit it
+  at review). Part 10b said the overlay is drawn by `hecate-wisp --overlay` on its own layer
+  surface. But the shell owns the pad while a game runs (G1's owner check, and the pad menu's
+  `EVIOCGRAB`), and a separate process that opened the pad with gilrs would itself be taken for
+  a game. So the resting overlay is the shell's `wisp` panel (click-through, no keyboard, a
+  corner of the focused output) and the part you use is a page of the pad shell menu, which
+  already holds the pad and gives it back. `hecate-wisp --overlay` stays as a command that runs
+  `hecate-shell msg wisp toggle`. The model and view are `hecate_wisp::overlay`, which both draw.
+  The pad shell menu page was already what the plan's M2 row said; the panel at rest is the
+  change.
+- Wisp's window has no pad layout (E2's heads-up: nothing routes pad input to a normal app
+  window yet). Only the overlay is pad-usable, through the shell.
