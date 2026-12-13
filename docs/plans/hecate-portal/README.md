@@ -62,7 +62,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | F2b | 3 | Satchel integration and finish | handed back (2026-12-13) | hecate `portal/satchel-finish` @ 68b6f77 (off `feat/portal-services` 988f15d) | | [handbacks/F2b.md](handbacks/F2b.md) |
 | F3 | 3 | FileChooser portal | handed back (2026-12-13; X3 #1 and #2 fixed @ c3c2549; also a hecate fix: dialogs re-centre on a late parent) | hecate `portal/file-chooser` @ c3c2549 (off `feat/portal-services` 988f15d) | none (merges with Wave 3 after X3) | [handbacks/F3.md](handbacks/F3.md) |
 | C2 | 3 | Memento (hecate-memento) | handed back | hecate `portal/memento-recorder` | none (Wave 3 merge) | [handbacks/C2.md](handbacks/C2.md) |
-| C3 | 3 | Lens panel | not started | | | |
+| C3 | 3 | Lens panel | in progress | hecate `portal/lens-panel` (off `portal/wave3-merge`, PR #43 head 91a1ab8) | | |
 | S4 | 3 | Orrery (display management) | handed back (2026-12-13; untested on real DRM) | hecate `portal/orrery-displays` @ dd3cbd0, hecate-greetd `portal/orrery-greetd-sync` @ 09d3b81 | | [handbacks/S4.md](handbacks/S4.md) |
 | P5 | 3 | RemoteDesktop + InputCapture | handed back (2026-12-13; X3 #3 and #4 fixed) | hecate `portal/remote-input-capture` @ 4cc8300 (off `feat/portal-services` 988f15d) | | [handbacks/P5.md](handbacks/P5.md) |
 | E2 | 3 | Scribe app | handed back (2026-12-13) | hecate `portal/scribe-app` @ a163c73 | | [handbacks/E2.md](handbacks/E2.md) |
