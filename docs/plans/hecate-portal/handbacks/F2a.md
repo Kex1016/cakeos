@@ -1,6 +1,6 @@
 # F2a: Satchel browser
 
-- **Branch / commits**: hecate `portal/satchel-browser` @ `46abe59` (off `feat/portal-services` @ 5fd3a62, with F1c `portal/satchel-archive` @ b591883, E1 `portal/scribe-widget` @ cc902a0 and V2 `portal/scry-widget` @ 3344c67 merged in first, and E1's `.editorconfig` fix @ cdba12c merged in last)
+- **Branch / commits**: hecate `portal/satchel-browser` @ `d331edd` (X2's follow-up; handed back first @ `46abe59`) (off `feat/portal-services` @ 5fd3a62, with F1c `portal/satchel-archive` @ b591883, E1 `portal/scribe-widget` @ cc902a0 and V2 `portal/scry-widget` @ 3344c67 merged in first, and E1's `.editorconfig` fix @ cdba12c merged in last)
 - **PR**: none (merges with Wave 2 after X2)
 - **Date**: 2026-12-13
 
@@ -41,3 +41,11 @@ The `hecate-satchel` window, on stock iced (F0's route (b), decision 2026-12-12)
 - Video posters need `ffmpegthumbnailer` on PATH (Scry's default); the package doesn't wrap PATH, so the apps Satchel opens don't inherit one. T2 can add it to the system, or Satchel can pass a poster function from its own pool later.
 - F1b's trash: when `$XDG_DATA_HOME` doesn't exist yet, a trashed file goes to the top-directory trash of its file system (`/.Trash-0` in the container) instead of creating the home trash. Never the case on a real login, but worth a look in F2b's trash work.
 - Headless sway has no input devices: every `wtype` adds a keyboard and takes it away again, so the harness keeps one sleeping `wtype` running, and the pointer needs `vpointer.py` (swaymsg's cursor commands do nothing there).
+
+## Follow-up for X2 (2026-12-13, `d331edd`)
+
+- **#14**: a confirm, pick or conflict prompt drops auto-repeated keys and, for 400 ms after it opens, takes nothing but Esc, so the Enter that opened a program or a stray `.desktop` file can't answer it held or doubled. The program prompt now rests on "open it as a file". Checked headless: Enter on `script.sh` then three more Enters in 600 ms leave the prompt up on "open it as a file", and keys work after that (shot `37-run-prompt-ignores-doubled-enter.png`).
+- **#15**: archive members opened in an app are copied into `satchel-open-<pid>` (and previews into `satchel-preview-<pid>`) under `$XDG_RUNTIME_DIR`, else the temp folder: made once with `mkdir` 0700 (an existing one is refused), files made with `O_EXCL`, all removed when Satchel quits. A member bigger than the folder's free space less 64 MiB is refused with "extract it first". The copies stay until quit, not until the app exits: apps that hand the file to a running instance exit at once.
+- **#16**: clipboard and drop reads give up after 5 s without data and say "the app holding the clipboard or the drag didn't answer" (test `a_silent_source_times_out_and_a_closed_one_is_read`).
+- **#17** (F1b's `core/trash.rs`): when the data folder doesn't exist yet, its nearest existing folder decides the file system, and the folder is made (0700) with the home trash in it (test `a_missing_data_folder_gets_the_home_trash`).
+- `cargo clippy -p hecate-satchel --all-targets -- --deny warnings` clean; 275 library and 30 binary tests pass as `nobody`. The crane checks weren't re-run for this commit.
