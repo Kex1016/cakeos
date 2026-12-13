@@ -58,7 +58,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | F2a | 2 | Satchel browser | in progress | hecate `portal/satchel-browser` | | |
 | S2 | 2 | Reliquary panel, drives UI | handed back | hecate `portal/reliquary-drives-ui` @ 5370ca0 | | [handbacks/S2.md](handbacks/S2.md) |
 | S3 | 2 | Idle and lock rules | handed back | hecate `portal/idle-lock-rules` @ afa337b | | [handbacks/S3.md](handbacks/S3.md) |
-| X2 | 2 | Wave 2 review | not started | | | |
+| X2 | 2 | Wave 2 review (+ X1b: P1c, F1c) | in progress | cakeos `plan/hecate-portal`; trial merge in project files `portal/X2/` | | |
 | F2b | 3 | Satchel integration and finish | not started | | | |
 | F3 | 3 | FileChooser portal | not started | | | |
 | C2 | 3 | Memento (hecate-memento) | not started | | | |
