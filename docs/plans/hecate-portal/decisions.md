@@ -154,3 +154,11 @@ the same commit when it moves the plan.
   change.
 - Wisp's window has no pad layout (E2's heads-up: nothing routes pad input to a normal app
   window yet). Only the overlay is pad-usable, through the shell.
+- **Apps get pad input from the shell** (David, decision card in E2's thread). Until now nothing
+  routed the pad to a normal app window: the shell's gamepad service drives only its own panels,
+  and an app opening the pads itself (gilrs) would be taken for a game by G1's owner check. In pad
+  mode, with an app window focused that asked for pad input, the shell forwards the kit's pad
+  commands (`haiiro_iced::pad::Cmd`) to that window's app and keeps its own buttons (Guide, the
+  shell menu chords). Apps never open the pad devices. Scribe (E2), Satchel (F2b) and Scry (V3)
+  already map those commands; Wisp's window (M2) can add a layout once the route exists. The
+  route is new shell and app-side work (task to be added).

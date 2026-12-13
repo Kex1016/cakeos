@@ -716,7 +716,9 @@ OBS-like studio.
 
 (Added 2026-12-11 at David's request.) Four iced apps drawn with haiiro-iced, each an xdg
 toplevel with a desktop entry, a pad layout (G6's pattern, the kit's `haiiro_iced::pad`) and
-the haiiro look. **Reuse first** (David, 2026-12-12): each app is standalone, but takes what the
+the haiiro look. **Pad input comes from the shell** (decided 2026-12-13): in pad mode the shell
+forwards `haiiro_iced::pad::Cmd`s to the focused app window that asked for them; apps never open
+the pad devices (G1's owner check would take them for games). **Reuse first** (David, 2026-12-12): each app is standalone, but takes what the
 shell, the kit and the shared crates already have before writing its own (Ley is pages of the
 settings app on the shell's services; Wisp's numbers are the meters'; Satchel and Scry share
 previews; every app reads `hecate-keys`). They share code instead of each growing its own copy:
