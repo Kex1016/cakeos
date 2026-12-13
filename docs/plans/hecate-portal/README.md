@@ -51,7 +51,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | M1 | 1 | hecate-sysinfo + Wisp helper | merged (Wave 1, 2026-12-12) | hecate `portal/sysinfo` @ a72a48c | hecate draft PR #41 (`feat/portal-services`) | [handbacks/M1.md](handbacks/M1.md) |
 | W1 | 1 | Ley services (pairing agent, VPN) | merged (Wave 1, 2026-12-12) | hecate `portal/ley-services` @ 835bf96 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/W1.md](handbacks/W1.md) |
 | X1 | 1 | Wave 1 review | handed back (1 blocking: an F1b test fails in the Nix sandbox; gates for F2b and S2; P1c and F1c not reviewed, not started) | cakeos `plan/hecate-portal` | | [reviews/X1.md](reviews/X1.md) |
-| E1 | 2 | Scribe widget (embeddable, read-only + edit) | handed back 2026-12-13 | hecate `portal/scribe-widget` @ cc902a0 | | [handbacks/E1.md](handbacks/E1.md) |
+| E1 | 2 | Scribe widget (embeddable, read-only + edit) | handed back 2026-12-13 (X2 #2 fixed) | hecate `portal/scribe-widget` @ cdba12c | | [handbacks/E1.md](handbacks/E1.md) |
 | V2 | 2 | Scry widget (embeddable) | handed back | hecate `portal/scry-widget` @ 3344c67 | none (merges with Wave 2) | [handbacks/V2.md](handbacks/V2.md) |
 | P3 | 2 | ScreenCast + Screenshot portals, live share picker | handed back | hecate `portal/screencast-screenshot` @ b414f59 | none (merges with its review) | [handbacks/P3.md](handbacks/P3.md) |
 | P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | handed back | hecate `portal/shortcuts-background-wallpaper` @ 31dac04 | | [handbacks/P4.md](handbacks/P4.md) |
