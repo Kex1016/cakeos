@@ -55,7 +55,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | V2 | 2 | Scry widget (embeddable) | handed back | hecate `portal/scry-widget` @ 3344c67 | none (merges with Wave 2) | [handbacks/V2.md](handbacks/V2.md) |
 | P3 | 2 | ScreenCast + Screenshot portals, live share picker | handed back (X2 #1 fixed) | hecate `portal/screencast-screenshot` @ 8acd02a | none (merges with its review) | [handbacks/P3.md](handbacks/P3.md) |
 | P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | handed back (X2 #1 fixed) | hecate `portal/shortcuts-background-wallpaper` @ ff37157 | | [handbacks/P4.md](handbacks/P4.md) |
-| F2a | 2 | Satchel browser | in progress | hecate `portal/satchel-browser` | | |
+| F2a | 2 | Satchel browser | handed back 2026-12-13 | hecate `portal/satchel-browser` @ 46abe59 | none (merges with Wave 2) | [handbacks/F2a.md](handbacks/F2a.md) |
 | S2 | 2 | Reliquary panel, drives UI | handed back | hecate `portal/reliquary-drives-ui` @ 5370ca0 | | [handbacks/S2.md](handbacks/S2.md) |
 | S3 | 2 | Idle and lock rules | handed back | hecate `portal/idle-lock-rules` @ afa337b | | [handbacks/S3.md](handbacks/S3.md) |
 | X2 | 2 | Wave 2 review (+ X1b: P1c, F1c) | handed back (1 blocking: consent dialogs answer on the first key, P3/P4; E1 `.editorconfig` hang blocks F2a's preview; P1c and F1c clean; locked screen-off for captures is David's call) | cakeos `plan/hecate-portal`; trial merge in project files `portal/X2/` | | [reviews/X2.md](reviews/X2.md) |
