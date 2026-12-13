@@ -169,3 +169,11 @@ the same commit when it moves the plan.
   two directions; SatchelPad has find on View, which the kit gives no command. So the route also
   sends the right stick's position (`stick x y`) and View pressed and let go alone (`view`). View
   + Menu stays the shell's chord, and G7's shell button can't be View alone.
+- **Remote input doesn't answer consent dialogs** (David, 2026-12-13, X3 #3, the review's
+  recommendation). A RemoteDesktop app's emulated key presses are dropped while a consent
+  surface has the keyboard, and so are its clicks and touches that land on one. Consent surfaces
+  are the portal asks (and the share picker), Satchel's file chooser, Bluetooth pairing and the
+  drives panel (LUKS passphrase). Polkit prompts still take remote keys, because a remote admin
+  typing a password is a real use and the password guards it. Pointer motion and scrolling still
+  go through, and so does the release chord. A remote person asks the person at the desk to
+  answer those dialogs, which is what a consent dialog is for. Built in P5 (hecate 4cc8300).

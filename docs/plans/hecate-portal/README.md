@@ -64,7 +64,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | C2 | 3 | Memento (hecate-memento) | handed back | hecate `portal/memento-recorder` | none (Wave 3 merge) | [handbacks/C2.md](handbacks/C2.md) |
 | C3 | 3 | Lens panel | not started | | | |
 | S4 | 3 | Orrery (display management) | handed back (2026-12-13; untested on real DRM) | hecate `portal/orrery-displays` @ dd3cbd0, hecate-greetd `portal/orrery-greetd-sync` @ 09d3b81 | | [handbacks/S4.md](handbacks/S4.md) |
-| P5 | 3 | RemoteDesktop + InputCapture | handed back (2026-12-13) | hecate `portal/remote-input-capture` @ 18c8abc (off `feat/portal-services` 988f15d) | | [handbacks/P5.md](handbacks/P5.md) |
+| P5 | 3 | RemoteDesktop + InputCapture | handed back (2026-12-13; X3 #3 and #4 fixed) | hecate `portal/remote-input-capture` @ 4cc8300 (off `feat/portal-services` 988f15d) | | [handbacks/P5.md](handbacks/P5.md) |
 | E2 | 3 | Scribe app | handed back (2026-12-13) | hecate `portal/scribe-app` @ a163c73 | | [handbacks/E2.md](handbacks/E2.md) |
 | M2 | 3 | Wisp app (process monitor) | handed back (2026-12-13) | hecate `portal/wisp-app` @ fbc6023 | none (merges into `feat/portal-services` with Wave 3) | [handbacks/M2.md](handbacks/M2.md) |
 | W2 | 3 | Ley pages, pad keyboard | handed back (2026-12-13) | hecate `portal/ley-pages` @ f470d60 (off `feat/portal-services` 988f15d) | | [handbacks/W2.md](handbacks/W2.md) |
