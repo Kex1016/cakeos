@@ -53,7 +53,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | X1 | 1 | Wave 1 review | handed back (1 blocking: an F1b test fails in the Nix sandbox; gates for F2b and S2; P1c and F1c not reviewed, not started) | cakeos `plan/hecate-portal` | | [reviews/X1.md](reviews/X1.md) |
 | E1 | 2 | Scribe widget (embeddable, read-only + edit) | handed back 2026-12-13 (X2 #2 fixed) | hecate `portal/scribe-widget` @ cdba12c | | [handbacks/E1.md](handbacks/E1.md) |
 | V2 | 2 | Scry widget (embeddable) | handed back | hecate `portal/scry-widget` @ 3344c67 | none (merges with Wave 2) | [handbacks/V2.md](handbacks/V2.md) |
-| P3 | 2 | ScreenCast + Screenshot portals, live share picker | handed back | hecate `portal/screencast-screenshot` @ b414f59 | none (merges with its review) | [handbacks/P3.md](handbacks/P3.md) |
+| P3 | 2 | ScreenCast + Screenshot portals, live share picker | handed back (X2 #1 fixed) | hecate `portal/screencast-screenshot` @ 8acd02a | none (merges with its review) | [handbacks/P3.md](handbacks/P3.md) |
 | P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | handed back (X2 #1 fixed) | hecate `portal/shortcuts-background-wallpaper` @ ff37157 | | [handbacks/P4.md](handbacks/P4.md) |
 | F2a | 2 | Satchel browser | in progress | hecate `portal/satchel-browser` | | |
 | S2 | 2 | Reliquary panel, drives UI | handed back | hecate `portal/reliquary-drives-ui` @ 5370ca0 | | [handbacks/S2.md](handbacks/S2.md) |
