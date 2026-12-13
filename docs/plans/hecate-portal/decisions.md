@@ -162,8 +162,9 @@ the same commit when it moves the plan.
   shell menu chords). Apps never open the pad devices. Scribe (E2), Satchel (F2b) and Scry (V3)
   already map those commands; Wisp's window (M2) can add a layout once the route exists. The
   route is new shell and app-side work (task to be added).
-- **The pad route carries the right stick and View alone too** (J1; chosen in the task while
-  David was away, additive, so he can revisit it at review). Forwarding only `pad::Cmd`s left two
+- **The pad route carries the right stick and View alone too** (J1; added in the task, then
+  confirmed by David on 2026-12-13: "If they are needed, I don't see why we shouldn't keep
+  them."). Forwarding only `pad::Cmd`s left two
   boards short: the kit's `Cmd::Scroll` is the right stick's vertical part, and ScryPad pans in
   two directions; SatchelPad has find on View, which the kit gives no command. So the route also
   sends the right stick's position (`stick x y`) and View pressed and let go alone (`view`). View
