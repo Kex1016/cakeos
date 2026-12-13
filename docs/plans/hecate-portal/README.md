@@ -61,7 +61,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | X2 | 2 | Wave 2 review (+ X1b: P1c, F1c) | handed back (blocking #1 fixed in P3 8acd02a / P4 ff37157 and E1's `.editorconfig` gate fixed in cdba12c, both re-checked 2026-12-13; P1c and F1c clean; F2a added 2026-12-13, no blocking for the wave, #14 before H1; locked screen-off for captures is David's call) | cakeos `plan/hecate-portal`; trial merge with F2a in project files `portal/X2/x2-trial2-merge.bundle` | | [reviews/X2.md](reviews/X2.md) |
 | F2b | 3 | Satchel integration and finish | handed back (2026-12-13) | hecate `portal/satchel-finish` @ 68b6f77 (off `feat/portal-services` 988f15d) | | [handbacks/F2b.md](handbacks/F2b.md) |
 | F3 | 3 | FileChooser portal | handed back (2026-12-13; also a hecate fix: dialogs re-centre on a late parent) | hecate `portal/file-chooser` @ eb728b6 (off `feat/portal-services` 988f15d) | none (merges with Wave 3 after X3) | [handbacks/F3.md](handbacks/F3.md) |
-| C2 | 3 | Memento (hecate-memento) | in progress | hecate `portal/memento-recorder` | | |
+| C2 | 3 | Memento (hecate-memento) | handed back | hecate `portal/memento-recorder` | none (Wave 3 merge) | [handbacks/C2.md](handbacks/C2.md) |
 | C3 | 3 | Lens panel | not started | | | |
 | S4 | 3 | Orrery (display management) | handed back (2026-12-13; untested on real DRM) | hecate `portal/orrery-displays` @ dd3cbd0, hecate-greetd `portal/orrery-greetd-sync` @ 09d3b81 | | [handbacks/S4.md](handbacks/S4.md) |
 | P5 | 3 | RemoteDesktop + InputCapture | handed back (2026-12-13) | hecate `portal/remote-input-capture` @ 18c8abc (off `feat/portal-services` 988f15d) | | [handbacks/P5.md](handbacks/P5.md) |
