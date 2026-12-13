@@ -68,7 +68,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | E2 | 3 | Scribe app | in progress | hecate `portal/scribe-app` | | |
 | M2 | 3 | Wisp app (process monitor) | not started | | | |
 | W2 | 3 | Ley pages, pad keyboard | in progress | hecate `portal/ley-pages` (off `feat/portal-services` 988f15d) | | |
-| V3 | 3 | Scry app | not started | | | |
+| V3 | 3 | Scry app | in progress (2026-12-13) | hecate `portal/scry-app` | | |
 | X3 | 3 | Wave 3 review | not started | | | |
 | X4 | 3 | Apps review | not started | | | |
 | XF | 3 | Satchel review (Dolphin replacement) | not started | | | |
