@@ -65,7 +65,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | C3 | 3 | Lens panel | not started | | | |
 | S4 | 3 | Orrery (display management) | not started | | | |
 | P5 | 3 | RemoteDesktop + InputCapture | not started | | | |
-| E2 | 3 | Scribe app | not started | | | |
+| E2 | 3 | Scribe app | in progress | hecate `portal/scribe-app` | | |
 | M2 | 3 | Wisp app (process monitor) | not started | | | |
 | W2 | 3 | Ley pages, pad keyboard | not started | | | |
 | V3 | 3 | Scry app | not started | | | |
