@@ -61,7 +61,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | X2 | 2 | Wave 2 review (+ X1b: P1c, F1c) | handed back (blocking #1 fixed in P3 8acd02a / P4 ff37157 and E1's `.editorconfig` gate fixed in cdba12c, both re-checked 2026-12-13; P1c and F1c clean; F2a added 2026-12-13, no blocking for the wave, #14 before H1; locked screen-off for captures is David's call) | cakeos `plan/hecate-portal`; trial merge with F2a in project files `portal/X2/x2-trial2-merge.bundle` | | [reviews/X2.md](reviews/X2.md) |
 | F2b | 3 | Satchel integration and finish | not started | | | |
 | F3 | 3 | FileChooser portal | not started | | | |
-| C2 | 3 | Memento (hecate-memento) | not started | | | |
+| C2 | 3 | Memento (hecate-memento) | in progress | hecate `portal/memento-recorder` | | |
 | C3 | 3 | Lens panel | not started | | | |
 | S4 | 3 | Orrery (display management) | not started | | | |
 | P5 | 3 | RemoteDesktop + InputCapture | not started | | | |
