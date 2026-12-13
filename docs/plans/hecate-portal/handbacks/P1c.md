@@ -59,9 +59,10 @@ through `set_output_gamma`, which copies to mirrors), `docs/config.md`, `docs/ip
   unit tests for the placement and the gamma resampling.
 - `cargo fmt --check` and `cargo clippy --workspace --all-targets -- --deny warnings -A dead_code`
   (CI's flags; hecate-ocr and hecate-lens excluded for bindgen, neither uses the IPC types): clean.
-- Nix checks `fmt`, `keybind-docs`, `hm`, `test`, `clippy`, `hecate`: building cold here when
-  this was written (crane vendors and builds every dependency first); the result is added
-  below once it is in. VM tests not run (no `/dev/kvm` here); CI runs them on the wave's PR.
+- Nix checks `fmt`, `keybind-docs`, `hm`, `hecate`, `clippy`, `test` at 95ced28: all passed,
+  built one at a time with `--max-jobs 1` (six in parallel ran the container out of memory).
+  The other checks (`hecate-shell`, `hecate-crossroads`, `hecate-ocr`, `hecate-steam`, the VM
+  tests) were not run here (no `/dev/kvm`); CI runs them on the wave's PR.
 - Screenshots (headless, llvmpipe, blobs background, two windows) in project files
   `portal/P1c/`: `fit-source/mirror.png` (1280×800 on 1920×1080), `stretch-*.png`,
   `rotated-source-*.png` (a 90° source shown upright with bars); the throwaway test that drew
