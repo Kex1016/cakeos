@@ -40,24 +40,24 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | X0 | 0 | Wave 0 review | handed back (no blocking finding; route (b), stock iced recommended) | cakeos `plan/hecate-portal` | | [reviews/X0.md](reviews/X0.md) |
 | P1a | 1 | Compositor capture work | merged (Wave 1, 2026-12-12) | hecate `portal/compositor-capture` @ 3ef349e | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P1a.md](handbacks/P1a.md) |
 | P1b | 1 | Compositor binds, activity, output state | merged (Wave 1, 2026-12-12) | hecate `portal/compositor-glue` @e849700 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P1b.md](handbacks/P1b.md) |
-| P1c | 1 | Output mirroring | handed back | hecate `portal/output-mirroring` @ 95ced28 | none (merges with its review) | [handbacks/P1c.md](handbacks/P1c.md) |
+| P1c | 1 | Output mirroring | merged (Wave 2, 2026-12-13) | hecate `portal/output-mirroring` @ 95ced28 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P1c.md](handbacks/P1c.md) |
 | C1 | 1 | Lens library (hecate-lens) | merged (Wave 1, 2026-12-12) | hecate `portal/lens-library` @ 16abd06 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/C1.md](handbacks/C1.md) |
 | P2 | 1 | Crossroads skeleton + Settings, Inhibit, Notification, AppChooser, Access | merged (Wave 1, 2026-12-12) | hecate `portal/crossroads` @9d15527 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P2.md](handbacks/P2.md) |
 | F1a | 1 | Satchel engine (VFS, tasks, undo, trash, clipboard) | merged (Wave 1, 2026-12-12) | hecate `portal/satchel-engine` @a8c69c0 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/F1a.md](handbacks/F1a.md) |
 | F1b | 1 | Satchel model (keys, openers, places, search, tags, git) | merged (Wave 1, 2026-12-12) | hecate `portal/satchel-model` @ 2e3bd2d | hecate draft PR #41 (`feat/portal-services`) | [handbacks/F1b.md](handbacks/F1b.md) |
-| F1c | 1 | Satchel archive explorer | handed back (2026-12-12) | hecate `portal/satchel-archive` @ b591883 (off `feat/portal-services` 5fd3a62) | | [handbacks/F1c.md](handbacks/F1c.md) |
+| F1c | 1 | Satchel archive explorer | merged (Wave 2, 2026-12-13) | hecate `portal/satchel-archive` @ b591883 (off `feat/portal-services` 5fd3a62) | hecate draft PR #41 (`feat/portal-services`) | [handbacks/F1c.md](handbacks/F1c.md) |
 | S1 | 1 | Clipboard and udisks services | merged (Wave 1, 2026-12-12) | hecate `portal/clipboard-drives-services` @ a24690a | hecate draft PR #41 (`feat/portal-services`) | [handbacks/S1.md](handbacks/S1.md) |
 | V1 | 1 | hecate-preview + hecate-mpv crates (Scry, Satchel) | merged (Wave 1, 2026-12-12) | hecate `portal/scry-media-crates` @ 18524f7 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/V1.md](handbacks/V1.md) |
 | M1 | 1 | hecate-sysinfo + Wisp helper | merged (Wave 1, 2026-12-12) | hecate `portal/sysinfo` @ a72a48c | hecate draft PR #41 (`feat/portal-services`) | [handbacks/M1.md](handbacks/M1.md) |
 | W1 | 1 | Ley services (pairing agent, VPN) | merged (Wave 1, 2026-12-12) | hecate `portal/ley-services` @ 835bf96 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/W1.md](handbacks/W1.md) |
 | X1 | 1 | Wave 1 review | handed back (1 blocking: an F1b test fails in the Nix sandbox; gates for F2b and S2; P1c and F1c not reviewed, not started) | cakeos `plan/hecate-portal` | | [reviews/X1.md](reviews/X1.md) |
-| E1 | 2 | Scribe widget (embeddable, read-only + edit) | handed back 2026-12-13 (X2 #2 fixed) | hecate `portal/scribe-widget` @ cdba12c | | [handbacks/E1.md](handbacks/E1.md) |
-| V2 | 2 | Scry widget (embeddable) | handed back | hecate `portal/scry-widget` @ 3344c67 | none (merges with Wave 2) | [handbacks/V2.md](handbacks/V2.md) |
-| P3 | 2 | ScreenCast + Screenshot portals, live share picker | handed back (X2 #1 fixed) | hecate `portal/screencast-screenshot` @ 8acd02a | none (merges with its review) | [handbacks/P3.md](handbacks/P3.md) |
-| P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | handed back (X2 #1 fixed) | hecate `portal/shortcuts-background-wallpaper` @ ff37157 | | [handbacks/P4.md](handbacks/P4.md) |
-| F2a | 2 | Satchel browser | handed back 2026-12-13 (X2 #14-#17 fixed) | hecate `portal/satchel-browser` @ d331edd | none (merges with Wave 2) | [handbacks/F2a.md](handbacks/F2a.md) |
-| S2 | 2 | Reliquary panel, drives UI | handed back | hecate `portal/reliquary-drives-ui` @ 5370ca0 | | [handbacks/S2.md](handbacks/S2.md) |
-| S3 | 2 | Idle and lock rules | handed back | hecate `portal/idle-lock-rules` @ afa337b | | [handbacks/S3.md](handbacks/S3.md) |
+| E1 | 2 | Scribe widget (embeddable, read-only + edit) | merged (Wave 2, 2026-12-13) | hecate `portal/scribe-widget` @ cdba12c | hecate draft PR #41 (`feat/portal-services`) | [handbacks/E1.md](handbacks/E1.md) |
+| V2 | 2 | Scry widget (embeddable) | merged (Wave 2, 2026-12-13) | hecate `portal/scry-widget` @ 3344c67 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/V2.md](handbacks/V2.md) |
+| P3 | 2 | ScreenCast + Screenshot portals, live share picker | merged (Wave 2, 2026-12-13) | hecate `portal/screencast-screenshot` @ 8acd02a | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P3.md](handbacks/P3.md) |
+| P4 | 2 | GlobalShortcuts, Background, Wallpaper portals | merged (Wave 2, 2026-12-13) | hecate `portal/shortcuts-background-wallpaper` @ ff37157 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/P4.md](handbacks/P4.md) |
+| F2a | 2 | Satchel browser | merged (Wave 2, 2026-12-13; X2 #14-#17 fixes d331edd merged too) | hecate `portal/satchel-browser` @ d331edd | hecate draft PR #41 (`feat/portal-services`) | [handbacks/F2a.md](handbacks/F2a.md) |
+| S2 | 2 | Reliquary panel, drives UI | merged (Wave 2, 2026-12-13) | hecate `portal/reliquary-drives-ui` @ 5370ca0 | hecate draft PR #41 (`feat/portal-services`) | [handbacks/S2.md](handbacks/S2.md) |
+| S3 | 2 | Idle and lock rules | merged (Wave 2, 2026-12-13) | hecate `portal/idle-lock-rules` @ afa337b | hecate draft PR #41 (`feat/portal-services`) | [handbacks/S3.md](handbacks/S3.md) |
 | X2 | 2 | Wave 2 review (+ X1b: P1c, F1c) | handed back (blocking #1 fixed in P3 8acd02a / P4 ff37157 and E1's `.editorconfig` gate fixed in cdba12c, both re-checked 2026-12-13; P1c and F1c clean; F2a added 2026-12-13, no blocking for the wave, #14 before H1; locked screen-off for captures is David's call) | cakeos `plan/hecate-portal`; trial merge with F2a in project files `portal/X2/x2-trial2-merge.bundle` | | [reviews/X2.md](reviews/X2.md) |
 | F2b | 3 | Satchel integration and finish | not started | | | |
 | F3 | 3 | FileChooser portal | not started | | | |
