@@ -60,14 +60,14 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | S3 | 2 | Idle and lock rules | merged (Wave 2, 2026-12-13) | hecate `portal/idle-lock-rules` @ afa337b | hecate draft PR #41 (`feat/portal-services`) | [handbacks/S3.md](handbacks/S3.md) |
 | X2 | 2 | Wave 2 review (+ X1b: P1c, F1c) | handed back (blocking #1 fixed in P3 8acd02a / P4 ff37157 and E1's `.editorconfig` gate fixed in cdba12c, both re-checked 2026-12-13; P1c and F1c clean; F2a added 2026-12-13, no blocking for the wave, #14 before H1; locked screen-off for captures is David's call) | cakeos `plan/hecate-portal`; trial merge with F2a in project files `portal/X2/x2-trial2-merge.bundle` | | [reviews/X2.md](reviews/X2.md) |
 | F2b | 3 | Satchel integration and finish | not started | | | |
-| F3 | 3 | FileChooser portal | not started | | | |
+| F3 | 3 | FileChooser portal | in progress | hecate `portal/file-chooser` | | |
 | C2 | 3 | Memento (hecate-memento) | in progress | hecate `portal/memento-recorder` | | |
 | C3 | 3 | Lens panel | not started | | | |
-| S4 | 3 | Orrery (display management) | not started | | | |
+| S4 | 3 | Orrery (display management) | in progress | hecate `portal/orrery-displays`, hecate-greetd `portal/orrery-greetd-sync` | | |
 | P5 | 3 | RemoteDesktop + InputCapture | not started | | | |
 | E2 | 3 | Scribe app | in progress | hecate `portal/scribe-app` | | |
 | M2 | 3 | Wisp app (process monitor) | not started | | | |
-| W2 | 3 | Ley pages, pad keyboard | not started | | | |
+| W2 | 3 | Ley pages, pad keyboard | in progress | hecate `portal/ley-pages` (off `feat/portal-services` 988f15d) | | |
 | V3 | 3 | Scry app | not started | | | |
 | X3 | 3 | Wave 3 review | not started | | | |
 | X4 | 3 | Apps review | not started | | | |
