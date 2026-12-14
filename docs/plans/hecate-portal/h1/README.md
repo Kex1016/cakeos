@@ -46,10 +46,31 @@ Dolphin and the GTK dialog. Your word at the end decides whether T2 makes it the
 - **Root operations** (copy, rename, delete in folders you don't own): they need the admin helper,
   which is a system service. It arrives with T2. Satchel will ask for root and fail. Note it if it
   fails in a confusing way, but it isn't a trial item.
-- **Being the default**: no FileManager1, no `inode/directory` association, no file chooser for
+- **Being the default**: no `inode/directory` association, no file chooser for
   other apps (the portal part comes with T2 as well). Use "Open with" or the terminal when you want
-  Satchel from another app.
+  Satchel from another app. One exception: while Satchel is running and no other file manager
+  holds `org.freedesktop.FileManager1`, it takes over "Show in folder" (Zen's downloads, Discord).
+  It goes back to Dolphin when you quit Satchel.
 - **Pad control** isn't connected to Satchel yet (the shell's pad route comes later).
+
+## Known problems: work around them (from the XF review)
+
+Four bugs the independent review found. Fixes are under way in F2a, F2b and F1b; until you hear
+they're in, please:
+
+- **Pick right-click and drop menu items with the keyboard**, not the mouse. Clicking an item does nothing.
+- **Don't pause a task** in the task list (`w`, Space). A paused copy can't be resumed.
+- **Press F5 when a folder looks stale.** A folder you come back to can show old contents.
+- **If your yazi keymap replaces whole sections** (for example you copied yazi 26's own preset to
+  `~/.config/yazi/keymap.toml`) and j/k stop moving, set this in `~/.config/hecate/hecate-satchel.toml`:
+
+  ```
+  [keys]
+  use_yazi_keymap = false
+  ```
+
+Twelve smaller findings are open too, none blocking: [reviews/XF.md](../reviews/XF.md). If you hit
+one of the four anyway, just note it in the form; no need to stop.
 
 ## What to try
 
