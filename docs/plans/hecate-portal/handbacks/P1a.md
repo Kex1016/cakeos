@@ -78,6 +78,28 @@ All in hecate's compositor, on `ext-image-copy-capture` (and `wlr-screencopy` fo
   sends no client damage when `P1A_NO_CLIENT_DAMAGE=1`): project files `portal/P1a/`. No UI,
   so no screenshots.
 
+## X3b fix (2026-12-14, hecate `portal/drop-toplevel-export`)
+
+- **X3b #2: `hyprland-toplevel-export` is removed**, as the plan's compositor section says once
+  the share picker uses Lens. Gone: the global and its entry in `advertised_globals`
+  (`hecate msg protocols`), `protocols/toplevel_export.rs`, the protocol XML,
+  `refresh_toplevel_export`, and the test client's binding and its test. Nothing in hecate,
+  hecate-greetd or cakeos used it (searched all three: only docs and the plan named it).
+- **Guard**: `every_capture_global_is_listed_in_capture_sessions` in
+  `crates/hecate/src/tests/image_copy_capture.rs` reads the globals a real client sees and
+  checks that the capture ones are exactly ext-image-copy-capture (manager + two source
+  managers) and wlr-screencopy, both listed by `capture_sessions`, and that
+  `advertised_globals()` says the same. A new capture global fails it until it is tracked.
+- `docs/protocols.md` row and the CHANGELOG updated. The "Left open" notes below about
+  toplevel-export (not listed, waits under the lock) no longer apply.
+- Checks (Nix, cloud, on 3090a7e): `nix flake check --no-build` passes; `checks.fmt`,
+  `checks.clippy` and `checks.test` build (2,123 tests, 0 failed; hecate 452 with the new
+  guard). The guard failed once as written (it matched xdg-foreign's `zxdg_exporter_v2` by
+  the word "export"), so it can fail; fixed to name capture protocols only. One earlier test
+  run failed `services::gamepad::tests::blockers_are_counted` in hecate-shell (no shell code
+  changed; passed on the rerun), recorded as issuedb `gamepad-blockers-test-shares-global`.
+  VM tests not run here (no KVM); the coordinator's re-check covers them.
+
 ## Left open
 
 - **The DMA-BUF path is untested**: no render node in the container (headless offers shm
