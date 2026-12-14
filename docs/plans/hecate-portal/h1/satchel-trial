@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# H1: runs Satchel from hecate feat/portal-services without installing it or touching any default.
+#   satchel-trial [PATH]      open Satchel (a folder, or a file to show in its folder)
+#   satchel-trial --report    print what to paste into the report (version, settings, crashes)
+# HECATE_REV=<rev> picks another commit (default: the one the trial was prepared on).
+set -euo pipefail
+REV="${HECATE_REV:-ef5be31dc6e05d7ba5ecea4b56c4d0ae2d04ded0}"
+REF="github:Kex1016/hecate/${REV}"
+FLAGS=(--extra-experimental-features "nix-command flakes")
+
+if [ "${1:-}" = "--report" ]; then
+  echo "rev: $REV"
+  nix "${FLAGS[@]}" run "$REF#hecate-satchel" -- --version 2>&1 | head -1 || true
+  cfg="$HOME/.config/hecate/hecate-satchel.toml"
+  echo "--- $cfg"; [ -f "$cfg" ] && cat "$cfg" || echo "(none: defaults)"
+  km="$HOME/.config/hecate/keymap.toml"
+  echo "--- $km"; [ -f "$km" ] && cat "$km" || echo "(none: defaults)"
+  echo "--- crashes in the last 7 days"
+  coredumpctl list --since "7 days ago" --no-pager 2>/dev/null | grep -i satchel || echo "(none)"
+  exit 0
+fi
+
+exec nix "${FLAGS[@]}" run "$REF#hecate-satchel" -- "$@"

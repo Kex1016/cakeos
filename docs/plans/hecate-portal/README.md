@@ -74,7 +74,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | J1 | 3 | Pad route to apps | merged (Wave 3, 2026-12-13, feat/portal-services 01a8fa3) | hecate `portal/pad-route` @ 0554911, app branches `portal/pad-route-{scribe,scry,wisp,satchel}` | hecate draft PR #41 (`feat/portal-services`, via #43) | [handbacks/J1.md](handbacks/J1.md) |
 | X4 | 3 | Apps review | started (2026-12-14, reviewing feat/portal-services ef5be31) | cakeos `plan/hecate-portal` | | |
 | XF | 3 | Satchel review (Dolphin replacement) | in progress (2026-12-14, reviewing feat/portal-services ef5be31) | cakeos `plan/hecate-portal` | | |
-| H1 | 3 | David's Satchel trial | not started | | | |
+| H1 | 3 | David's Satchel trial | prepared 2026-12-14, waiting for David (build hecate `ef5be31` via `nix run`, XF runs in parallel) | | [h1/README.md](h1/README.md), [results/h1.md](results/h1.md) (his form) |
 | T1 | 4 | VM test | in progress (2026-12-14) | hecate `portal/vm-portal-services` (off `feat/portal-services` ef5be31) | | |
 | T2 | 4 | cakeos wiring | not started | | | |
 | T3 | 4 | Docs | not started | | | |
