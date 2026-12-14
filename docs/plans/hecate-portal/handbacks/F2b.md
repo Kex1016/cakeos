@@ -86,3 +86,16 @@
 - **Connect**: not tried against a real server (no GVfs daemon in the container). The password goes to `gio mount` on its stdin; `gio` asks user, domain, password in that order.
 - **Recent files** are a menu, not a listing like search results.
 - The black preview pane after the last trashed item is restored (empty folder) is F2a's Scry surface staying up; cosmetic.
+
+## XF #2 fix: a paused task resumes (2026-12-14)
+
+- **Branch**: hecate `portal/satchel-pause-resume` @ `db9f8f6` (off `feat/portal-services` @ ef5be31). Not merged. issuedb `Kex1016/hecate/satchel-pause-cannot-resume` (fixed, 591ef30).
+- **What changed** (F1a's `core/tasks.rs`, F2b's `ui/tasks.rs`):
+  - The pause gate decides what the task list shows: a queued, counting or running task with the gate set shows Paused, so the worker moving on (Counting -> Running) can't hide a pause, and a task paused before it started shows paused too.
+  - `Scheduler::pause`/`resume` send a `Progress` event. New `toggle_pause(id) -> Option<bool>` decides on the scheduler's own gate; Space in the task list calls it, so it no longer acts on the UI's copy.
+  - Snapshots are taken and sent under one `emit` lock (ticker, state changes, pause/resume, finish), so a "running" tick taken just before a pause can't arrive after it. A scheduler callback must not call back into the scheduler.
+  - Speed restarts at the resume rather than averaging over the pause.
+- **Checked**:
+  - New test `a_running_copy_pauses_and_resumes_with_events`: a 128 MiB copy paused once counted, a Paused event, no "running" event and no byte moved for a second, toggled again, a Running event, Done with the full size. 30/30 runs; the Satchel lib suite (281) 15/15 with three runs in parallel, as `nobody`.
+  - Headless (new harness steps `pause-*`, `harness/headless.sh <out> pause`): a 6 GiB copy, Space shows "paused at 28%", still 28% two seconds later, Space again and it finishes. Shots in project files `portal/F2b/xf2/`.
+  - Nix on db9f8f6 (`--max-jobs 1 --cores 3`): `checks.fmt`, `checks.clippy`, `checks.test` (2,160 pass, 0 fail, 25 ignored; the new test among them) and `packages.hecate-satchel` pass. VM tests not run.
