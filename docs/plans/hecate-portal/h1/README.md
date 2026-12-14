@@ -55,12 +55,15 @@ Dolphin and the GTK dialog. Your word at the end decides whether T2 makes it the
 
 ## Known problems: work around them (from the XF review)
 
-Four bugs the independent review found. Fixes are under way in F2a, F2b and F1b; until you hear
+Bugs the independent reviews found. Fixes are under way in F2a, F2b and F1b; until you hear
 they're in, please:
 
 - **Pick right-click and drop menu items with the keyboard**, not the mouse. Clicking an item does nothing.
 - **Don't pause a task** in the task list (`w`, Space). A paused copy can't be resumed.
 - **Press F5 when a folder looks stale.** A folder you come back to can show old contents.
+- **Don't empty or restore from Satchel's trash while a drive you didn't format yourself is plugged
+  in** (a USB stick from someone else, a borrowed disk). A trash folder planted on such a drive can
+  make Satchel delete your own files (X4 #11). Deleting into the trash is fine.
 - **If your yazi keymap replaces whole sections** (for example you copied yazi 26's own preset to
   `~/.config/yazi/keymap.toml`) and j/k stop moving, set this in `~/.config/hecate/hecate-satchel.toml`:
 
