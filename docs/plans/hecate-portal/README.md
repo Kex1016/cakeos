@@ -72,7 +72,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | X3 | 3 | Wave 3 review | handed back (2026-12-13; 2 blocking: the file chooser accepts on the first Enter (F3), and the merge must stop the chooser overwriting Satchel's session; remote input answering shell dialogs is David's call; C3 not started, so its part waits for an X3b); both blocking findings fixed (F3 c3c2549, merge 3507e68) and the wave merged 2026-12-13 | cakeos `plan/hecate-portal`; trial merge in project files `portal/X3/x3-trial-merge.bundle` | | [reviews/X3.md](reviews/X3.md) |
 | X3b | 3 | C3 review (Lens) | handed back (2026-12-14; trial merge on 01a8fa3 clean, Nix checks pass; 2 blocking: #1 C3, apps the shell starts are hidden from who is looking and the bar dot; #2 P1a, hyprland-toplevel-export captures unlisted, before master; 3 low; X3 #6 rerun: P3 e2e with OBS passes); re-check 2026-12-14: #1 (ad1ad37) and #2 (3090a7e) fixed, trial of both on 01a8fa3 passes the Nix checks and the live who-is-looking run, nothing blocks | cakeos `plan/hecate-portal`; shots and harness in project files `portal/X3b/` | | [reviews/X3b.md](reviews/X3b.md) |
 | J1 | 3 | Pad route to apps | merged (Wave 3, 2026-12-13, feat/portal-services 01a8fa3) | hecate `portal/pad-route` @ 0554911, app branches `portal/pad-route-{scribe,scry,wisp,satchel}` | hecate draft PR #41 (`feat/portal-services`, via #43) | [handbacks/J1.md](handbacks/J1.md) |
-| X4 | 3 | Apps review | not started | | | |
+| X4 | 3 | Apps review | started (2026-12-14, reviewing feat/portal-services ef5be31) | cakeos `plan/hecate-portal` | | |
 | XF | 3 | Satchel review (Dolphin replacement) | not started | | | |
 | H1 | 3 | David's Satchel trial | not started | | | |
 | T1 | 4 | VM test | not started | | | |
