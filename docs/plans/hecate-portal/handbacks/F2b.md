@@ -99,3 +99,17 @@
   - New test `a_running_copy_pauses_and_resumes_with_events`: a 128 MiB copy paused once counted, a Paused event, no "running" event and no byte moved for a second, toggled again, a Running event, Done with the full size. 30/30 runs; the Satchel lib suite (281) 15/15 with three runs in parallel, as `nobody`.
   - Headless (new harness steps `pause-*`, `harness/headless.sh <out> pause`): a 6 GiB copy, Space shows "paused at 28%", still 28% two seconds later, Space again and it finishes. Shots in project files `portal/F2b/xf2/`.
   - Nix on db9f8f6 (`--max-jobs 1 --cores 3`): `checks.fmt`, `checks.clippy`, `checks.test` (2,160 pass, 0 fail, 25 ignored; the new test among them) and `packages.hecate-satchel` pass. VM tests not run.
+
+## X4 #11 fix: the trash place goes through checked handles (2026-12-14)
+
+- **Branch**: hecate `portal/satchel-trash-handles` @ `066f209` (off `portal/scry-x4-fixes` @ a91cbd5, which has the shared `hecate-trash`). Not merged. issuedb `Kex1016/hecate/satchel-trash-empty-follows-planted-folder` (fixed, f8bd320).
+- **What changed**:
+  - `hecate-trash` gained the listing side of its handles. It reopens existing trash folders without making them, with the same checks as trashing: no link anywhere, real folders that are the user's, and `.Trash` only when root's and sticky. Only our own trash folder names are reopened. It reads info files through the `info` descriptor (regular, 64 KiB at most), rewrites `directorysizes` in the folder's descriptor, and restores out of `files_fd` with `renameat2`.
+  - A drive item is restored below the drive top's descriptor, folder by folder, without following a link or leaving the drive. A drive's `Path=` must be relative plain names; an absolute or `..` one isn't listed.
+  - Satchel's `core/trash.rs` lists, restores, deletes, empties and watches through those handles. Delete and empty remove from the `files`/`info` descriptors (`ops::remove_at`), never `remove_tree` on a path.
+- **Checked**:
+  - New Satchel tests: a planted `files`/`info`/folder link, a non-sticky `.Trash`, a forged item, a planted link on the way back, absolute and `..` paths, and a `files` swapped for a link after listing. None of them touches the stand-in home. New hecate-trash tests: nothing is made by opening, info files aren't followed, `directorysizes` isn't written through a link. The trash tests passed 30/30 runs. The Satchel, Scry and hecate-trash suites pass as `nobody`.
+  - The X4 re-check's scratch test, run as root on this branch: nothing is listed or emptied, and the stand-in home stays whole. That holds for the `nobody`-owned `.Trash-0` and for one owned by the user (a stick formatted with their uid).
+  - Headless: trash a folder, open the trash place, preview inside it, and restore still work.
+  - Nix on 066f209 (`--max-jobs 1 --cores 3`): `checks.fmt`, `checks.clippy`, `checks.test` (2,178 pass, 0 fail, 25 ignored, the new trash tests among them) and the `hecate-satchel` and `hecate-scry` packages pass. VM tests not run.
+- **Left as is**: browsing inside a trashed folder and the size walk still stat and read through `<dir>/files/<name>` by path after the check (read-only).
