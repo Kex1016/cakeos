@@ -75,7 +75,7 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | X4 | 3 | Apps review | started (2026-12-14, reviewing feat/portal-services ef5be31) | cakeos `plan/hecate-portal` | | |
 | XF | 3 | Satchel review (Dolphin replacement) | not started | | | |
 | H1 | 3 | David's Satchel trial | not started | | | |
-| T1 | 4 | VM test | not started | | | |
+| T1 | 4 | VM test | in progress (2026-12-14) | hecate `portal/vm-portal-services` (off `feat/portal-services` ef5be31) | | |
 | T2 | 4 | cakeos wiring | not started | | | |
 | T3 | 4 | Docs | not started | | | |
 | T4 | any | Fix $EDITOR (nano on nushell) | merged | | b5c24b4 | [T4](handbacks/T4.md) |
