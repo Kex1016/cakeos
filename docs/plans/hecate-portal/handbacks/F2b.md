@@ -113,3 +113,15 @@
   - Headless: trash a folder, open the trash place, preview inside it, and restore still work.
   - Nix on 066f209 (`--max-jobs 1 --cores 3`): `checks.fmt`, `checks.clippy`, `checks.test` (2,178 pass, 0 fail, 25 ignored, the new trash tests among them) and the `hecate-satchel` and `hecate-scry` packages pass. VM tests not run.
 - **Left as is**: browsing inside a trashed folder and the size walk still stat and read through `<dir>/files/<name>` by path after the check (read-only).
+
+## X4 #11 third re-check and #12 fixes (2026-12-14)
+
+- **Branch**: hecate `portal/satchel-trash-handles` @ `23fd888` (on 066f209). Not merged. issuedb `satchel-trash-empty-follows-planted-folder` and `trash-items-dot-names` (both fixed, 7b14126).
+- **#11, restore from the app**: the trash place's `r` runs `Job::Restore`, then `undo`, then `restore(Some(original))`, and that path took the place as given. Now every item of a drive's trash goes back through `restore_beneath`, wherever the place came from: its `Path=`, undo's `Some(original)`, or a keep-both name. The place must lie below the drive's top, or the restore is refused. Only the home trash takes a place as given.
+- **#12**: `hecate_trash::plain_name` refuses empty, `.`, `..`, `/` and NUL names. `items()` skips them, the restore and forget calls refuse them, and so do Satchel's delete, restore and `ops::remove_at`.
+- **Checked**:
+  - New test `the_ui_restore_path_never_follows_a_drive_link` runs through `undo::undo` on a `Record::Trash`, as the app does. A planted link on the way back is refused and the item stays in the trash; a place off the drive is refused; a conflicting item goes back beside the one in the way, below the top.
+  - New test `dot_names_are_not_items`.
+  - The re-check's scratch tests (`portal/X4/recheck3/`) as root: `restore(Some(original))` is refused, nothing lands in the stand-in home, and only `real` is listed.
+  - The Satchel lib (285) and hecate-trash (13) suites pass as `nobody`; the trash tests pass as root.
+  - Nix on 23fd888 (`--max-jobs 1 --cores 3`): `checks.fmt`, `checks.clippy`, `checks.test` (2,180 pass, 0 fail, 25 ignored, the new tests among them) and the `hecate-satchel` and `hecate-scry` packages pass. VM tests not run.
