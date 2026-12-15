@@ -177,3 +177,15 @@ the same commit when it moves the plan.
   typing a password is a real use and the password guards it. Pointer motion and scrolling still
   go through, and so does the release chord. A remote person asks the person at the desk to
   answer those dialogs, which is what a consent dialog is for. Built in P5 (hecate 4cc8300).
+
+## 2026-12-15
+
+- Ship the portal work to master/main now. The portal and its apps are on by default, each with
+  an option (`cakeos.hecate.portal.{enable,satchel,scry,scribe,wisp}.enable`), but no default
+  app moves and the MIME defaults are unchanged (folders still open in yazi, images in Gwenview,
+  video and audio in mpv, text in nvim). `cakeos.hecate.portal.defaults.enable` (off) later
+  makes Satchel and Scry the defaults; David then drops the old apps himself. T2 changed
+  accordingly; H1 no longer gates the merge, only that switch.
+- hecate side: `programs.hecate.crossroads.enable` and `wayland.windowManager.hecate.shell.portalServices.enable`
+  default to off in hecate (so another user of the flake changes nothing); CakeOS turns them on.
+  Reliquary, Lens and Memento always run: they replace cliphist, the capture list and wf-recorder.

@@ -25,6 +25,8 @@
       # The bundled shell (hecate-shell): bar, sidebars, launcher, lock screen, its
       # keybind and layer-rule profiles (docs/keybinds.md in hecate).
       shell.enable = true;
+      # The portal services' panels, with cakeos.hecate.portal.enable (modules/desktops/hecate/portal.nix).
+      shell.portalServices.enable = osConfig.cakeos.hecate.portal.enable;
       settings = {
         # The frame is haiiro's (5px double pine, square, from hecate's module); maximized
         # windows keep it (hecate's default drops it).

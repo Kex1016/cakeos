@@ -80,7 +80,7 @@ file and its folder keep the name `hecate-portal`.
   Dolphin's capabilities where a daily user would miss them (a parity table in part 8: undo,
   clipboard with other apps, trash, archives, network mounts, tags, git marks, "show in folder"),
   full mouse support, the embedded viewer and editor as previews and drag and drop in and out. It
-  is also the portal's file chooser, and it becomes the default only after David's trial (H1). Lua plugins are **deferred** (reason below). Wayland drag and drop out
+  is also the portal's file chooser, and it becomes the default only when David switches `cakeos.hecate.portal.defaults.enable` on (decided 2026-12-15; the trial H1 no longer gates the merge). Lua plugins are **deferred** (reason below). Wayland drag and drop out
   of an iced window is the one real unknown: a spike (F0) settles it before anything is built.
 - **Shell services and panels** for clipboard history (on `ext-data-control`, no cliphist),
   removable drives (udisks2 over D-Bus), screen recording (`hecate-memento`, GStreamer with VA-API,
@@ -1060,7 +1060,7 @@ Paths are in hecate unless marked cakeos.
 | X4 | **Apps review**: editor app saves (checks, root helper, Nix files read-only), monitor numbers against `top`/`radeontop`, kill/priority refused where they should be, Wi-Fi/VPN/pairing flows incl. a passkey device, the dual-stick keyboard typing a Wi-Fi password, Tailscale exit node switch, viewer stills/video/audio and the shared keys behave like the file manager's | none | E2, M2, W2, V3, J1 | Opus | high | Four apps, one independent read |
 | **Wave 4** | | | | | | |
 | T1 | **VM test** `vm-portal-services`: each portal through the `ashpd` client, a screen cast consumed and counted, a file picked by keys, DnD between `hecate-satchel` and a test client, files yanked in `hecate-satchel` pasted by a GTK test client and back, a `FileManager1.ShowItems` call selecting the file, a move undone, clipboard copy/paste/secret skip, a udisks loop device mounted and ejected, a recording that plays, a display profile on a second virtual output; the apps: a TOML edited and saved by keys, a test process found and killed in the monitor, a Wi-Fi network joined on `mac80211_hwsim` and a device paired on `btvirt`, a PNG (native path, no mpv started) and a short video (mpv software render) opened in the viewer; budgets below | `nix/tests/portal*` | all | Opus | high | Integration |
-| T2 | **cakeos wiring** (needs H1 for the file manager default): hecate desktop takes the new portal config, udisks2, `defaultApps.fileManager` = Satchel once H1 passes (Dolphin stays installed), `imageViewer`/`videoPlayer`/`audioPlayer` = Scry once X4 passes (Gwenview and mpv stay installed), `textEditor` stays nvim, NM's openvpn plugin, tailscaled's operator set to the primary user, kitty first in `xdg-terminals.list`, drops cliphist/wf-recorder/xdpw from the closure; every preset still evaluates | cakeos `modules/desktops/hecate/` | T1 | Sonnet | medium | Plumbing with checks |
+| T2 | **cakeos wiring** (decided 2026-12-15: options, and no default app moves): `cakeos.hecate.portal.{enable,satchel,scry,scribe,wisp}.enable`, all on by default (the portal, the shell's portal panels, the apps, NM's openvpn plugin, tailscaled's operator set to the primary user), and `cakeos.hecate.portal.defaults.enable`, off, which sets `defaultApps.fileManager` = Satchel and `imageViewer`/`videoPlayer`/`audioPlayer` = Scry (`textEditor` stays nvim) as plain defaults; `defaultApps` and the MIME files are otherwise unchanged and Dolphin, Gwenview and mpv stay installed; hecate side: `programs.hecate.crossroads.enable` and `shell.portalServices.enable` (off in hecate, cakeos turns them on); every preset still evaluates | cakeos `modules/desktops/hecate/` | T1 | Sonnet | medium | Plumbing with checks |
 | T4 | **Fix `$EDITOR`** (cakeos, independent of the waves, can go now): `EDITOR`/`VISUAL` are `nano` on hecate because Home Manager's `sessionVariables` (nvim, and `TERMINAL=kitty`) only reach POSIX shells and the login shell is nushell; set them where nushell and the graphical session both see them (nushell's `environmentVariables` and the systemd user environment, or the system default when CakeVim is on), for every desktop preset, not only hecate | cakeos `modules/home/shell/`, `modules/home/editor/cakevim.nix`, the desktops' `home.nix`/`terminal.nix` | — | Sonnet | medium | A small config fix with an eval check |
 | T3 | **Docs**: hecate `docs/portal.md`, `docs/satchel.md`, `docs/apps.md` (Scribe, Wisp, Ley, Scry), `docs/shell.md` sections, cakeos CLAUDE.md | docs | T1 | Haiku | low | Text only |
 | X9 | **Final review**: everything merged against this plan, open findings from X0 to X4, CakeOS evaluates for every preset, no xdpw/cliphist/wf-recorder left in the hecate closure | none | all | Opus | xhigh | Independent read |
@@ -1106,7 +1106,7 @@ X4 reviews them apart from X3, so they can merge on their own.
 - **Wayland DnD out of iced** may need a fork or a patch we carry; F0 exists to find out first.
 - **Data loss in the file manager** is the worst failure in the whole plan: the engine (F1a) is
   Opus-owned, copies before it removes, verifies cross-device moves, and has fault-injection
-  tests; XF and David's trial (H1) come before it becomes the default.
+  tests; XF comes before it merges; David's trial (H1) runs on the opt-in build and decides when he turns `portal.defaults.enable` on.
 - **"Feels like yazi" vs "does what Dolphin does"** pull apart: every Dolphin feature goes
   through a key, a prompt or the spot, and D0's boards are checked against yazi's look, not
   Dolphin's.
@@ -1156,7 +1156,7 @@ Answered 2026-12-12 (each answer is in `decisions.md` and in the parts above).
 15. Wisp: **may kill and renice other users' and root's processes** through polkit.
 16. Ley: **settings pages reusing the shell's services**; VPNs **Tailscale**, WireGuard,
     OpenVPN; **no hotspot**.
-17. Scry **becomes the default** for images, video and audio (Gwenview and mpv stay installed);
+17. Scry **becomes the default** for images, video and audio once David turns on `cakeos.hecate.portal.defaults.enable` (decided 2026-12-15; Gwenview and mpv stay installed);
     rotations written **only on request**.
 18. Pad text entry: **our own on-screen keyboard, dual-stick** (part 10c), not Steam's.
 18b. The app is **CakeTV**, David's own browser; its twin-stick keyboard is the model (part 10c).
