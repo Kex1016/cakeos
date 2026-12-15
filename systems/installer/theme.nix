@@ -12,7 +12,7 @@ let
   # `MENU` geometry below has to agree with the numbers in that script.
   splash = pkgs.runCommand "cakeos-boot-splash.png" { nativeBuildInputs = [ theme.python ]; } ''
     python ${theme.art}/syslinux-art.py $out ${theme.haiiroJson} \
-      ${theme.fonts.ibm} ${theme.fonts.jacquard} ${theme.fonts.unifont}
+      ${theme.fonts.ibm} ${theme.fonts.jacquard} ${theme.fonts.unifont} ${theme.lockupSvg}
   '';
 in
 {

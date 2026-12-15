@@ -2,6 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Issue database (read first)
+
+Every fixed bug and every review finding for this repository is recorded in
+[Kex1016/issuedb](https://github.com/Kex1016/issuedb) under `Kex1016/<repo>/`. Before work, read
+its `LESSONS.md`, `INDEX.md` and this repository's records, and follow their Prevention sections.
+Every bug you fix and every review finding you raise gets a record there in the same task
+(rules in issuedb's `AGENTS.md`). Every new plan and coordinator prompt carries this rule.
+
 ## What this is
 
 CakeOS is a personal NixOS flake configuration (not an application codebase). It defines multiple
@@ -188,8 +196,9 @@ import everything unconditionally and let the install-time choice decide.
 - `modules/home/apps/affinity.nix` — Affinity v3 under Wine (`pkgs.affinity-v3`, from the
   `affinity-nix` input's overlay in `flake.nix`), off unless `cakeos.affinity.enable = true`
   (declared in `modules/cakeos/affinity.nix`, which also adds upstream's cache.forall.systems
-  substituter for their patched Wine; set it by hand in `gen/<config>.nix`, the installer
-  doesn't ask)
+  substituter; set it by hand in `gen/<config>.nix`, the installer doesn't ask). The overlay
+  builds against our nixpkgs, so upstream's cache rarely has our patched Wine; the
+  flake-update `affinity` job builds it and pushes it to Attic (`.github/cache/affinity.sh`)
 - `modules/home/shell/` — nushell + ssh. Nushell is the default login shell
   (`users.defaultUserShell` in `system.nix`, listed in `environment.shells` so the display
   manager lists the user)
@@ -266,6 +275,13 @@ the boot loaders, the console). `haiiro.nix` is the palette, named as the design
 `syslinux-art.py` and `console-font.py` draw the boot art and console font. `import ./theme
 { inherit pkgs; }` exports `haiiro`, `blobs { width, height, seed }`, `grubTheme`, `consoleFont` and `fonts`.
 `cursor/` is the haiiro pixel cursor theme.
+
+`logo.py` reads the CakeOS logo (`assets/logo/`, The Cake tarot card) back as pixels; `theme.logo`
+is everything built from it: hicolor `cakeos` icons (os-release's `LOGO=cakeos`), the card and
+lockup PNGs, fastfetch's half-block logo and the `cakeos` Plymouth theme.
+`modules/system/core/branding.nix` installs it and sets os-release and Plymouth; the boot menus
+use the lockup as their title, GDM shows it under the user list, and the hecate desktop hands the
+card to hecate's generic `programs.hecate.distroLogo` (hecate itself carries no CakeOS logo).
 
 ### Options added with the haiiro shell
 
@@ -376,6 +392,9 @@ build/install-time tooling that must run before nushell is on the target.
   it to the Attic cache (`.github/cache/build.sh`; `unfree.nix` + `push-list.py` leave out
   non-redistributable packages and what only they bring in). `desktops` runs on every
   trigger, lock change or not, and skips a preset whose system is already in the cache. The
+  `affinity` job builds Affinity's patched Wine (no preset turns Affinity on) and pushes an
+  allowlist of its free parts; Affinity itself and every Wine prefix layer (Microsoft
+  runtimes inside) stay out. The `commit` job waits for it without needing it to pass. The
   `commit` job (`commit.sh`) commits the lock only after every preset was pushed, then the
   `appliance` job runs. The whole workflow is one concurrency group.
 - The cache's URL and public key are in `modules/cakeos/cakeos-cache.json`, read by

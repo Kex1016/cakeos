@@ -18,6 +18,13 @@
   # modules/system/gnome/wm.nix lists it so GDM will show the user.
   users.defaultUserShell = pkgs.nushell;
 
+  # NixOS defaults EDITOR to nano; the user's nvim (CakeVim) is set for every shell,
+  # login screen session and root, whichever shell they run.
+  environment.variables = {
+    EDITOR = "nvim";
+    VISUAL = "nvim";
+  };
+
   networking.networkmanager.enable = true;
   networking.firewall = {
     trustedInterfaces = [ "virbr0" ];

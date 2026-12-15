@@ -1,5 +1,7 @@
 { pkgs, inputs, ... }:
-
+let
+  theme = import ../../../theme { inherit pkgs; };
+in
 {
   home.packages = with pkgs; [
     bun
@@ -83,10 +85,16 @@
     fastfetch = {
       enable = true;
       settings = {
+        # The Cake, as truecolor half blocks (theme/logo.py): 22 columns,
+        # 15 rows. Raw logos print as they are, so fastfetch needs the size.
         logo = {
-          source = "nixos_small";
+          type = "file-raw";
+          source = "${theme.logo}/share/cakeos/logo/fastfetch.txt";
+          width = 22;
+          height = 15;
           padding = {
-            right = 1;
+            top = 1;
+            right = 2;
           };
         };
         display = {

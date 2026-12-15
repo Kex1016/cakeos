@@ -13,7 +13,10 @@ name: Update flake inputs
 #              from the new lock when there is one, else from main's, and pushes it to the
 #              cache (.github/cache/). Runs on every trigger, so a push that changes the
 #              configuration without touching the lock is cached too.
-#   commit     commits the new lock once every desktop is built and pushed.
+#   affinity   builds Affinity's patched Wine (cakeos.affinity.enable, which no preset turns on)
+#              and pushes the redistributable parts (.github/cache/affinity.sh).
+#   commit     commits the new lock once every desktop is built and pushed (and the affinity
+#              job is done, whether or not it succeeded).
 #   appliance  builds the Attic appliance system from main (the lock commit included), pushes
 #              it and publishes appliance.json for the appliance's updater (see
 #              .github/appliance/ and docs/plans/attic-appliance.md).
@@ -173,8 +176,70 @@ jobs:
           if [ -f update-out/flake.lock ]; then lock=update-out/flake.lock; fi
           bash .github/cache/build.sh "${{ matrix.preset }}" "$lock"
 
+  affinity:
+    # Affinity's patched Wine (cakeos.affinity.enable), which no preset installs and upstream's
+    # cache only has for upstream's own nixpkgs (.github/cache/affinity.sh). The commit waits
+    # for it but doesn't need it to succeed: a broken opt-in app must not hold the lock back.
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.base != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Checkout the base commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.update.outputs.base }}
+
+      - name: Fetch the new lock
+        if: needs.update.outputs.changed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: flake-update
+          path: update-out
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/share/boost /usr/local/share/powershell /usr/share/swift
+          sudo docker image prune --all --force || true
+          df -h /
+
+      # Upstream's cache has the parts that don't depend on nixpkgs' Wine (the plugin loader,
+      # the runner's crates); ours is added once its key is known.
+      - name: Work out the substituters
+        id: subs
+        run: |
+          subs="https://cache.forall.systems"
+          keys="cache.forall.systems:5PmD7QO4MSF8YgyRZtkSGXRDo96H3bybIf2SsQh8ScI="
+          key=$(jq -r '.publicKey // empty' modules/cakeos/cakeos-cache.json)
+          if [ -n "$key" ]; then
+            subs="$(jq -r .url modules/cakeos/cakeos-cache.json) $subs"
+            keys="$key $keys"
+          fi
+          echo "subs=$subs" >> "$GITHUB_OUTPUT"
+          echo "keys=$keys" >> "$GITHUB_OUTPUT"
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+            accept-flake-config = false
+            extra-substituters = ${{ steps.subs.outputs.subs }}
+            extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
+            min-free = 2147483648
+            max-free = 8589934592
+
+      - name: Build and push Affinity's Wine
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
+        run: |
+          lock=flake.lock
+          if [ -f update-out/flake.lock ]; then lock=update-out/flake.lock; fi
+          bash .github/cache/affinity.sh "$lock"
+
   commit:
-    needs: [update, desktops]
+    needs: [update, desktops, affinity]
     if: ${{ !cancelled() && needs.update.outputs.changed == 'true' && needs.desktops.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:

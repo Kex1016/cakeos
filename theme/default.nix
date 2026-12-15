@@ -27,6 +27,27 @@ rec {
     cp ${./pixel.py} $out/pixel.py
     cp ${./grub-art.py} $out/grub-art.py
     cp ${./syslinux-art.py} $out/syslinux-art.py
+    cp ${./logo.py} $out/logo.py
+  '';
+
+  # The CakeOS logo (assets/logo/, The Cake tarot card). The SVGs are the source;
+  # logo.py reads them back as pixels.
+  logoAssets = ../assets/logo;
+  lockupSvg = "${logoAssets}/cakeos-lockup-dark.svg";
+
+  # Everything built from the logo, as one package (see logo.py):
+  #   share/icons/hicolor/<n>x<n>/apps/cakeos.png   os-release's LOGO=cakeos
+  #   share/pixmaps/cakeos.png
+  #   share/cakeos/logo/{card,lockup,lockup@2x}.png  1x pixels, scale by whole multiples
+  #   share/cakeos/logo/fastfetch.txt                truecolor half blocks
+  #   share/plymouth/themes/cakeos/                  the boot splash
+  logo = pkgs.runCommand "cakeos-logo" { } ''
+    ${python}/bin/python ${art}/logo.py $out ${logoAssets} ${haiiroJson}
+    mkdir -p $out/share/icons/hicolor/scalable/apps
+    cp ${logoAssets}/cakeos-icon-dark.svg $out/share/icons/hicolor/scalable/apps/cakeos.svg
+    cp ${logoAssets}/*.svg $out/share/cakeos/logo/
+    substituteInPlace $out/share/plymouth/themes/cakeos/cakeos.plymouth \
+      --replace-fail @out@ $out/share/plymouth/themes/cakeos
   '';
 
   # The faces, from upstream (see the design system's README): IBM VGA 8x16
@@ -52,6 +73,7 @@ rec {
         art
         haiiroJson
         fonts
+        lockupSvg
         ;
     };
   };
