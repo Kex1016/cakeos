@@ -1,0 +1,44 @@
+#!/bin/sh
+# fake systemctl: logs every call; answers show/list-units/cat/is-active from fixtures
+printf '%s\n' "systemctl $*" >> "$FAKE_DIR/calls.log"
+verb=""; unit=""
+for a in "$@"; do
+    case "$a" in
+        -*) ;;
+        *) if [ -z "$verb" ]; then verb=$a; elif [ -z "$unit" ]; then unit=$a; fi ;;
+    esac
+done
+# The real one can't reach the user manager without XDG_RUNTIME_DIR (or DBUS_SESSION_BUS_ADDRESS)
+case " $* " in
+    *" --user "*)
+        case " $* " in *" --machine="*) ;; *)
+            if [ -z "$XDG_RUNTIME_DIR" ] && [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
+                echo 'Failed to connect to user scope bus via local transport: $DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR not defined' >&2
+                exit 1
+            fi ;;
+        esac ;;
+esac
+# Whether the remote flag existed when a unit was started (start-flag.log: "<unit> 0|1")
+if [ "$verb" = start ] && [ -n "$XDG_RUNTIME_DIR" ]; then
+    if [ -e "$XDG_RUNTIME_DIR/cakeos-remote" ]; then f=1; else f=0; fi
+    printf '%s %s\n' "$unit" "$f" >> "$FAKE_DIR/start-flag.log"
+fi
+case "$verb" in
+    show) [ -f "$FAKE_DIR/cgroup-$unit" ] && cat "$FAKE_DIR/cgroup-$unit"; exit 0 ;;
+    list-units) [ -f "$FAKE_DIR/units.txt" ] && cat "$FAKE_DIR/units.txt"; exit 0 ;;
+    cat)
+        if [ -f "$FAKE_DIR/unit-$unit" ]; then cat "$FAKE_DIR/unit-$unit"; exit 0; fi
+        echo "No files found for $unit." >&2; exit 1 ;;
+    is-active)
+        if [ -f "$FAKE_DIR/active-$unit" ]; then cat "$FAKE_DIR/active-$unit"; exit 0; fi
+        echo inactive; exit 3 ;;
+esac
+if [ -n "$unit" ] && [ -f "$FAKE_DIR/rc-$verb-$unit" ]; then
+    echo "fake systemctl: $verb $unit failed" >&2
+    exit "$(cat "$FAKE_DIR/rc-$verb-$unit")"
+fi
+if [ -f "$FAKE_DIR/rc-$verb" ]; then
+    echo "fake systemctl: $verb failed" >&2
+    exit "$(cat "$FAKE_DIR/rc-$verb")"
+fi
+exit 0

@@ -139,6 +139,9 @@
       # The installer reads this to build its desktop menu.
       cakeosDesktops = desktops;
 
+      # The server side of Wake on LAN; not per-system, so any server architecture can import it.
+      nixosModules.wake-mainframe = ./modules/server/wake-mainframe.nix;
+
       # The desktop switcher, runnable on any CakeOS install, however old:
       #   nix run 'github:Kex1016/cakeos?ref=<branch>#cakeos-wm' -- --branch <branch>
       packages.${system} = {
@@ -163,6 +166,9 @@
                   ]
                 }
             '';
+
+        # The Wake on LAN command for the always-on server (modules/server, plan §4).
+        wake-mainframe = pkgs.callPackage ./modules/server/wake-mainframe-package.nix { };
 
         # The appliance's settings renderer (appliance/crates/settings).
         cakeos-attic-settings = pkgs.callPackage ./appliance/nix/settings.nix { };

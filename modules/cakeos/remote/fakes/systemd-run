@@ -1,0 +1,15 @@
+#!/bin/sh
+# fake systemd-run: logs; fails with the code in rc-systemd-run if present
+printf '%s\n' "systemd-run $*" >> "$FAKE_DIR/calls.log"
+case " $* " in
+    *" --user "*)
+        if [ -z "$XDG_RUNTIME_DIR" ] && [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
+            echo 'Failed to connect to user scope bus via local transport: $DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR not defined' >&2
+            exit 1
+        fi ;;
+esac
+if [ -f "$FAKE_DIR/rc-systemd-run" ]; then
+    echo "Failed to start transient service unit: Unit cakeos-remote-return.service was already loaded" >&2
+    exit "$(cat "$FAKE_DIR/rc-systemd-run")"
+fi
+exit 0

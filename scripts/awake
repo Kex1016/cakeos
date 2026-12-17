@@ -1,0 +1,8 @@
+#!/usr/bin/env nu
+# awake <command> [args...]: the PC doesn't sleep while it runs (wol/plan.md §6)
+def --wrapped main [...cmd] {
+    let cmd = ($cmd | each {|a| $a | into string })
+    if ($cmd | is-empty) { print -e "usage: awake <command> [args...]"; exit 2 }
+    ^systemd-inhibit --what=sleep --mode=block --who=awake $"--why=($cmd | str join ' ')" -- ...$cmd
+    exit $env.LAST_EXIT_CODE
+}

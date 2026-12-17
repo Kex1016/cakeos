@@ -1,0 +1,33 @@
+#!/usr/bin/env nu
+# keep <command> [args...]: run it as a user unit outside this login; it counts as activity
+# keep | keep list   jobs        keep log <name>   follow one        keep stop <name> [--all] | --finished
+# `ssh pc keep …` runs through `su -l`, which leaves XDG_RUNTIME_DIR unset (systemd-run --user needs it)
+if ($env.XDG_RUNTIME_DIR? | is-empty) { $env.XDG_RUNTIME_DIR = $"/run/user/(^id -u | str trim)" }
+def units [] { ^systemctl --user list-units "keep-*.service" --all --plain --no-legend | lines | each {|l| $l | str trim | split row " " | first } | where $it != "" | sort }
+def info [u: string] {
+    let p = (^systemctl --user show $u -p Description -p ActiveEnterTimestamp -p ControlGroup | lines | parse "{key}={value}" | transpose -rd)
+    let run = (try { open --raw $"/sys/fs/cgroup($p.ControlGroup)/cgroup.events" | str contains "populated 1" } catch { false })
+    { name: ($u | str replace -r '\.service$' ''), state: (if $run { "running" } else { "finished" }), since: $p.ActiveEnterTimestamp, command: ($p.Description | str replace "keep: " "") }
+}
+def matches [name: string] { let n = ($name | str replace -r '^keep-' '' | str replace -r '\.service$' ''); units | where {|u| $u | str starts-with $"keep-($n)" } }
+def "main list" [] { units | each {|u| info $u } }
+def "main log" [name: string] {
+    let m = (matches $name); if ($m | is-empty) { error make --unspanned { msg: $"no keep job ($name)" } }
+    ^journalctl --user -u ($m | last) -f -n 200 -o cat
+}
+def "main stop" [name?: string, --all, --finished] {
+    if not $finished and ($name | default "" | is-empty) { error make --unspanned { msg: "usage: keep stop <name> [--all] | --finished" } }
+    let m = (if $finished { units | where {|u| (info $u).state == "finished" } } else { matches ($name | default "") })
+    if ($m | length) > 1 and not ($all or $finished) { $m | each {|u| print -e $u } | ignore; error make --unspanned { msg: "several match; name one or add --all" } }
+    for u in $m { ^systemctl --user stop $u }
+}
+def --wrapped main [...cmd] {
+    let cmd = ($cmd | each {|a| $a | into string })
+    if ($cmd | is-empty) { return (main list) }
+    let base = ($cmd.0 | path basename | str replace -ra '[^A-Za-z0-9_]' '_' | str substring 0..23)
+    let unit = $"keep-($base)-(date now | format date '%Y%m%d-%H%M%S')-($nu.pid)"
+    (^systemd-run --user --quiet --collect --remain-after-exit --same-dir
+        $"--setenv=PATH=($env.PATH | str join (char esep))" $"--setenv=LANG=($env.LANG? | default 'C.UTF-8')"
+        $"--unit=($unit)" $"--description=keep: ($cmd | str join ' ')" -- ...$cmd)
+    print $"($unit): `keep log ($base)` follows it, `keep stop ($base)` ends it"
+}

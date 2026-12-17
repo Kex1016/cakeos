@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Stub ip, only the two forms wake-mainframe uses.
+#   STUB_NO_ROUTE=1  no default route     STUB_NO_BRD=1  the address has no brd
+echo "ip $*" >>"$STUB_DIR/calls"
+case "$*" in
+    "-4 route show default")
+        [ "${STUB_NO_ROUTE:-0}" = 1 ] || echo "default via 192.168.1.1 dev enp3s0 proto dhcp src 192.168.1.10 metric 100"
+        ;;
+    "-4 -o addr show dev "*" scope global")
+        dev=$5
+        if [ "${STUB_NO_BRD:-0}" = 1 ]; then
+            echo "2: $dev    inet 10.0.0.5/32 scope global $dev\\       valid_lft forever preferred_lft forever"
+        else
+            echo "2: $dev    inet 192.168.1.10/24 brd 192.168.1.255 scope global dynamic noprefixroute $dev\\       valid_lft 86000sec preferred_lft 86000sec"
+        fi
+        ;;
+    *) exit 64 ;;
+esac
