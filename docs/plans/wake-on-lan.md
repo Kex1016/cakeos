@@ -3,7 +3,10 @@
 v3, 2026-12-02. David approved v2 and its ten proposed changes on 2026-12-02. v3 turns each part
 into an implementation spec: file paths, near-final code, state machines, tests, and the agent and
 effort level for every build task (§10). v1, with the full discussion history, is kept outside the
-repo. Nothing has been built yet. Code references are against `Kex1016/cakeos` main and
+repo. **Status (2026-12-17):** PRs 1 to 3 are built on `feat/wake-on-lan` (cakeos #16, hecate #15),
+reviewed, and brought up to date with main/master; PR 4 (Sunshine, §8b) is not built yet. §9's QML
+popup is replaced by the native shell's Ley VPN page (§9, §11.3). The rest of this paragraph is the
+v3 text. Code references are against `Kex1016/cakeos` main and
 `Kex1016/hecate` `62d5fcd` (2026-12-02).
 
 Writing this version turned up a few things v2 got wrong. Each section says where (tags like
@@ -119,7 +122,7 @@ config = lib.mkIf cfg.enable (lib.mkMerge [
         in
         {
             services.udev.extraRules = ''
-                ACTION=="add", SUBSYSTEM=="net", KERNEL=="${glob}", ATTR{type}=="1", \
+                ACTION=="add", SUBSYSTEM=="net", NAME=="${glob}", ATTR{type}=="1", \
                     ATTR{device/power/wakeup}="enabled", \
                     RUN+="${ethtool} -s $name wol g"
             '';
@@ -127,13 +130,17 @@ config = lib.mkIf cfg.enable (lib.mkMerge [
             # verify on the pinned nixpkgs: networking.networkmanager.settings
             networking.networkmanager.settings.connection."ethernet.wake-on-lan" = 64;
 
-            powerManagement.powerDownCommands = ''
-                for dev in /sys/class/net/${glob}; do
-                    [ -e "$dev/device" ] || continue
-                    echo enabled > "$dev/device/power/wakeup" || true
-                    ${ethtool} -s "''${dev##*/}" wol g || true
-                done
-            '';
+            # `arm` is a script with the loop that sets power/wakeup and `wol g` on every match
+            powerManagement.powerDownCommands = "${arm}";
+
+            # poweroff (S5): stopped during shutdown after NetworkManager, so ExecStop is last
+            systemd.services.cakeos-wol-poweroff = {
+                wantedBy = [ "multi-user.target" ];
+                before = [ "NetworkManager.service" "shutdown.target" ];
+                conflicts = [ "shutdown.target" ];
+                serviceConfig = { Type = "oneshot"; RemainAfterExit = true;
+                    ExecStart = "${pkgs.coreutils}/bin/true"; ExecStop = "${arm}"; };
+            };
 
             environment.systemPackages = [ pkgs.ethtool pkgs.pciutils ];
             environment.etc."cakeos/mainframe".text = "wol=true\n";   # `lines`: merges with the existing text
@@ -144,7 +151,9 @@ config = lib.mkIf cfg.enable (lib.mkMerge [
 
 Why each piece:
 
-- **udev rule.** It fires when the card appears, whatever it's called.
+- **udev rule.** It fires when the card appears, whatever it's called. It matches `NAME`, not
+  `KERNEL`: at `add` the kernel name is still `eth0`, and udev renames the card only after every
+  rule ran (X2 finding, fixed in F2).
   - `ATTR{type}=="1"` limits it to Ethernet, so `tailscale0` and tun devices are skipped.
   - `extraRules` lands in `99-local.rules`, after the driver has bound.
   - `ethtool` is a store path, because udev's PATH is bare.
@@ -155,12 +164,12 @@ Why each piece:
   means. 64 is the magic bit (nm-settings-nmcli(5)).
   - Fallback if `networking.networkmanager.settings` doesn't exist on the pinned nixpkgs:
     `networking.networkmanager.extraConfig = "[connection]\nethernet.wake-on-lan=64\n";`.
-- **`powerDownCommands`** is NixOS's `pre-sleep` oneshot (`Before=sleep.target`, as root).
+- **`powerDownCommands`** runs in NixOS's `sleep-actions` oneshot (`Before=sleep.target`, as root).
   - It runs after NetworkManager has released its sleep delay, so it re-arms after anything NM did
     to the link. That matters because `r8169` is known to drop the flag.
   - `|| true` keeps a failed re-arm from blocking suspend.
-  - It also runs at poweroff, which arms the NIC for S5 as well. That's tied to the open question
-    in §12.
+  - It does **not** run at poweroff. `cakeos-wol-poweroff` arms the NIC for S5 from its `ExecStop`,
+    after NetworkManager has stopped. That's tied to the open question in §12.
 - **Packages.** `ethtool` for the rule and for debugging, `pciutils` for `lspci`.
 
 ## 4. Server: `wake-mainframe` (cakeos flake output)
@@ -392,8 +401,10 @@ fail 5 "'${cmd[*]}' failed (ssh exit $rc). The PC is awake and its monitors may 
 - Tailscale logged in on the server.
 - Key expiry off for both machines.
 - A tailnet `ssh` rule letting the server into `universe` as `majo`, with `"action": "accept"`
-  (`check` asks for a browser re-auth, which a script can't do). A tagged server needs its own rule,
-  e.g. `{ "action": "accept", "src": ["tag:server"], "dst": ["universe"], "users": ["majo"] }`.
+  (`check` asks for a browser re-auth, which a script can't do). **Tag the server** and give it its
+  own rule, `{ "action": "accept", "src": ["tag:server"], "dst": ["universe"], "users": ["majo"] }`,
+  so the rule names the server, not every account on it (X2 M3). Keep the server single-purpose:
+  anyone with a shell on it can wake the PC and log in as `majo`.
 - `StrictHostKeyChecking=accept-new` pins the first host key. If tailscaled's SSH host key rotates,
   clear the server's `known_hosts` entry.
 - No subnet router is needed. If the server ever advertises the LAN, keep `--accept-routes` off on
@@ -450,7 +461,8 @@ Then run `nixfmt` on the edited files.
 - `ethtool enp9s0 | grep Wake-on` shows `g` after boot, after 3 or more suspend cycles, and after
   `nmcli con down/up`.
 - `power/wakeup` reads `enabled`.
-- `systemctl status pre-sleep` shows the re-arm ran.
+- `systemctl status sleep-actions` shows the re-arm ran; after a poweroff, `journalctl -b -1 -u
+  cakeos-wol-poweroff` shows the stop.
 - `wake-mainframe --no-remote` from the server wakes it.
 
 **On the real server:**
@@ -482,7 +494,7 @@ There are three states. In **N** (normal) the PC is awake and there is no flag. 
 | 10 | Zr | NIC wake | Same as #9, through #2. The running watcher sees the CLOCK_BOOTTIME jump and ignores input for 5 s | R |
 | 11 | Zr | Any other wake (`detectNicWake` on) | Resume: removes the flag, `power_on_outputs`, starts the user end unit | N |
 | 12 | Z (marker) | Any other wake (`detectNicWake` on) | Resume: `power_on_outputs`, so a key-press wake lights the monitors at once **[F12]** | N |
-| 13 | Z | Any wake with `detectNicWake` off | If the flag is set, it only `utime`s it, which resets the idle baseline **[F6]**. Otherwise nothing; `wake-mainframe` then runs #1 | same |
+| 13 | Z | Any wake with `detectNicWake` off | If the flag is set, it only `utime`s it, which resets the idle baseline **[F6]**. With no flag and a remote-sleep marker set, `decide()` gives `lights` (monitors on at once, decided 2026-12-03, M2); `wake-mainframe` then runs #1 | same |
 | 14 | any | Reboot | `/run` is tmpfs, so the flag and markers are gone. No remote unit is `wantedBy` anything | N |
 | 15 | R | Shell idle-suspend (`HecateIdle.qml:45-50`, default 3 h, `Config.qml:195`) | Blocked by the hold inhibitor **[F1]**. Only the remote idle timer decides | R |
 | 16 | R | `nixos-rebuild switch` | If the watcher unit changed, it restarts with a new 5 s grace and asserts outputs-off again | R |
@@ -983,7 +995,7 @@ Add `services.tailscale.extraSetFlags = [ "--ssh" ]` in this module. The list me
 7. `awake sleep 600`: no sleep while it runs. Ctrl-C, and it sleeps 3 min later.
 8. `keep sleep 900`, then log out of SSH: the PC stays up until it's done, plus 3 min. Try `keep`, `keep log sleep` and `keep stop sleep`.
 9. `cakeos-return` at the desk refuses. Over SSH it ends the sessions and sleeps.
-10. Run `wake-mainframe` from the server: the resume journal says `start` (once detection is on) and the monitors go off. Wake with the keyboard: it says `lights` and the monitors come on with the first key.
+10. Run `wake-mainframe` from the server: the resume journal says `start` (once detection is on) and the monitors go off. Wake with the keyboard: it says `lights` and the monitors come on with the key-press wake itself, before any second key.
 11. Log out, then put the PC to sleep at the greeter and WoL it: the greeter's monitors go off. Type the password: remote mode ends and the login works.
 12. Set the shell's idle-suspend to 2 min, `start`, and wait: the journal shows the shell's suspend inhibited.
 13. `ydotool mousemove 50 50` in remote mode: remote mode stays on (the monitors may light; see 5i).
@@ -1067,7 +1079,9 @@ How they behave:
 - `--remain-after-exit` keeps a zellij that forks into the background alive after its client exits. "Running" means the cgroup is populated, exactly the §5b test.
 - A job whose processes have all exited shows as `finished` until `keep stop --finished` clears it.
 - `list`, `log` and `stop` are reserved names. To run a program called `log`, use `keep env log …`.
-- `awake` needs no polkit, since `inhibit-block-sleep` is allowed for anyone by default. Verify with `awake true` over SSH.
+- `awake` and `cakeos-remote-hold` need polkit after all: `inhibit-block-sleep` is allowed by default
+  only for active local sessions, not for an SSH session or the user manager. The module's rule
+  grants it to the primary user (X2 H2, fixed in F2). Verify with `awake true` over SSH.
 - In normal mode `keep` doesn't block the desktop shell's 3 h idle-suspend; only `awake` does **[F18]**.
 
 ## 7. zellij, and haiiro for zellij and starship
@@ -1756,268 +1770,29 @@ Avahi is already on with its firewall open (`system.nix:152-156`). Sunshine may 
 - /home/user/hecate/crates/hecate/src/render/screencopy.rs and /home/user/hecate/crates/hecate/src/protocols/screencopy.rs (pacing, capture bookkeeping)
 - /home/user/cakeos/system.nix (import of the new `modules/cakeos/stream.nix`)
 
-## 9. Tailscale popup on Mod+T (hecate)
+## 9. Tailscale on Mod+T: Ley's VPN page (hecate)
 
-The design board comes first (9.7), then one hecate PR. That PR touches nothing in cakeos. The shell
-code lives in `shell/end4-pC/`; paths below are relative to it unless they start with `nix/` or `docs/`.
+v3 planned a QML popup (`services/Tailscale.qml`, `TailscalePanel.qml`). The native shell has no QML,
+and the portal plan's Ley (task W1/W2, merged to hecate master 2026-12-13) already has a Tailscale
+service over tailscaled's LocalAPI and a VPN page in Settings. So the popup is folded into Ley
+(David, 2026-12-17, §11.3). v3's full popup spec is in git history (`3f172fc`).
 
-**`Mod+T`:** hecate's defaults and cakeos don't bind it. But `docs/keybinds.md:170,181` suggest it
-as a personal bind (a file manager), and personal binds win (`keybinds.md:5`). **Check David's own
-binds before building.** If `Mod+T` is in use there, move that bind or pick another key.
+What Ley already does (`crates/hecate-shell/src/services/network/tailscale.rs`,
+`panels/settings/network.rs`): up and down, account and tailnet, the exit node and "allow LAN
+access", every machine with its IPs, MagicDNS name and online state, `y`/`Y` to copy an address or
+name, and the login link. Changes need tailscaled's `--operator` (portal plan task T2 sets it in
+cakeos); without it the page says so.
 
-### 9.1 Data: `tailscale status --json`
+What this plan adds (hecate `feat/wake-on-lan`):
 
-All parsing is in a pure JS library, `modules/ii/tailscale/TailscaleParse.js` (`.pragma library`),
-tested with `node --test` like `modules/ii/claude/AskParse.js` (`tests/askParse.test.mjs:5-8`).
-`parse(text, now)` never throws. Bad input gives `{ ok: false, state: "unreadable" }`.
-
-| Field | Use |
+| Change | Where |
 | --- | --- |
-| `BackendState` | `NeedsLogin` → `loggedOut`, `NeedsMachineAuth` → `needsApproval`, `Stopped` → `off`, `Starting`/`NoState` → `starting`, `Running` → `on`, else `unknown` |
-| `AuthURL` | login URL when logged out |
-| `Health[]` | a gold line under the status when non-empty and `on` |
-| `MagicDNSSuffix`, else `CurrentTailnet.MagicDNSSuffix` | stripped from `DNSName` for short names |
-| `CurrentTailnet.Name` | tailnet name in the status line |
-| `Self.HostName`, `DNSName` (trailing dot stripped), `OS`, `Tags`, `TailscaleIPs[]`, `ExitNodeOption` | this device. IPv4 = first `100.*`, IPv6 = first with `:` |
-| `Self.CapMap` keys, else `Self.Capabilities` | the `ssh` chip (**verify against a real capture**) |
-| `ExitNodeStatus.ID`, `.Online`, `.TailscaleIPs` | the active exit node, matched to a peer by `ID`, falling back to IP; absent = none |
-| `Peer` (map) | `Object.values`; per peer `HostName`, `DNSName`, `OS`, `Online`, `TailscaleIPs`, `LastSeen`, `ExitNode`, `ExitNodeOption`, `Tags`, `Location` |
+| `Mod+T` = `shortcut trigger tailscaleToggle`: opens Settings on Ley's VPN page with the keys on the page, closes it when that page is on screen | `nix/shell-binds.nix`, `panels/settings/mod.rs`, `docs/keybinds.md` |
+| `s` on a machine's row: `ssh <MagicDNS name>` in `apps.terminal` (through `xdg-terminal-exec` when present). Refused on this machine's own row and on offline machines | `panels/settings/network.rs` (`Ley::ssh_target`) |
+| A wake button, only if David keeps it (§11.3) | |
 
-- **Defensive:** `Self`, `Peer`, `ExitNodeStatus`, `CurrentTailnet` and `Location` may be null.
-  Arrays go through `Array.isArray`. A peer with no name is dropped. A `LastSeen` of
-  `0001-01-01T00:00:00Z` means never. Unknown fields are ignored.
-- **Exit nodes aren't only Mullvad.** Tailnet devices that offer an exit node form an `own` group,
-  listed first. A peer is **Mullvad** if any of these holds: its `DNSName` ends in
-  `.mullvad.ts.net.`, its `Tags` contains `tag:mullvad-exit-node`, or it has a `Location` and
-  `ExitNodeOption`.
-  - Mullvad nodes are grouped by `Location.CountryCode`. Without a `Location`, the code comes from
-    the DNS prefix, e.g. `se-sto-wg-001`.
-  - Countries are sorted by name. Within a country, nodes go by city, then `Priority` descending.
-  - The group holding the active node is flagged `containsActive`.
-- **Devices** are the non-Mullvad peers, online first, then by name.
-- **Size:** with Mullvad there are hundreds of peers. The service parses once per poll and only
-  replaces its exposed object when the reduced result changed (compared as JSON), so the UI doesn't
-  rebuild every 5 s.
-
-### 9.2 Service: `services/Tailscale.qml`
-
-A `pragma Singleton` in the pattern of `services/Vpn.qml:1-12`.
-
-**State it exposes:**
-
-| Property | Meaning |
-| --- | --- |
-| `state` | `unreadable`, `missing`, `daemonDown`, `loggedOut`, `needsApproval`, `off`, `starting`, `on` |
-| `self`, `tailnet`, `suffix` | this device |
-| `exitNode`, `exitNodeOnline` | the active exit node, or `null` |
-| `allowLan` | last known LAN access setting (`?` when unknown) |
-| `devices`, `exitGroups` | the 9.1 models |
-| `authUrl`, `health` | |
-| `busy`, `error`, `lastPoll` | `error` clears on the next good poll or action |
-
-**Polling:**
-- One `Timer`, `interval: TailscaleState.open ? 5000 : 60000`, `triggeredOnStart`.
-- Overlap is guarded like `Vpn.refresh()` (`Vpn.qml:70`).
-- It refreshes right away when the panel opens and after every action (`Vpn.qml:128-131`).
-
-**Commands.** Every call is `["sh", "-c", 'exec tailscale "$@"', "_", ...args]`, so a missing
-binary exits 127 instead of failing inside Quickshell. The argv builders live in the JS (`cmd.*`)
-so tests can check them.
-
-| Action | argv | Notes |
-| --- | --- | --- |
-| poll | `status --json` | `StdioCollector`; exit code and stderr give the daemon-down and missing states |
-| connect | `up` | no flags, so cakeos's saved prefs (`--ssh` and the rest) stay as they are |
-| disconnect | `down` | |
-| set exit node | `set --exit-node=<v4 IP>` | the IP is unambiguous and doesn't need MagicDNS |
-| clear exit node | `set --exit-node=` | |
-| LAN access | `set --exit-node-allow-lan-access=true\|false` | |
-| read LAN access | `debug prefs` → `ExitNodeAllowLANAccess` | `status --json` doesn't carry it. Read on open and after each `set`. If it fails, show `?` and keep the toggle usable |
-| copy | `Quickshell.clipboardText = value` | as in `ClaudeClipboardWidget.qml:97` |
-
-One action at a time: `busy` disables every button, as in `Vpn.connectTo` (`Vpn.qml:71-76`).
-
-**Errors** (`classify(stderr, code)` in the JS):
-
-| Case | Detection | Shown |
-| --- | --- | --- |
-| not installed | exit 127 | "tailscale is not installed" |
-| daemon down | `status` fails, stderr matches `/failed to connect to local\|no such file\|connection refused\|is Tailscale running/i` | stderr plus `systemctl status tailscaled`, polled at the normal rate |
-| logged out | JSON with `NeedsLogin` | the login flow below |
-| not operator | stderr matches `/access denied/i` or mentions `--operator` | `sudo tailscale set --operator=$USER` in a `CodeBlock`. Shown once, no toast spam |
-| other | nonzero exit | first stderr line, plus `notify-send` like `Vpn.notifyFailure` (`Vpn.qml:96-98`) |
-
-**Logging in.** `tailscale up` on a logged-out node blocks and prints the login URL on stderr.
-- A separate `loginProc` reads stderr with a `SplitParser`, and the first `https://login.tailscale.com/…`
-  line sets `authUrl`.
-- The panel shows the URL with `copy`, `open` (`xdg-open` through `execDetached`) and `cancel`.
-- Closing the panel doesn't kill `loginProc`, and only one runs at a time.
-
-David is already the operator. The not-operator message is for other machines.
-
-### 9.3 Panel: `modules/ii/tailscale/TailscalePanel.qml` (kit parts only)
-
-**Frame.** `H.HWindow { label: "tailscale: ~/net" }`, 620 px wide like `SessionsPanel.qml:67`.
-- It imports only the haiiro kit and the local JS, never `qs.services`.
-- Every press leaves as a signal (the `SessionsPanel.qml:10-12` rule). The scope wires it to the
-  service.
-- Variant: `pine` normally, `gold` when logged out or awaiting approval, `love` when the daemon is
-  down or an error is shown.
-- Footer hints: `enter act`, `c copy`, `s ssh` (only on device rows), `esc close`.
-- Note: "Mod+T closes".
-
-**Sections**, each opened by an `H.HRule` and an `H.HLabel`:
-
-1. **Status.**
-   - An `H.PromptLine` (`~/net`, `tailscale status`).
-   - The state text: `connected · <tailnet>`, `stopped`, `not logged in` or `daemon not running`.
-   - One `H.InkButton`: `connect` in c3 when off, or a flat c1 `disconnect` when on. That keeps it
-     to at most one c3 button.
-   - In a fatal state (logged out, daemon down, missing, not operator) only this section shows,
-     with its message or the login `CodeBlock`.
-2. **This device.** `name · 100.x.y.z` with a flat `copy` button (`shift+c` copies the DNS name),
-   then non-interactive `H.Chip`s: `ssh`, `exit` (when it offers itself), the OS and each tag.
-3. **Exit node.**
-   - An `H.SettingRow` showing the current node or "none", with a flat `clear` button.
-   - The picker: the `own` nodes, then one country row per Mullvad country (`H.ListRow` with a count
-     `H.Chip` and `+`/`-`).
-   - Only one country is expanded at a time, the active node's by default. Its nodes are indented
-     `H.ListRow`s.
-   - The active node shows an `in use` chip. Offline nodes are dimmed.
-   - "allow LAN access" is an `H.SettingRow` with an interactive `H.Chip`, disabled while no exit
-     node is set.
-4. **Devices.** One `H.ListRow` per device:
-   - a `●` in pine (online) or muted (offline);
-   - the name;
-   - `os · 100.x` when online, or `os · seen 3h ago` when offline;
-   - flat `copy` and `ssh` buttons. `ssh` is disabled when offline and hidden on this device's own
-     row.
-   - The selected row shows `H.Keycap`s (`ListRow.qml:7-8`).
-5. **Empty and long lists.** With no devices: "No other devices on this tailnet." With many:
-   `HWindow` sizes to its content and doesn't scroll (`HWindow.qml:35-36`). So the panel body sits in
-   a `Flickable` capped at 70 % of the screen height, and the selected row is kept in view.
-
-**Keyboard** (as `SessionsPanel.qml:69-83`: `Shortcut` for Up/Down, `Keys.onPressed` for the rest):
-- `Up`/`Down` move through one flat list of focusable rows, wrapping. `Left`/`Right` collapse or
-  expand a country.
-- `Enter` acts on the row under the cursor:
-  - connect or disconnect;
-  - set the exit node, or clear it if it's already active;
-  - expand a country;
-  - toggle LAN access;
-  - ssh to a device.
-- `c` copies, `s` runs ssh, `r` refreshes, `Esc` closes. Modified keys are ignored. There's no armed
-  delay, because nothing is destructive.
-- The cursor and row-flattening logic (`moveCursor`, `flattenRows`) live in the JS, so they're tested.
-
-**ssh.** The scope runs `Config.options.apps.terminal` (`kitty -1`, `Config.qml:103`) with
-`ssh <short name>`, single-quoted because names come from the tailnet. The panel then closes, the
-same way `showDiff` does in `Sessions.qml:84-92`. The tailnet's `ssh` rule decides whether it's
-allowed; a refusal shows in kitty.
-
-### 9.4 Files
-
-**New:**
-
-| File | Purpose |
-| --- | --- |
-| `services/Tailscale.qml` | the singleton (9.2) |
-| `modules/ii/tailscale/Tailscale.qml` | the scope: `PanelWindow` (`namespace: "quickshell:tailscale"`, `keyboardFocus: OnDemand`), `GlobalFocusGrab`, `H.PixelTransition`, `IpcHandler { target: "tailscale" }` with toggle/open/close, `CompositorGlobalShortcut { name: "tailscaleToggle" }`. Same structure as `modules/ii/claude/Sessions.qml:166-262` |
-| `modules/ii/tailscale/TailscalePanel.qml` | the panel (9.3) |
-| `modules/ii/tailscale/TailscaleState.qml` | singleton with `open`, like `SessionsState.qml` |
-| `modules/ii/tailscale/TailscaleParse.js` | `parse`, `classify`, `cmd`, `groupExit`, `relTime`, `shellQuote`, `moveCursor`, `flattenRows` |
-| `modules/ii/tailscale/TailscaleMock.qml` | `TAILSCALE_MOCK=1` stand-in for screenshots, like `SessionsMock.qml` |
-| `modules/ii/tailscale/tests/tailscaleParse.test.mjs`, `tests/fixtures/*.json`, `tests/fake/tailscale` | tests (9.5) |
-
-**Changed:**
-
-| File | Change |
-| --- | --- |
-| `nix/shell-binds.nix` (after `:55`) | `"Mod+T" = trigger "tailscaleToggle";` |
-| `panelFamilies/IllogicalImpulseFamily.qml` (`:25`, after `:66`) | `import qs.modules.ii.tailscale` and `PanelLoader { component: Tailscale {} }`. Optionally hecate-only with `extraCondition: WM.compositor === "hecate"` (as `AltTab`, `:55`) |
-| `docs/keybinds.md` | add the row to the shell table (after `:100`); take `Mod+T` out of `:121`'s "left out" sentence and `:181`'s personal example; update `:170` |
-| `nix/checks.nix:70-72` | extend the `shell-js` glob to `modules/ii/tailscale/tests/*.test.mjs`, or the new tests never run in CI |
-
-`ShortcutRegistry.qml` needs **no** change. v2 was wrong there: `CompositorGlobalShortcut`
-registers itself (`CompositorGlobalShortcut.qml:14-15`). `nix/tests/keybind-docs.py` fails if the
-binding and the docs disagree, so the docs edits keep it green.
-
-### 9.5 Tests
-
-The repo has no QML unit tests. The suite is `node --test` over pure JS (`nix/checks.nix:69-72`),
-so all logic sits in `TailscaleParse.js`.
-
-**Fixtures**, recorded on the PC with `tailscale status --json`, with keys, IPs, emails and the
-tailnet name replaced by documentation values:
-1. `logged-out.json`
-2. `connected-no-exit.json`: two peers, one offline.
-3. `connected-mullvad.json`: an active Mullvad node, other nodes in two countries.
-4. `many-peers.json`: about 300 peers, generated in the test.
-5. Broken input, inline in the test: `""`, `null`, `{}`, truncated JSON, `Peer: null`, an unknown
-   state.
-
-**Cases:**
-- The state mapping.
-- Self IPs and short names.
-- The three Mullvad rules; the `own` group isn't Mullvad.
-- Grouping and sorting; `containsActive`.
-- Finding the active node by `ID` and by the IP fallback.
-- The device list: Mullvad excluded, sort order, `lastSeen` (with `0001-01-01` meaning never).
-- Broken input never throws.
-- `many-peers` parses in under ~200 ms and gives stable JSON across two calls.
-- `classify` on every stderr case.
-- `cmd.*` gives exact argv lists.
-- `shellQuote` keeps `a'b` and names containing `;` as one argument.
-- `moveCursor` and `flattenRows`.
-
-**Fake `tailscale`** (POSIX sh):
-- It logs its argv to `$TAILSCALE_FAKE_LOG`, and `status --json` prints `$TAILSCALE_FIXTURE`.
-- Actions exit 0. `TAILSCALE_FAKE_FAIL=operator|daemon|generic` makes them fail with the matching
-  stderr.
-- `up` while logged out prints a fake login URL and sleeps.
-- `debug prefs` prints `{"ExitNodeAllowLANAccess": false}`.
-- A node test runs it and compares the argv log with `cmd.*`.
-
-**Screenshots.** The harness in project files `haiiro-sessions-panel/harness/shot.sh` works like
-this:
-- It copies the shell and patches the family loader with `sed`.
-- It runs headless sway with pixman at 1440×900, plus `qs`.
-- It drives the panel over IPC and takes a `grim` shot after each step.
-
-Its tool paths point into a scratchpad that no longer exists, so rebuild them from nixpkgs first
-(sway, grim, quickshell, qmllint). Then:
-- put the fake first on `PATH`;
-- do one run per fixture.
-
-Keyboard input doesn't reach surfaces in headless sway, which is why the cursor logic is covered by
-node tests instead. Commit the harness into the repo (e.g. `shell/end4-pC/scripts/headless/`) as
-part of this PR, so the next panel doesn't have to rebuild it.
-
-### 9.6 Build order
-
-1. Record the fixtures on the PC, including `debug prefs` and the field that shows SSH.
-2. `TailscaleParse.js` and its tests, then the fake binary.
-3. `services/Tailscale.qml` and `TailscaleState.qml`.
-4. The panel and scope against `TailscaleMock.qml`, then screenshots per fixture.
-5. Binding, loader and docs. Then run `keybind-docs.py`, the shell lint and `node --test`.
-
-### 9.7 What the design board must show
-
-At 620 px, with the frame variant noted:
-1. Connected, no exit node (pine): all sections; 3–5 devices with one offline ("seen 3h ago"); the
-   `ssh` chip; a selected row with keycaps.
-2. Connected through a Mullvad node (pine): `in use` chip, its country expanded, LAN access on and
-   off, an offline exit node dimmed.
-3. The exit picker collapsed and expanded: `own` plus 6 countries with counts, one opened with 4
-   nodes.
-4. Many peers: the panel at its height cap, the scroll position, the cursor kept in view.
-5. Disconnected: a gold `connect`, the sections below dimmed.
-6. Logged out (gold): the login URL with `copy`, `open`, `cancel`.
-7. Daemon not running (love), and not operator (love, with the `sudo` command).
-8. Busy (buttons dimmed) and a transient failure line.
-9. No other devices, and tailscale not installed.
-10. Copy feedback. The kit has no toast; for example, `copy` turns into `copied` for 1.5 s.
-11. The keyboard cursor in each section, and how the footer hints change per row type.
+A personal `Mod+T` bind still wins over the shell's (`docs/keybinds.md`). Tests: the shortcut
+opens and closes the page; `ssh_target` picks the MagicDNS name and refuses self and offline.
 
 ## 10. Delivery
 
@@ -2057,9 +1832,9 @@ with no dependency between them run in parallel.
 | H5 | 3 | input origin, physical-only wake, release on wake (§8a.9, 8a.10, §11 decision 2) | H4 | Sonnet, medium |
 | H6 | 3 | the tests in §8a.12, written alongside H2–H5 | – | Sonnet, medium |
 | H8 | 3 | *only if §12.1 says so and David agrees:* GBM swapchain + `zwlr_export_dmabuf_manager_v1` for virtual outputs (§8a.3) | H2 | Opus, high |
-| D9 | 3 | Tailscale popup design board (§9.7) | fixtures from §12.1 | Opus, high |
-| S1 | 3 | `TailscaleParse.js` + `node --test`, fake binary (§9.1, §9.5) | – | Sonnet, medium |
-| S2 | 3 | `services/Tailscale.qml`, panel, binding, loader, docs (§9.2–9.4) | D9 approved, S1 | Opus, high |
+| D9 | 3 | Tailscale popup design board (§9.7) — **dropped 2026-12-17: folded into Ley (§9)** | fixtures from §12.1 | Opus, high |
+| S1 | 3 | `TailscaleParse.js` + `node --test`, fake binary (§9.1, §9.5) — **dropped 2026-12-17: folded into Ley (§9)** | – | Sonnet, medium |
+| S2 | 3 | `services/Tailscale.qml`, panel, binding, loader, docs (§9.2–9.4) — **dropped 2026-12-17: folded into Ley (§9)** | D9 approved, S1 | Opus, high |
 | X3 | 3 | review of PR 3: clippy, fmt, the tty path by reading (CI can't run it), shell lint | all of PR 3 | Opus, high |
 | C1 | 4 | `stream.nix`: options, helpers, `services.sunshine` (§8b) | 3 locked | Sonnet, medium |
 | C3 | 4 | evaluation and review of PR 4 (§8c) | C1 | Sonnet, medium |
@@ -2103,6 +1878,16 @@ Each has a recommendation; the build follows it unless David says otherwise.
 Notes, no decision needed: linger is turned on for `majo` (the flag and `keep` jobs must outlive
 every login, [F2]); NIC-wake detection ships off and is turned on once §12.1's counter test passes.
 
+### 11.3 2026-12-17: after the native shell
+
+- The branches from 2026-12-03 are brought up to date with cakeos main and hecate master rather than
+  rebuilt. Two places where master's newer code met virtual outputs were fixed in the merge: a
+  virtual output no longer counts as a monitor for output profiles (it switched the monitors to
+  another profile while streaming), and the shell's pad activity (`notify_activity`) no longer
+  wakes the monitors or ends a stream started in the dark.
+- The Mod+T popup is Ley's VPN page (§9).
+- Wake button in Ley: asked again on 2026-12-17 (11.1 said none); answer pending.
+
 ## 12. Still to check
 
 ### 12.1 On the PC, before building
@@ -2117,9 +1902,7 @@ every login, [F2]); NIC-wake detection ships off and is turned on once §12.1's 
 - **Sunshine's protocols** (blocks PR 3's §8a):
   `strings "$(nix build --no-link --print-out-paths nixpkgs#sunshine)/bin/sunshine" | grep -oE 'zwlr_(export_dmabuf|screencopy)_manager_v1|ext_image_copy_capture_manager_v1|portal' | sort -u`
 - **GPU:** `ls -l /dev/dri/by-path/` for the RX 7600's render node, and whether an iGPU is present.
-- **Mod+T:** in your personal binds.
-- **Tailscale fixtures** for the popup: `tailscale status --json` and `tailscale debug prefs`, with
-  and without an exit node (§9.6).
+- **Mod+T:** in your personal binds (a personal bind shadows Ley's).
 
 ### 12.2 On the PC, after each PR
 
