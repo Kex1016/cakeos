@@ -2,6 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Issue database (read first)
+
+Every fixed bug and every review finding for this repository is recorded in
+[Kex1016/issuedb](https://github.com/Kex1016/issuedb) under `Kex1016/<repo>/`. Before work, read
+its `LESSONS.md`, `INDEX.md` and this repository's records, and follow their Prevention sections.
+Every bug you fix and every review finding you raise gets a record there in the same task
+(rules in issuedb's `AGENTS.md`). Every new plan and coordinator prompt carries this rule.
+
 ## What this is
 
 CakeOS is a personal NixOS flake configuration (not an application codebase). It defines multiple
@@ -136,8 +144,10 @@ enabled in `modules/home/shell/nushell.nix`). `hecate/home.nix` must not enable 
 fight those templates over `gtk.css`). `hecate/system.nix` also puts the haiiro mono stack first in
 `fonts.fontconfig.defaultFonts.monospace`. The window frame is hecate's haiiro double frame: don't
 set `border.width` or `border.radius` in `hecate/home.nix`, its `settings` override the frame.
+The desktop shell is the native `hecate-shell` (iced, in hecate's repo; see its `docs/shell.md`).
+It has no Quickshell and no QML.
 Its login screen is not SDDM but `hecate-greetd` (the `hecate-greetd` flake input, which
-follows `hecate`): greetd running the bundled shell's lock screen inside hecate, always over the blob background,
+follows `hecate`): greetd running the native shell's lock screen in greeter mode (`hecate-shell greeter`) inside hecate, always over the blob background,
 with the monitor layout, keyboard, input and cursor of the user being logged in. Each user's shell
 shares those by itself (`hecate-greetd sync` into `/var/lib/hecate-greetd/users/<user>`) and
 configures it under Settings → hecate-greetd. `cakeos.autoLogin` becomes greetd's
@@ -190,8 +200,9 @@ import everything unconditionally and let the install-time choice decide.
 - `modules/home/apps/affinity.nix` — Affinity v3 under Wine (`pkgs.affinity-v3`, from the
   `affinity-nix` input's overlay in `flake.nix`), off unless `cakeos.affinity.enable = true`
   (declared in `modules/cakeos/affinity.nix`, which also adds upstream's cache.forall.systems
-  substituter for their patched Wine; set it by hand in `gen/<config>.nix`, the installer
-  doesn't ask)
+  substituter; set it by hand in `gen/<config>.nix`, the installer doesn't ask). The overlay
+  builds against our nixpkgs, so upstream's cache rarely has our patched Wine; the
+  flake-update `affinity` job builds it and pushes it to Attic (`.github/cache/affinity.sh`)
 - `modules/home/shell/` — nushell + ssh. Nushell is the default login shell
   (`users.defaultUserShell` in `system.nix`, listed in `environment.shells` so the display
   manager lists the user)
@@ -244,15 +255,19 @@ import everything unconditionally and let the install-time choice decide.
   for the glyphs IBM VGA lacks), the 800x600 syslinux splash for BIOS boot, the console palette
   (Rosé Pine's terminal colours), a PSF2 console font (`theme.consoleFont`), and root's prompt.
   GRUB's PNG loader rejects palette PNGs, hence `png32:`/`png24:`.
-- `gui.nix` + `gui/` are the graphical installer, which is what tty1 starts: a Quickshell app
-  (`gui/shell.qml`) in `cage`, drawn in haiiro. `gui.nix` copies the haiiro kit
-  (`modules/common/widgets/haiiro`) from the hecate input and takes its fonts from hecate's
-  `haiiro-fonts`. `gui/modules/common/Appearance.qml` stands in for the shell's token source, so
-  the kit must not import anything else from `qs.modules.common`. cage has no background, so
-  `gui/components/Blobs.qml` runs the blob simulation on the CPU. `cake-install-gui` launches it,
-  retries with pixman and Qt's software renderer when GL fails (a VM without virgl), and falls
-  back to the TUI if it still cannot start. Its "Text installer" and "Open a shell" buttons hand
-  over to the TUI or leave a prompt. `CAKEOS_REDUCED_MOTION=1` freezes the blobs.
+- `gui.nix` + `gui/` are the graphical installer, which is what tty1 starts: `cakeos-installer`,
+  an iced app (a Cargo crate in `gui/`) in `cage`, drawn in haiiro with hecate's native kit
+  (`haiiro-iced`). The kit is not kept here: `gui.nix` copies `crates/haiiro-iced` from the hecate
+  input into `gui/kit/`, inside the installer's own Cargo workspace (the kit inherits its
+  `[workspace.package]` fields); for `cargo run`, `gui/harness/kit.sh` copies it from a hecate
+  checkout. `gui/Cargo.lock` is committed and keeps hecate's versions of the kit's dependencies.
+  Its fonts come from hecate's `haiiro-fonts` (`HAIIRO_FONTS_DIR` at build time). cage has no
+  background, so `gui/src/blobs.rs` runs the blob simulation on the CPU. `cake-install-gui`
+  launches it, retries with pixman and iced's tiny-skia renderer (`ICED_BACKEND=tiny-skia`) when
+  the first try fails (a VM without virgl), and falls back to the TUI if it still cannot start.
+  Its "text installer" and "open a shell" buttons hand over to the TUI or leave a prompt.
+  `CAKEOS_REDUCED_MOTION=1` freezes the blobs and cuts transitions. `gui/harness/shot.sh` takes
+  headless screenshots of every step against `gui/harness/fake-backend.sh`.
 - `backend.sh` (`/etc/cake-install-backend.sh`) is what both installers share: `probe` (disks,
   desktops, RAM, network as JSON), `timezones`, `mainframe`, `wifi-scan`/`wifi-connect`, and
   `install <answers.json>`, which does the disko -> flake copy -> `gen/` -> `nixos-install`
@@ -291,6 +306,13 @@ the boot loaders, the console). `haiiro.nix` is the palette, named as the design
 `syslinux-art.py` and `console-font.py` draw the boot art and console font. `import ./theme
 { inherit pkgs; }` exports `haiiro`, `blobs { width, height, seed }`, `grubTheme`, `consoleFont` and `fonts`.
 `cursor/` is the haiiro pixel cursor theme.
+
+`logo.py` reads the CakeOS logo (`assets/logo/`, The Cake tarot card) back as pixels; `theme.logo`
+is everything built from it: hicolor `cakeos` icons (os-release's `LOGO=cakeos`), the card and
+lockup PNGs, fastfetch's half-block logo and the `cakeos` Plymouth theme.
+`modules/system/core/branding.nix` installs it and sets os-release and Plymouth; the boot menus
+use the lockup as their title, GDM shows it under the user list, and the hecate desktop hands the
+card to hecate's generic `programs.hecate.distroLogo` (hecate itself carries no CakeOS logo).
 
 ### Options added with the haiiro shell
 
@@ -401,6 +423,9 @@ build/install-time tooling that must run before nushell is on the target.
   it to the Attic cache (`.github/cache/build.sh`; `unfree.nix` + `push-list.py` leave out
   non-redistributable packages and what only they bring in). `desktops` runs on every
   trigger, lock change or not, and skips a preset whose system is already in the cache. The
+  `affinity` job builds Affinity's patched Wine (no preset turns Affinity on) and pushes an
+  allowlist of its free parts; Affinity itself and every Wine prefix layer (Microsoft
+  runtimes inside) stay out. The `commit` job waits for it without needing it to pass. The
   `commit` job (`commit.sh`) commits the lock only after every preset was pushed, then the
   `appliance` job runs. The whole workflow is one concurrency group.
 - The cache's URL and public key are in `modules/cakeos/cakeos-cache.json`, read by
@@ -408,6 +433,13 @@ build/install-time tooling that must run before nushell is on the target.
   `systems/cakeos/configuration.nix`. Its `servesCachyosKernel` switch drops `cache.xinux.uz`
   from CachyOS machines and installs; turn it on once CI has pushed a CachyOS desktop.
 - hecate and hecate-greetd are public, so neither workflow needs a token for them.
+- `build.sh` also pushes crane's dependency builds (`<crate>-deps-<version>`) from the system's
+  build graph: no closure holds them, and with them cached a hecate commit that leaves
+  `Cargo.lock` alone only compiles hecate's own crates. `release.yml` pulls from the cache too.
+- hecate's and hecate-greetd's own CI pull from and push to the same `cakeos` cache (their
+  `ATTIC_TOKEN` secrets), once against their own lock and once against cakeos main's locked
+  nixpkgs (and hecate), so what they push is what this repository's systems and
+  `./hecate-vm.sh` build. Their flakes carry the cache as `nixConfig`.
 
 ### The Attic appliance (`systems/attic*/`, `appliance/`)
 

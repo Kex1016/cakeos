@@ -2,10 +2,13 @@
   pkgs,
   lib,
   config,
+  options,
   inputs,
   ...
 }:
-
+let
+  theme = import ../../../theme { inherit pkgs; };
+in
 {
   # The module only declares options; everything it does is behind
   # programs.hecate.enable, which is gated below like every other desktop.
@@ -14,6 +17,10 @@
     inputs.hecate-greetd.nixosModules.default
     # The app set and its desktop entries, and the MIME defaults that point at them.
     ./apps.nix
+    # The portal apps and services: all options, off by default.
+    ./portal.nix
+    # Decky Loader with the gaming group.
+    ./decky.nix
   ];
 
   config = lib.mkIf (config.cakeos.desktop == "hecate") {
@@ -23,6 +30,12 @@
       # upower, NetworkManager, bluetooth, ddcutil, ydotool, keyring.
       shell.enable = true;
       gaming.enable = builtins.elem "gaming" config.cakeos.groups;
+    }
+    # The CakeOS card in the shell (Settings › about, the login screen) through
+    # hecate's generic distro-logo hook: hecate itself carries no CakeOS logo.
+    # Guarded until the locked hecate has the option.
+    // lib.optionalAttrs (options.programs.hecate ? distroLogo) {
+      distroLogo = "${theme.logo}/share/cakeos/logo/card.png";
     };
 
     # The login screen is hecate-greetd on greetd: the haiiro login screen over
@@ -63,12 +76,12 @@
 
     # Unlock the login keyring with the login password. hecate-greetd sets the first
     # one by default; stated here so the keyring keeps working if that default moves.
-    # The shell's lock screen (PAM service "quickshell") gets it too, which unlocks a
+    # The shell's lock screen (PAM service "hecate-shell") gets it too, which unlocks a
     # keyring that is still locked after an auto-login the moment the password is typed
     # there. Auto-login itself never types one, so that keyring starts locked.
     security.pam.services = {
       greetd.enableGnomeKeyring = true;
-      quickshell.enableGnomeKeyring = true;
+      hecate-shell.enableGnomeKeyring = true;
     };
 
     # librepods runs through a cap_net_admin wrapper only its group may execute

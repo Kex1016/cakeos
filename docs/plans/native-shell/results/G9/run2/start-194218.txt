@@ -1,0 +1,125 @@
+## command
+systemd-run --user --unit=hecate-steam --collect --description=Steam\ in\ gamescope --setenv=WAYLAND_DISPLAY --setenv=PATH=/nix/store/k4ygm9ak6p96zfdxb8rpa4d90wjvljrq-hecate-steam-0.1.0/libexec/hecate-steam/shims:/nix/store/69q712zji0lqph80g6k75z6d3jhbbmb7-mangohud-0.8.4/bin:/nix/store/2gfxiwls9hbgwdwcy43mprchwsq36mg6-coreutils-9.11/bin:/nix/store/3668q0d9zhc5n9l2pnyvpd44kz9bjsjm-gnugrep-3.12/bin:/nix/store/1ggxndc1gd5061j5hqprhnhx9p30yilv-gnused-4.10/bin:/nix/store/m3y7hqmy20nd1ps6qy8410a326255bf0-jq-1.8.2-bin/bin:/nix/store/1x1p9srrm7a4fa6nqaw2b4jlfsqv9chq-procps-4.0.7/bin:/nix/store/l5hiab3932k2n4d6nirh09mk6xgxp61w-systemd-261.3/bin:/nix/store/gjpbk467dvcng6x7vzn948x5009yidic-hecate-1.0.0/bin:~/.config/carapace/bin:~/.local/bin:/nix/store/k4ygm9ak6p96zfdxb8rpa4d90wjvljrq-hecate-steam-0.1.0/bin:/nix/store/12v6fxgb3z2gch0sikb01vvbvalph8cd-xwayland-satellite-0.8.3/bin:/run/wrappers/bin:~/.local/share/flatpak/exports/bin:/var/lib/flatpak/exports/bin:~/.nix-profile/bin:/nix/profile/bin:~/.local/state/nix/profile/bin:/etc/profiles/per-user/<user>/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin --setenv=STEAM_USE_MANGOAPP=1 --setenv=STEAM_MANGOAPP_PRESETS_SUPPORTED=1 --setenv=STEAM_MANGOAPP_HORIZONTAL_SUPPORTED=1 --setenv=STEAM_DISABLE_MANGOAPP_ATOM_WORKAROUND=1 --setenv=MANGOHUD_CONFIGFILE=/run/user/1000/hecate-steam/mangohud.config --setenv=STEAM_GAMESCOPE_DYNAMIC_FPSLIMITER=1 --setenv=GAMESCOPE_LIMITER_FILE=/run/user/1000/hecate-steam/limiter --setenv=STEAM_GAMESCOPE_HAS_TEARING_SUPPORT=1 --setenv=STEAM_GAMESCOPE_TEARING_SUPPORTED=1 --setenv=STEAM_GAMESCOPE_NIS_SUPPORTED=1 --setenv=STEAM_GAMESCOPE_FANCY_SCALING_SUPPORT=1 --setenv=SRT_URLOPEN_PREFER_STEAM=1 gamescope --backend wayland -f -W 1080 -H 1920 -r 60 --mangoapp -e -- steam -gamepadui -steamos3 -steampal -steamdeck 
+## run
+hecate-steam: starting on DP-2: 1080x1920@60 vrr=false
+Running as unit: hecate-steam.service; invocation ID: 401b2b2484ea4835ac42a1dda5ba3047
+exit 0
+## waiting up to 40 s for the gamescope window
+window: {"always_on_bottom":false,"always_on_top":false,"app_id":"gamescope","border_tint":null,"focus_serial":4051,"geometry":{"height":1920,"width":1080,"x":0,"y":0},"id":211,"is_floating":true,"is_focused":true,"is_fullscreen":true,"is_maximized":false,"is_minimized":false,"is_urgent":false,"is_x11":false,"layout":{"pos_in_scrolling_layout":null,"tile_pos_in_workspace_view":null,"tile_size":[1080.0,1920.0],"window_offset_in_tile":[0.0,0.0],"window_size":[1080,1920]},"omnipresent":false,"output":"DP-1","pid":1230880,"stacking":4,"title":"Steam Big Picture Mode","workspace_id":2}
+## output it is on vs the window
+{"name":"DP-1","mode":{"height":1080,"is_preferred":false,"refresh_rate":200007,"width":2560},"logical":{"height":1080,"scale":1.0,"transform":"normal","width":2560,"x":0,"y":0},"vrr_enabled":false}
+## gamescope's arguments
+1230880 /run/current-system/sw/bin/gamescope --backend wayland -f -W 1080 -H 1920 -r 60 --mangoapp -e -- steam -gamepadui -steamos3 -steampal -steamdeck
+## matched rules (expect fullscreen, border 0, no_animations, tearing)
+id:           211
+app_id:       gamescope
+title:        Steam Big Picture Mode
+pid:          1230880
+x11:          false
+output:       DP-1
+workspace:    2
+geometry:     1080x1920 at 0,0
+stacking:     4
+states:       focused, fullscreen
+decoration:   server
+sandbox:      -
+inhibits:     idle=false shortcuts=false
+tearing:      false
+rules:        none
+## gaming state (tearing, direct scanout, pointer constraints)
+{
+  "outputs": [
+    {
+      "direct_scanout": true,
+      "direct_scanout_blocker": null,
+      "name": "DP-1",
+      "refresh_hz": 200.007,
+      "tearing_allowed": false,
+      "vrr_enabled": false,
+      "vrr_supported": true
+    },
+    {
+      "direct_scanout": false,
+      "direct_scanout_blocker": "no fullscreen window on top",
+      "name": "DP-2",
+      "refresh_hz": 60.0,
+      "tearing_allowed": false,
+      "vrr_enabled": false,
+      "vrr_supported": false
+    }
+  ],
+  "windows": [
+    {
+      "app_id": "foot",
+      "content_type": null,
+      "fullscreen": false,
+      "id": 207,
+      "pointer_confined": false,
+      "pointer_locked": false,
+      "tearing_requested": false
+    },
+    {
+      "app_id": "foot",
+      "content_type": null,
+      "fullscreen": false,
+      "id": 161,
+      "pointer_confined": false,
+      "pointer_locked": false,
+      "tearing_requested": false
+    },
+    {
+      "app_id": "foot",
+      "content_type": null,
+      "fullscreen": false,
+      "id": 208,
+      "pointer_confined": false,
+      "pointer_locked": false,
+      "tearing_requested": false
+    },
+    {
+      "app_id": "zen-beta",
+      "content_type": null,
+      "fullscreen": false,
+      "id": 1,
+      "pointer_confined": false,
+      "pointer_locked": false,
+      "tearing_requested": false
+    },
+    {
+      "app_id": "gamescope",
+      "content_type": null,
+      "fullscreen": true,
+      "id": 211,
+      "pointer_confined": false,
+      "pointer_locked": false,
+      "tearing_requested": false
+    }
+  ]
+}
+
+## processes in the unit
+● hecate-steam.service - Steam in gamescope
+     Loaded: loaded (/run/user/1000/systemd/transient/hecate-steam.service; transient)
+  Transient: yes
+     Active: active (running) since Thu 2026-12-10 19:42:18 CET; 6s ago
+ Invocation: 401b2b2484ea4835ac42a1dda5ba3047
+   Main PID: 1230880 (gamescope-wl)
+      Tasks: 215 (limit: 57492)
+     Memory: 633.8M (peak: 665.8M)
+        CPU: 9.720s
+     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/hecate-steam.service
+             ├─1230880 /run/current-system/sw/bin/gamescope --backend wayland -f -W 1080 -H 1920 -r 60 --mangoapp -e -- steam -gamepadui -steamos3 -steampal -steamdeck
+             ├─1230905 Xwayland :1 -rootless -core -terminate -listenfd 52 -listenfd 53 -displayfd 56 -noTouchPointerEmulation -force-xrandr-emulation
+             ├─1230922 /nix/store/k3yyrf857wyfnrmyyayxnrdvp524vkqg-gamescope-3.17.0/bin/gamescopereaper -- steam -gamepadui -steamos3 -steampal -steamdeck
+             ├─1230925 /nix/store/m50dfhnbbqpvj79i444kcdd2zsfwr4hk-bubblewrap-0.13.1/bin/bwrap --dev-bind /dev /dev --proc /proc --chdir ~ --die-with-parent --bind /nix /nix --tmpfs /tmp --tmpfs /nix/store/r3hvhzl5fxhrgn0rfy5g7rda17702pj4-glibc-2.44-57/etc --tmpfs /etc --symlink /etc/ld.so.conf /nix/store/r3hvhzl5fxhrgn0rfy5g7rda17702pj4-glibc-2.44-57/etc/ld.so.conf --symlink /etc/ld.so.cache /nix/store/r3hvhzl5fxhrgn0rfy5g7rda17702pj4-glibc-2.44-57/etc/ld.so.cache --ro-bind /nix/store/r3hvhzl5fxhrgn0rfy5g7rda17702pj4-glibc-2.44-57/etc/rpc /nix/store/r3hvhzl5fxhrgn0rfy5g7rda17702pj4-glibc-2.44-57/etc/rpc --remount-ro /nix/store/r3hvhzl5fxhrgn0rfy5g7rda17702pj4-glibc-2.44-57/etc --symlink /nix/store/gxv9x3kkwaz0794q929mnpg5g1dw83s3-steam-1.0.0.87-init /init --tmpfs /nix/store/hd6qrzgv3g0079rb7xgkc58q17hxjygd-glibc-2.44-57/etc --symlink /etc/ld.so.conf /nix/store/hd6qrzgv3g0079rb7xgkc58q17hxjygd-glibc-2.44-57/etc/ld.so.conf --symlink /etc/ld.so.cache /nix/store/hd6qrzgv3g0079rb7xgkc58q17hxjygd-glibc-2.44-57/etc/ld.so.cache --ro-bind /nix/store/hd6qrzgv3g0079rb7xgkc58q17hxjygd-glibc-2.44-57/etc/rpc /nix/store/hd6qrzgv3g0079rb7xgkc58q17hxjygd-glibc-2.44-57/etc/rpc --remount-ro /nix/store/hd6qrzgv3g0079rb7xgkc58q17hxjygd-glibc-2.44-57/etc --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/nix-support /nix-support --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/usr /usr --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/avahi /etc/avahi --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/bash_completion.d /etc/bash_completion.d --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/bluetooth /etc/bluetooth --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/dbus-1 /etc/dbus-1 --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/gtk-3.0 /etc/gtk-3.0 --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/infiniband-diags /etc/infiniband-diags --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/init.d /etc/init.d --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/libibverbs.d /etc/libibverbs.d --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/libnl /etc/libnl --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/locale /etc/locale --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/man /etc/man --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/modprobe.d /etc/modprobe.d --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/nftables /etc/nftables --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/nginx /etc/nginx --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/pam.d /etc/pam.d --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/pkcs11 /etc/pkcs11 --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/pkgconfig /etc/pkgconfig --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/ppp /etc/ppp --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/profile.d /etc/profile.d --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/rdma /etc/rdma --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/security /etc/security --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/systemd /etc/systemd --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/tpm2-tss /etc/tpm2-tss --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/udev /etc/udev --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/wildmidi /etc/wildmidi --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/X11 /etc/X11 --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/xdg /etc/xdg --ro-bind /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/xkeyboard-config-2 /etc/xkeyboard-config-2 --ro-bind /etc /.host-etc --symlink /usr/bin /bin --symlink /usr/lib /lib --symlink /usr/lib32 /lib32 --symlink /usr/lib64 /lib64 --symlink /usr/libexec /libexec --symlink /usr/sbin /sbin --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/bindresvport.blacklist /etc/bindresvport.blacklist --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/dhcpcd.conf /etc/dhcpcd.conf --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/environment /etc/environment --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/ethertypes /etc/ethertypes --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/iwpmd.conf /etc/iwpmd.conf --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/login.defs /etc/login.defs --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/mailcap /etc/mailcap --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/mime.types /etc/mime.types --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/mtab /etc/mtab --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/netconfig /etc/netconfig --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/profile /etc/profile --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/resolvconf.conf /etc/resolvconf.conf --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/rpc /etc/rpc --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/sensors3.conf /etc/sensors3.conf --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/slsh.rc /etc/slsh.rc --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/srp_daemon.conf /etc/srp_daemon.conf --symlink /nix/store/7566pxgps39d64ny8jgj894kz3bs10bn-steam-1.0.0.87-fhsenv-rootfs/etc/xattr.conf /etc/xattr.conf --symlink /.host-etc/static /etc/static --symlink /.host-etc/nix /etc/nix --symlink /.host-etc/shells /etc/shells --symlink /.host-etc/bashrc /etc/bashrc --symlink /.host-etc/passwd /etc/passwd --symlink /.host-etc/group /etc/group --symlink /.host-etc/shadow /etc/shadow --symlink /.host-etc/hosts /etc/hosts --symlink /.host-etc/resolv.conf /etc/resolv.conf --symlink /.host-etc/nsswitch.conf /etc/nsswitch.conf --symlink /.host-etc/profiles /etc/profiles --symlink /.host-etc/sudoers /etc/sudoers --symlink /.host-etc/localtime /etc/localtime --symlink /.host-etc/zoneinfo /etc/zoneinfo --symlink /.host-etc/machine-id /etc/machine-id --symlink /.host-etc/os-release /etc/os-release --symlink /.host-etc/fonts /etc/fonts --symlink /.host-etc/alsa /etc/alsa --symlink /.host-etc/ssl/certs /etc/ssl/certs --symlink /.host-etc/pki /etc/pki --bind /boot /boot --bind /home /home --bind /large /large --bind /root /root --bind /run /run --bind /srv /srv --bind /sys /sys --bind /var /var --tmpfs /tmp/.X11-unix --ro-bind-try /tmp/.X11-unix/X1 /tmp/.X11-unix/X1 --bind /etc/zoneinfo /usr/share/zoneinfo --bind-try /tmp/dumps /tmp/dumps /nix/store/5gav6ri0cal7sipn8a3wi44bkp3bq1z0-container-init -gamepadui -steamos3 -steampal -steamdeck
+             ├─1230937 bash ~/.local/share/Steam/steam.sh -srt-logger-opened -gamepadui -steamos3 -steampal -steamdeck
+             ├─1230964 ~/.local/share/Steam/steamrt64/pv-runtime/steam-runtime-steamrt/pressure-vessel/libexec/steam-runtime-tools-0/srt-logger --sh-syntax --rotate=8388608 --log-directory ~/.local/share/Steam/logs --filename console-linux.txt --log-fd=7 --journal-fd=5 --parse-level-prefix
+             ├─1230981 ~/.local/share/Steam/steamrt64/steam -srt-logger-opened -gamepadui -steamos3 -steampal -steamdeck
+             ├─1231015 ~/.local/share/Steam/steamrt64/pv-runtime/steam-runtime-steamrt/pressure-vessel/libexec/steam-runtime-tools-0/srt-client-container --pv-option=--terminate-idle-timeout=120 --pv-option=--terminate-timeout=2 -- ~/.local/share/Steam/steamrt64/steam -srt-logger-opened -gamepadui -steamos3 -steampal -steamdeck
+             ├─1231026 ~/.local/share/Steam/steamrt64/pv-runtime/steam-runtime-steamrt/pressure-vessel/libexec/steam-runtime-tools-0/x86_64-linux-gnu-srt-launcher-service --alongside-steam --bus-name=com.steampowered.PressureVessel.LaunchAlongsideSteam.Instance1231015
+             ├─1231031 ~/.local/share/Steam/steamrt64/pv-runtime/steam-runtime-steamrt/pressure-vessel/libexec/steam-runtime-tools-0/srt-bwrap --args 26 /usr/lib/pressure-vessel/from-host/libexec/steam-runtime-tools-0/pv-adverb --prefix=/usr/lib/pressure-vessel/from-host --generate-locales --fd 13 --regenerate-ld.so-cache /var/pressure-vessel/ldso --add-ld.so-path /usr/lib/pressure-vessel/overrides/lib/x86_64-linux-gnu --add-ld.so-path /usr/lib/pressure-vessel/overrides/lib/i386-linux-gnu --set-ld-library-path /usr/lib/pressure-vessel/overrides/lib/x86_64-linux-gnu:/usr/lib/pressure-vessel/overrides/lib/x86_64-linux-gnu/aliases:/usr/lib/pressure-vessel/overrides/lib/i386-linux-gnu:/usr/lib/pressure-vessel/overrides/lib/i386-linux-gnu/aliases --terminate-idle-timeout=120 --terminate-timeout=2 --assign-fd=1=3 --assign-fd=2=4 -- ~/.local/share/Steam/steamrt64/steam -srt-logger-opened -gamepadui -steamos3 -steampal -steamdeck
+             ├─1231183 /usr/lib/pressure-vessel/from-host/libexec/steam-runtime-tools-0/pv-adverb --prefix=/usr/lib/pressure-vessel/from-host --generate-locales --fd 13 --regenerate-ld.so-cache /var/pressure-vessel/ldso --add-ld.so-path /usr/lib/pressure-vessel/overrides/lib/x86_64-linux-gnu --add-ld.so-path /usr/lib/pressure-vessel/overrides/lib/i386-linux-gnu --set-ld-library-path /usr/lib/pressure-vessel/overrides/lib/x86_64-linux-gnu:/usr/lib/pressure-vessel/overrides/lib/x86_64-linux-gnu/aliases:/usr/lib/pressure-vessel/overrides/lib/i386-linux-gnu:/usr/lib/pressure-vessel/overrides/lib/i386-linux-gnu/aliases --terminate-idle-timeout=120 --terminate-timeout=2 --assign-fd=1=3 --assign-fd=2=4 -- ~/.local/share/Steam/steamrt64/steam -srt-logger-opened -gamepadui -steamos3 -steampal -steamdeck
+             ├─1231218 ~/.local/share/Steam/steamrt64/steam -srt-logger-opened -gamepadui -steamos3 -steampal -steamdeck
+             ├─1231266 ./steamwebhelper -nocrashdialog -lang=en_US -cachedir=~/.local/share/Steam/config/htmlcache -steampid=1231218 -buildid=1794536281 -steamid=0 -logdir=~/.local/share/Steam/logs -uimode=4 -startcount=0 -steamos3 -steamuniverse=Public -realm=Global -clientui=~/.local/share/Steam/clientui -steampath=~/.local/share/Steam/steamrt64/steam -launcher=0 --valve-enable-accessibility --valve-enable-site-isolation --crl-sets-path=~/.local/share/Steam/resource/crl-set --enable-smooth-scrolling --no-sandbox --password-store=basic --disable-gpu-early-init --log-file=~/.local/share/Steam/logs/cef_log.txt --disable-quick-menu --disable-component-update --gaia-url=http://disabled.invalid --enable-features=PlatformHEVCDecoderSupport --disable-features=WinRetrieveSuggestionsOnlyOnDemand,SpareRendererForSitePerProcess,BlockPromptsIfIgnoredOften,WebUsbDeviceDetection,ValveFFmpegAllowLowDelayHEVC
+             ├─1231276 ~/.local/share/Steam/steamrt64/steamwebhelper --type=zygote --no-zygote-sandbox --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --enable-chrome-runtime --user-data-dir=~/.local/share/Steam/config/htmlcache "--user-agent-product=Valve Steam Client" --buildid=1794536281 --steamid=0
+             ├─1231277 ~/.local/share/Steam/steamrt64/steamwebhelper --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --enable-chrome-runtime --user-data-dir=~/.local/share/Steam/config/htmlcache "--user-agent-product=Valve Steam Client" --buildid=1794536281 --steamid=0

@@ -1,0 +1,45 @@
+hecate: hecate 1.0.0 (IPC 1) 
+outputs:
+   headless-1 1920 x 1080 scale 1.0
+shell: /nix/store/5rg264n0cz3mqkmrfdl98664h8q30djn-hecate-shell-0-unstable-26fe30f/bin/hecate-shell
+QSG_RHI_BACKEND=vulkan
+ DEBUG qt.scenegraph.general: Creating QRhi with backend Vulkan for window 0x7efe79f23490 (wflags 0x1)
+ DEBUG qt.scenegraph.general: Got Vulkan instance from QVulkanDefaultInstance, requested api version was QVersionNumber(1.4)
+ DEBUG qt.rhi.general: Initializing QRhi Vulkan backend 0x7efe72a71000 with flags 20
+ DEBUG qt.rhi.general:   VK_KHR_get_physical_device_properties2
+ DEBUG qt.rhi.general:   VK_EXT_swapchain_colorspace
+ DEBUG qt.rhi.general:   VK_KHR_surface
+ DEBUG qt.rhi.general:   VK_KHR_portability_enumeration
+ DEBUG qt.rhi.general:   VK_EXT_debug_utils
+ DEBUG qt.rhi.general:   VK_KHR_wayland_surface
+ DEBUG qt.rhi.general: Physical device 0: 'llvmpipe (LLVM 21.1.8, 256 bits)' 26.3.1 (api 1.4.363 vendor 0x10005 device 0x0 type 4)
+ DEBUG qt.rhi.general:     using this physical device
+ DEBUG qt.rhi.general:   VK_KHR_swapchain
+ DEBUG qt.rhi.general:   VK_EXT_vertex_attribute_divisor
+ DEBUG qt.rhi.general:   VK_KHR_create_renderpass2
+ DEBUG qt.rhi.general:   VK_KHR_depth_stencil_resolve
+ DEBUG qt.rhi.general:   VK_KHR_external_memory_fd
+ DEBUG qt.rhi.general:   VK_EXT_external_memory_dma_buf
+ DEBUG qt.scenegraph.general: Created QRhi 0x7efe72a0c228 for window 0x7efe79f23490
+ DEBUG qt.scenegraph.general: rhi texture atlas dimensions: 2048x2048
+ DEBUG qt.rhi.general: Creating new swapchain of 3 buffers, size 1920x1080, presentation mode 2
+ DEBUG qt.scenegraph.general: Creating QRhi with backend Vulkan for window 0x7efe76a29200 (wflags 0x1)
+ DEBUG qt.scenegraph.general: Got Vulkan instance from QVulkanDefaultInstance, requested api version was QVersionNumber(1.4)
+ DEBUG qt.rhi.general: Initializing QRhi Vulkan backend 0x7efe7cd77400 with flags 20
+ DEBUG qt.rhi.general:   VK_KHR_get_physical_device_properties2
+ DEBUG qt.rhi.general:   VK_EXT_swapchain_colorspace
+ DEBUG qt.rhi.general:   VK_KHR_surface
+ DEBUG qt.rhi.general:   VK_KHR_portability_enumeration
+ DEBUG qt.rhi.general:   VK_EXT_debug_utils
+ DEBUG qt.rhi.general:   VK_KHR_wayland_surface
+ DEBUG qt.rhi.general: Physical device 0: 'llvmpipe (LLVM 21.1.8, 256 bits)' 26.3.1 (api 1.4.363 vendor 0x10005 device 0x0 type 4)
+ DEBUG qt.rhi.general:     using this physical device
+ DEBUG qt.rhi.general:   VK_KHR_swapchain
+ DEBUG qt.rhi.general:   VK_EXT_vertex_attribute_divisor
+ DEBUG qt.rhi.general:   VK_KHR_create_renderpass2
+ DEBUG qt.rhi.general:   VK_KHR_depth_stencil_resolve
+ DEBUG qt.rhi.general:   VK_KHR_external_memory_fd
+ DEBUG qt.rhi.general:   VK_EXT_external_memory_dma_buf
+ DEBUG qt.scenegraph.general: Created QRhi 0x7efe7d60d360 for window 0x7efe76a29200
+ DEBUG qt.scenegraph.general: rhi texture atlas dimensions: 2048x512
+ DEBUG qt.rhi.general: Creating new swapchain of 3 buffers, size 1920x40, presentation mode 2

@@ -6,7 +6,7 @@ live-blobs sky, the title, prompt line and narration, and a haiiro Window sized
 around where the entries land (see systems/installer/theme.nix for the
 `MENU` geometry that has to agree with the numbers here).
 
-    python3 syslinux-art.py OUT.png PALETTE.json IBM.ttf JACQUARD.ttf UNIFONT.otf
+    python3 syslinux-art.py OUT.png PALETTE.json IBM.ttf JACQUARD.ttf UNIFONT.otf LOCKUP.svg
 """
 
 import os
@@ -15,14 +15,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from blobs import render as render_blobs  # noqa: E402
+from logo import load as load_logo, scale as scale_logo  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 from pixel import Face, Type, double_frame, load_palette, mix, rgb  # noqa: E402
 
-out, palette_path, ibm_path, jacquard_path, unifont_path = sys.argv[1:6]
+out, palette_path, ibm_path, jacquard_path, unifont_path, lockup_path = sys.argv[1:7]
 c = load_palette(palette_path)
 
 ibm = Type(Face(ibm_path, 16), Face(unifont_path, 16))
-title_face = Type(Face(jacquard_path, 72), Face(ibm_path, 72))
 
 W, H = 800, 600
 WIN_X, WIN_Y, WIN_W = 80, 192, 640  # panel-width
@@ -37,9 +37,13 @@ muted_ink = mix(c["text"], c["surface"], 0.55)
 
 img = render_blobs(W, H).convert("RGBA")
 
-# header: title, prompt line, narration
-tw = int(title_face.width("cakeos"))
-title_face.draw(img, (W - tw) // 2, 24, "cakeos", rgb(c["text"]), shadow=(5, 5, rgb(c["base"])))
+# header: the CakeOS lockup at 2x, prompt line, narration
+lockup = scale_logo(load_logo(lockup_path), 2)
+shadow = Image.new("RGBA", lockup.size, rgb(c["base"]))
+shadow.putalpha(lockup.getchannel("A"))
+lx = (W - lockup.width) // 2
+img.alpha_composite(shadow, (lx + 4, 32))
+img.alpha_composite(lockup, (lx, 28))
 parts = [
     ("@", c["love"]), (" ", None), ("~/boot", c["foam"]), (" ", None),
     ("»", c["rose"]), (" ", None), ("./wake.sh", c["iris"]),

@@ -1,0 +1,31 @@
+Portal and services (approved 2026-12-12, task D0 of the hecate portal plan)
+
+48 boards for the new apps and panels: Satchel and the file chooser, Reliquary, drives, Orrery, Lens and Memento, the share picker, Crossroads' dialogs, Scribe, Wisp, Ley, Scry, and the gamepad layouts with the two-stick keyboard. Nothing here is built yet.
+
+One shape for every app:
+- The header is a prompt line: "@ path »", with tabs at its right. No toolbars, no menu bars.
+- The foot is one status line with a mode block (NOR, INS, FIND, RO, PLAY...).
+- Questions are asked in the prompt line at the bottom, never in a dialog of the app's own.
+- The row you are on is the overlay band with the rose »; gold edge = selected, foam = yanked, love = cut, iris = visual range.
+- Anything that speaks for another program wears the gold frame (file chooser, share picker, every portal dialog). Root's things are gold too.
+- A square love dot always means "something is looking at the screen"; gold dot = something controls this PC.
+- Mouse works everywhere, and the context menu shows each action's key.
+
+New parts from these boards, in the design system since 2026-12-12 (group Apps, and StickKeyboard and PadAppRows in Gamepad; all in portal.css):
+- Column list (Miller columns) with row marks, linemodes and link badges; path crumb with tabs
+- Status line and mode block; which-key hint sheet; prompt-line question; in-app menu and sheet
+- Task row with progress; the spot (key and value list with sections)
+- Code view (the Scribe widget) with the haiiro syntax colours, check and match marks, info bar
+- Monitor layout canvas with snap line and mirror hatch; settings rows (segments, spinners)
+- Graph out of square cells, 8px meter bar, per-core list, sortable table and tree rows
+- Viewer stage, thumbnail strip and grid, seek bar with buffer, chapters, a-b loop and hover thumbnail
+- Capture dot, live tag, signal steps, QR tile
+- The two-stick keyboard: two 5x4 halves, iris for the left stick and foam for the right, layer chips and hints between
+- Pad sizes for file rows, tables, fields and meters
+
+Icons are the portal icon set (app icons and the shared 16px set), drawn inline. Pictures are drawn for these boards (night scenes in the palette), not photos.
+
+Things to look at:
+- The two-stick keyboard rests on the home row, d and k (David, 2026-12-12). CakeTV rests one row lower, on c and the comma.
+- Other keyboard layouts: letters beyond a to z would need a layer of their own. Drawn as "qwerty only for now".
+- The share picker here replaces the one on the older Dialogs board.

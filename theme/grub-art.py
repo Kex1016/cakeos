@@ -8,7 +8,10 @@ each a selected-row band with a rose » in front. Everything is pixel-exact at
 static parts as pictures and leaves GRUB only the entries, the countdown and
 the scrollbar.
 
-    python3 grub-art.py OUT PALETTE.json IBM.ttf JACQUARD.ttf UNIFONT.otf
+    python3 grub-art.py OUT PALETTE.json IBM.ttf JACQUARD.ttf UNIFONT.otf LOCKUP.svg
+
+The title is the CakeOS lockup (assets/logo/, card and Jacquard wordmark,
+already on Jacquard's own pixel grid) at 3x, so it stays whole pixels.
 """
 
 import os
@@ -17,16 +20,16 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from blobs import render as render_blobs  # noqa: E402
+from logo import load as load_logo, scale as scale_logo  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 from pixel import Face, Type, double_frame, load_palette, mix, rgb, slice9  # noqa: E402
 
-out, palette_path, ibm_path, jacquard_path, unifont_path = sys.argv[1:6]
+out, palette_path, ibm_path, jacquard_path, unifont_path, lockup_path = sys.argv[1:7]
 c = load_palette(palette_path)
 os.makedirs(out, exist_ok=True)
 
 ibm = Type(Face(ibm_path, 16), Face(unifont_path, 16))
 ibm2 = Type(Face(ibm_path, 32), Face(unifont_path, 32))
-title_face = Type(Face(jacquard_path, 96), Face(ibm_path, 96))
 
 W = 640  # panel-width: the window
 ROW = 40  # one entry
@@ -84,13 +87,14 @@ for key, text in (("enter", "boot"), ("e", "edit"), ("c", "command line")):
 save(win, "window.png")
 
 # -- the header: title, prompt line, narration (transparent, over the blobs)
-HEAD_H = 150
+HEAD_H = 158
 head = Image.new("RGBA", (W, HEAD_H), (0, 0, 0, 0))
-title = "cakeos"
-tw = int(title_face.width(title))
-title_face.draw(
-    head, (W - tw) // 2, 0, title, rgb(c["text"]), shadow=(6, 6, rgb(c["base"]))
-)
+lockup = scale_logo(load_logo(lockup_path), 3)
+shadow = Image.new("RGBA", lockup.size, rgb(c["base"]))
+shadow.putalpha(lockup.getchannel("A"))
+lx = (W - lockup.width) // 2
+head.alpha_composite(shadow, (lx + 6, 6))
+head.alpha_composite(lockup, (lx, 0))
 parts = [
     ("@", c["love"]), (" ", None), ("~/boot", c["foam"]), (" ", None),
     ("»", c["rose"]), (" ", None), ("./wake.sh", c["iris"]),
@@ -99,11 +103,11 @@ pw = int(sum(ibm.width(t) for t, _ in parts))
 px_ = (W - pw) // 2
 for t, col in parts:
     if col:
-        ibm.draw(head, px_, 104, t, rgb(col), shadow=(1, 1, rgb(c["base"])))
+        ibm.draw(head, px_, 112, t, rgb(col), shadow=(1, 1, rgb(c["base"])))
     px_ += int(ibm.width(t))
 narr = "The computer hums. Choose how to wake it."
 ibm.draw(
-    head, (W - int(ibm.width(narr))) // 2, 128, narr, rgb(c["rose"]),
+    head, (W - int(ibm.width(narr))) // 2, 136, narr, rgb(c["rose"]),
     shadow=(1, 1, rgb(c["base"])),
 )
 save(head, "header.png")

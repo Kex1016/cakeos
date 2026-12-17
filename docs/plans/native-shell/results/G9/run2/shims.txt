@@ -1,0 +1,47 @@
+## every SteamOS helper Steam called (stderr of the unit)
+     16 [hecate-steam] steamos-select-branch -c
+      6 [hecate-steam] steamos-select-branch -l
+      4 [hecate-steam] steamos-session-select plasma
+      2 [hecate-steam] jupiter-dock-updater --check: no Steam Deck firmware on this machine, nothing to update
+      2 [hecate-steam] jupiter-biosupdate check: no Steam Deck firmware on this machine, nothing to update
+## Steam's console log: helper and update lines
+[2026-12-09 23:23:27] [2026-12-09 23:23:27] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-09 23:23:27] [2026-12-09 23:23:27] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-09 23:23:29] [2026-12-09 23:23:29] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-09 23:23:29] [2026-12-09 23:23:29] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-09 23:23:31] [hecate-steam] steamos-select-branch -c
+[2026-12-09 23:23:40] /bin/sh: line 1: /usr/bin/steamos-polkit-helpers/jupiter-dock-updater: No such file or directory
+[2026-12-09 23:23:44] [hecate-steam] steamos-session-select plasma
+[2026-12-09 23:25:56] [2026-12-09 23:25:56] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-09 23:25:56] [2026-12-09 23:25:56] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-09 23:25:57] [2026-12-09 23:25:57] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-09 23:25:57] [2026-12-09 23:25:57] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-09 23:25:59] [hecate-steam] steamos-select-branch -c
+[2026-12-10 19:41:16] [2026-12-10 19:41:16] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:41:16] [2026-12-10 19:41:16] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:41:26] [2026-12-10 19:41:26] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:41:26] [2026-12-10 19:41:26] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:41:28] [2026-12-10 19:41:28] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:41:28] [2026-12-10 19:41:28] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:41:30] [hecate-steam] steamos-select-branch -c
+[2026-12-10 19:41:39] [hecate-steam] jupiter-dock-updater --check: no Steam Deck firmware on this machine, nothing to update
+[2026-12-10 19:42:06] [2026-12-10 19:42:06] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:06] [2026-12-10 19:42:06] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:10] [2026-12-10 19:42:10] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:10] [2026-12-10 19:42:10] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:11] [hecate-steam] steamos-select-branch -c
+[2026-12-10 19:42:18] [2026-12-10 19:42:18] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:18] [2026-12-10 19:42:18] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:22] [2026-12-10 19:42:22] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:22] [2026-12-10 19:42:22] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:23] [hecate-steam] steamos-select-branch -c
+[2026-12-10 19:42:32] [2026-12-10 19:42:32] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:32] [2026-12-10 19:42:32] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:35] [2026-12-10 19:42:35] Startup - Steam Client launched with: '~/.local/share/Steam/steamrt64/steam' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:35] [2026-12-10 19:42:35] Process started with command-line: '~/.local/share/Steam/steamrt64/steam' '-child-update-ui' '-child-update-ui-socket' '8' '-srt-logger-opened' '-gamepadui' '-steamos3' '-steampal' '-steamdeck'
+[2026-12-10 19:42:37] [hecate-steam] steamos-select-branch -c
+[2026-12-10 19:42:46] [hecate-steam] jupiter-dock-updater --check: no Steam Deck firmware on this machine, nothing to update
+[2026-12-10 19:44:37] [hecate-steam] jupiter-biosupdate check: no Steam Deck firmware on this machine, nothing to update
+[2026-12-10 19:49:15] [hecate-steam] steamos-select-branch -c
+[2026-12-10 19:49:15] [hecate-steam] steamos-select-branch -l
+[2026-12-10 19:49:19] [hecate-steam] jupiter-biosupdate check: no Steam Deck firmware on this machine, nothing to update

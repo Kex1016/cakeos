@@ -4,8 +4,19 @@
   config,
   ...
 }:
-
+let
+  theme = import ../../../theme { inherit pkgs; };
+in
 lib.mkIf (config.cakeos.desktop == "gnome") {
+  # The CakeOS lockup under GDM's user list (GDM draws it at its own size, so
+  # the 2x picture keeps it crisp). mkBefore: the first database wins, and
+  # GDM's own defaults come last.
+  programs.dconf.profiles.gdm.databases = lib.mkBefore [
+    {
+      settings."org/gnome/login-screen".logo = "${theme.logo}/share/cakeos/logo/lockup@2x.png";
+    }
+  ];
+
   services = {
     displayManager.gdm.enable = true;
     desktopManager.gnome.enable = true;
