@@ -1789,7 +1789,6 @@ What this plan adds (hecate `feat/wake-on-lan`):
 | --- | --- |
 | `Mod+T` = `shortcut trigger tailscaleToggle`: opens Settings on Ley's VPN page with the keys on the page, closes it when that page is on screen | `nix/shell-binds.nix`, `panels/settings/mod.rs`, `docs/keybinds.md` |
 | `s` on a machine's row: `ssh <MagicDNS name>` in `apps.terminal` (through `xdg-terminal-exec` when present). Refused on this machine's own row and on offline machines | `panels/settings/network.rs` (`Ley::ssh_target`) |
-| A wake button, only if David keeps it (§11.3) | |
 
 A personal `Mod+T` bind still wins over the shell's (`docs/keybinds.md`). Tests: the shortcut
 opens and closes the page; `ssh_target` picks the MagicDNS name and refuses self and offline.
@@ -1886,7 +1885,7 @@ every login, [F2]); NIC-wake detection ships off and is turned on once §12.1's 
   another profile while streaming), and the shell's pad activity (`notify_activity`) no longer
   wakes the monitors or ends a stream started in the dark.
 - The Mod+T popup is Ley's VPN page (§9).
-- Wake button in Ley: asked again on 2026-12-17 (11.1 said none); answer pending.
+- Wake button in Ley: asked again on 2026-12-17; David said no. Waking stays `ssh <server> wake-mainframe` from a terminal (11.1 stands).
 
 ## 12. Still to check
 
