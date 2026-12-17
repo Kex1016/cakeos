@@ -189,3 +189,10 @@ the same commit when it moves the plan.
 - hecate side: `programs.hecate.crossroads.enable` and `wayland.windowManager.hecate.shell.portalServices.enable`
   default to off in hecate (so another user of the flake changes nothing); CakeOS turns them on.
   Reliquary, Lens and Memento always run: they replace cliphist, the capture list and wf-recorder.
+
+## 2026-12-17
+
+- David (notes on Satchel and Scribe): Satchel opens text files in Scribe. Decision 14 stands for
+  the rest of the system (xdg-open and `$EDITOR` stay nvim); only Satchel prefers Scribe, and its
+  own "always open with" still wins. A plain start of Satchel from the launcher opens a new
+  window; a folder or file still opens as a tab of the running one. hecate PR #50.
