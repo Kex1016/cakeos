@@ -57,6 +57,12 @@ let
         undo = "${streamOutput}/bin/cakeos-stream-output remove";
     };
     steam = "/run/current-system/sw/bin/steam";
+    # hecate's gamescope Steam session (`hecate-steam`), opened on the stream's output at its size
+    # and rate; stopping it ends gamescope and the session's Steam. Guarded so a hecate lock
+    # without it falls back to desktop Steam's Big Picture.
+    session = config.programs.hecate.gaming.steamSession or { };
+    hecateSteam = session.enable or false;
+    hecateSteamBin = "${session.package}/bin/hecate-steam";
 in
 {
     options.cakeos.mainframe.stream = {
@@ -127,7 +133,19 @@ in
                     prep-cmd = [ addOutput ];
                 }
             ]
-            ++ lib.optional config.programs.steam.enable {
+            ++ lib.optional (config.programs.steam.enable && hecateSteam) {
+                name = "Steam";
+                image-path = "steam.png";
+                auto-detach = "true";
+                prep-cmd = [
+                    addOutput
+                    {
+                        do = "${hecateSteamBin} --output ${outputName}";
+                        undo = "${hecateSteamBin} --stop";
+                    }
+                ];
+            }
+            ++ lib.optional (config.programs.steam.enable && !hecateSteam) {
                 name = "Steam Big Picture";
                 image-path = "steam.png";
                 auto-detach = "true";
