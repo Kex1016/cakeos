@@ -196,3 +196,11 @@ the same commit when it moves the plan.
   the rest of the system (xdg-open and `$EDITOR` stay nvim); only Satchel prefers Scribe, and its
   own "always open with" still wins. A plain start of Satchel from the launcher opens a new
   window; a folder or file still opens as a tab of the running one. hecate PR #50.
+
+## 2026-12-20
+
+- A running capture keeps locked screens lit (David, X2 #4, asked again in X9): `Hold::Capture`
+  keeps holding `locked_screen_off` as built in S3 (`services/idle/holds.rs`), so a shared or
+  recorded screen shows the lock to its viewers instead of going black. That also means a
+  program holding a capture session the whole time it is open (OBS with a screen source) keeps
+  the monitors on behind the lock. No code change.
