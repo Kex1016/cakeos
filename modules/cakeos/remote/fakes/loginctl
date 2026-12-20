@@ -1,0 +1,10 @@
+#!/bin/sh
+# fake loginctl: show-session from fixtures, terminate-session only logs
+printf '%s\n' "loginctl $*" >> "$FAKE_DIR/calls.log"
+case "$1" in
+    show-session)
+        if [ -f "$FAKE_DIR/session-$2" ]; then cat "$FAKE_DIR/session-$2"; exit 0; fi
+        echo "Failed to get session '$2': No such session" >&2; exit 1 ;;
+    terminate-session) exit 0 ;;
+    *) echo "fake loginctl: unexpected call: $*" >&2; exit 1 ;;
+esac

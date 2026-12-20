@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Stub wakeonlan: logs its arguments, exits STUB_WOL_RC (default 0).
+echo "wakeonlan $*" >>"$STUB_DIR/calls"
+exit "${STUB_WOL_RC:-0}"

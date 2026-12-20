@@ -1,0 +1,9 @@
+#!/bin/sh
+# fake busctl: logind's ListSessions / ListInhibitors from fixtures
+printf '%s\n' "busctl $*" >> "$FAKE_DIR/calls.log"
+case "$*" in
+    *ListSessions*) f=sessions.json; d='{"type":"a(susso)","data":[[]]}' ;;
+    *ListInhibitors*) f=inhibitors.json; d='{"type":"a(ssssuu)","data":[[]]}' ;;
+    *) echo "fake busctl: unexpected call: $*" >&2; exit 1 ;;
+esac
+if [ -f "$FAKE_DIR/$f" ]; then cat "$FAKE_DIR/$f"; else printf '%s\n' "$d"; fi
