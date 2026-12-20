@@ -17,6 +17,15 @@ NixOS system profiles built from shared modules, plus a custom TUI installer tha
 ISO. There is no app to build/lint/test in the traditional sense — "correctness" here means "does
 the flake evaluate and build."
 
+## Portal services and native apps
+
+The portal backend (Crossroads), capture (Lens), recording (Memento), the file manager (Satchel)
+and the native apps (Scribe, Wisp, Ley, Scry) live in the hecate repo, not here. Their pages are in
+hecate's `docs/portal.md`, `docs/satchel.md` and `docs/apps.md`, with the shell side in `docs/shell.md`.
+The plan is `docs/plans/hecate-portal.md` in this repo. CakeOS wires them through `cakeos.hecate.portal.*`
+(task T2) and defaults nothing to them until David's trial says so. Wiring and eval checks are
+the only things this repo does for them.
+
 ## Commands
 
 ```bash
