@@ -77,6 +77,6 @@ Nothing starts until David approves the plan. P5 is back (2026-12-12: the Sunshi
 | H1 | 3 | David's Satchel trial | prepared 2026-12-14, waiting for David (build hecate `ef5be31` via `nix run`, XF runs in parallel) | | [h1/README.md](h1/README.md), [results/h1.md](results/h1.md) (his form) |
 | T1 | 4 | VM test | merged (feat/portal-services efd4d80 via hecate PR #46, 2026-12-15; #45 closed as merged with it; full-check CI failed one different step in each of two runs on timeouts, green on the re-run, issuedb `vm-portal-services-flaky-in-full-check` open); handed back (2026-12-14; `vm-portal-services` 31/31 steps pass in CI with KVM; budgets recorded under software rendering, most over, see results/T1.md; found: Crossroads wakes at idle (P2, low), recorder stop while starting (info)) | hecate `portal/vm-portal-services` @ 6d1b05b (off `feat/portal-services` ef5be31) | hecate draft PR #45 | [handbacks/T1.md](handbacks/T1.md) |
 | T2 | 4 | cakeos wiring | in progress (2026-12-15: options on by default, no default-app change) | | | |
-| T3 | 4 | Docs | not started | | | |
+| T3 | 4 | Docs | handed back (2026-12-20; hecate `docs/portal.md`, `satchel.md`, `apps.md`, shell section; cakeos CLAUDE.md; text only, not yet merged to main) | hecate `portal/docs` @ 2fe8e00, merged into `feat/portal-services` as b26d441; cakeos `portal/t3-docs` @ $CSHA | cakeos PR to main (see the PR list) | [handbacks/T3.md](handbacks/T3.md) |
 | T4 | any | Fix $EDITOR (nano on nushell) | merged | | b5c24b4 | [T4](handbacks/T4.md) |
 | X9 | 4 | Final review | not started | | | |
