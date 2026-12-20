@@ -3,8 +3,9 @@
 v3, 2026-12-02. David approved v2 and its ten proposed changes on 2026-12-02. v3 turns each part
 into an implementation spec: file paths, near-final code, state machines, tests, and the agent and
 effort level for every build task (§10). v1, with the full discussion history, is kept outside the
-repo. **Status (2026-12-17):** PRs 1 to 3 are built on `feat/wake-on-lan` (cakeos #16, hecate #15),
-reviewed, and brought up to date with main/master; PR 4 (Sunshine, §8b) is not built yet. §9's QML
+repo. **Status (2026-12-20):** PRs 1 to 3 are merged (cakeos #16, hecate #15). PR 4 (Sunshine, §8b)
+is built on cakeos `feat/sunshine-stream` (`modules/cakeos/stream.nix`); it evaluates and its
+helpers and Sunshine config build, and the §8d "after PR 4" checks wait for David's PC. §9's QML
 popup is replaced by the native shell's Ley VPN page (§9, §11.3). The rest of this paragraph is the
 v3 text. Code references are against `Kex1016/cakeos` main and
 `Kex1016/hecate` `62d5fcd` (2026-12-02).
@@ -1891,6 +1892,13 @@ every login, [F2]); NIC-wake detection ships off and is turned on once §12.1's 
   wakes), so `detectNicWake` stays off and `wake-mainframe` starts remote mode over SSH.
 - 2026-12-20: David read `wake-mainframe.sh` and `cakeos-remote.nu`, skipped the server-side tests
   and will report bugs as they come up. The branches merge after that.
+- 2026-12-20, PR 4 against the pinned Sunshine 2026.914 source: `capture = "wlr"` binds
+  wlr-screencopy (8e #1 settled, no export-dmabuf); `output_name` matches the xdg_output name
+  before an index, so it is `SUNSHINE` (8e #2 settled); Linux input is libvirtualhid, where
+  mouse, keyboard and Xbox pads are uinput but DualShock/DualSense/Switch pads are uhid (physical
+  to hecate), so `gamepad = "x360"` stays required. `adapter_name` is left unset (one GPU,
+  `cakeos.mainframe.stream.adapter` for two). Steam's app is added when `programs.steam` is on.
+  David asked for fast checks only (evaluate and build) on smaller parts.
 
 ## 12. Still to check
 

@@ -224,6 +224,16 @@ import everything unconditionally and let the install-time choice decide.
   wrappers append `/run/current-system/sw/bin` to PATH because NixOS units only get coreutils and
   systemd. Tests: `python3 -I -m unittest discover -s modules/cakeos/remote -p test_root.py` and
   `nu modules/cakeos/remote/test_remote.nu`
+- `modules/cakeos/stream.nix` — on-demand Sunshine for Moonlight (`cakeos.mainframe.stream.*`, on
+  by default with remote mode under hecate). `services.sunshine` with `autoStart = false`: only
+  `cakeos-remote start --stream` (or `wake-mainframe --stream`) starts it, every way out of remote
+  mode stops it, and no port opens on the LAN (tailscale0 is trusted). Each app's prep-cmd
+  `cakeos-stream-output add|remove` adds a hecate virtual output `SUNSHINE` at the client's size
+  and rate (`output_name` matches it by name); `cakeos-stream-active` (a capture in the last 90 s)
+  keeps the idle tick from sleeping. `gamepad = "x360"`: Sunshine's Linux input (libvirtualhid)
+  makes Xbox pads, mouse and keyboard uinput devices, but DualShock/DualSense/Switch pads uhid,
+  which hecate and the remote watcher count as physical input. Pair through
+  `ssh -L 47990:localhost:47990`, since the web UI only answers localhost
 - `modules/server/` — server-side Wake on LAN: `nixosModules.wake-mainframe`
   (`services.wake-mainframe`, writes `/etc/wake-mainframe.conf`) and `packages.wake-mainframe`
   (`wake-mainframe`: magic packet, wait for Tailscale, then `cakeos-remote start` over SSH; its

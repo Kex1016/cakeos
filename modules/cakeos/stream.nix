@@ -1,0 +1,150 @@
+{
+    lib,
+    config,
+    pkgs,
+    ...
+}:
+
+# On-demand Sunshine for the Mainframe PC (docs/plans/wake-on-lan.md §8b). Remote mode starts it
+# (`cakeos-remote start --stream`, `wake-mainframe --stream`) and every way out of remote mode
+# stops it. Each Moonlight app adds a hecate virtual output named SUNSHINE at the client's size
+# and rate before the stream and removes it afterwards, so the monitors stay dark and the windows
+# go back where they were. Facts checked against the pinned Sunshine (2026.914):
+# - `capture = "wlr"` binds wlr-screencopy (Sunshine still calls it WLR_EXPORT_DMABUF inside),
+#   which hecate has; `output_name` matches the xdg_output name first, then an index.
+# - prep-cmds run without a shell, with SUNSHINE_CLIENT_{WIDTH,HEIGHT,FPS} in the environment;
+#   a `do` that exits non-zero aborts the launch; undo runs on quit and when Sunshine stops.
+# - Linux input goes through libvirtualhid: mouse, keyboard and the Xbox pads are uinput
+#   (/sys/devices/virtual/input/, which hecate and the remote watcher treat as not physical);
+#   DualShock/DualSense/Switch pads are uhid and would count as physical input, so `x360`.
+let
+    mf = config.cakeos.mainframe;
+    cfg = mf.stream;
+    user = config.cakeos.primaryUser;
+    hecate = config.programs.hecate.package;
+    outputName = "SUNSHINE";
+
+    streamOutput = pkgs.writeShellApplication {
+        name = "cakeos-stream-output"; # Sunshine prep-cmd
+        runtimeInputs = [ hecate ];
+        text = ''
+            name=${outputName}
+            case "''${1:-}" in
+              add) exec hecate msg output-virtual add "$name" \
+                     "''${SUNSHINE_CLIENT_WIDTH:-1920}x''${SUNSHINE_CLIENT_HEIGHT:-1080}@''${SUNSHINE_CLIENT_FPS:-60}" ;;
+              remove) exec hecate msg output-virtual remove --if-exists "$name" ;;
+              *) echo "usage: cakeos-stream-output add|remove" >&2; exit 2 ;;
+            esac
+        '';
+    };
+
+    # Exit 0 while a Moonlight client streams: Sunshine only captures while one does, and hecate
+    # reports how long ago a virtual output was last captured. The idle tick calls it (§8b.4).
+    streamActive = pkgs.writeShellApplication {
+        name = "cakeos-stream-active";
+        runtimeInputs = [
+            hecate
+            pkgs.jq
+        ];
+        text = ''
+            hecate msg --json outputs 2>/dev/null | jq -e \
+              '[.[] | .virtual.captured_ms_ago? | select(. != null and . < ${toString (cfg.activeSeconds * 1000)})] | length > 0' >/dev/null
+        '';
+    };
+
+    addOutput = {
+        do = "${streamOutput}/bin/cakeos-stream-output add";
+        undo = "${streamOutput}/bin/cakeos-stream-output remove";
+    };
+    steam = "/run/current-system/sw/bin/steam";
+in
+{
+    options.cakeos.mainframe.stream = {
+        enable = lib.mkOption {
+            type = lib.types.bool;
+            default = mf.enable && mf.remote.enable && config.cakeos.desktop == "hecate";
+            defaultText = lib.literalExpression ''config.cakeos.mainframe.remote.enable && config.cakeos.desktop == "hecate"'';
+            description = ''
+                On-demand Sunshine for Moonlight, started by remote mode
+                (`cakeos-remote start --stream`) and reachable over Tailscale only. Needs hecate's
+                virtual outputs, so it is off on other desktops.
+            '';
+        };
+
+        adapter = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "/dev/dri/renderD128";
+            description = ''
+                The render node VAAPI encodes on (Sunshine's `adapter_name`). Null lets Sunshine
+                pick, which is right with one GPU. With two, use the one hecate renders on.
+            '';
+        };
+
+        activeSeconds = lib.mkOption {
+            type = lib.types.ints.positive;
+            default = 90;
+            description = ''
+                A virtual output captured within this many seconds counts as a Moonlight client
+                streaming, which keeps remote mode from putting the PC to sleep.
+            '';
+        };
+    };
+
+    config = lib.mkIf cfg.enable {
+        assertions = [
+            {
+                assertion = config.programs.hecate.enable;
+                message = "cakeos.mainframe.stream needs the hecate desktop (virtual outputs).";
+            }
+        ];
+
+        environment.systemPackages = [
+            streamOutput
+            streamActive
+        ];
+
+        services.sunshine = {
+            enable = true;
+            autoStart = false; # remote mode starts it (§8b.3)
+            openFirewall = false; # tailscale0 is trusted; nothing opens on the LAN
+            capSysAdmin = false; # only KMS capture needs it, and KMS can't see a virtual output
+            settings = {
+                sunshine_name = config.networking.hostName;
+                capture = "wlr";
+                encoder = "vaapi";
+                output_name = outputName;
+                address_family = "both"; # MagicDNS may hand Moonlight the fd7a: address
+                origin_web_ui_allowed = "pc"; # pair through `ssh -L 47990:localhost:47990`
+                gamepad = "x360"; # uinput, not uhid (see the top of this file)
+            }
+            // lib.optionalAttrs (cfg.adapter != null) { adapter_name = cfg.adapter; };
+            applications.apps = [
+                {
+                    name = "Desktop";
+                    image-path = "desktop.png";
+                    auto-detach = "true";
+                    prep-cmd = [ addOutput ];
+                }
+            ]
+            ++ lib.optional config.programs.steam.enable {
+                name = "Steam Big Picture";
+                image-path = "steam.png";
+                auto-detach = "true";
+                prep-cmd = [
+                    addOutput
+                    {
+                        do = "";
+                        undo = "${steam} steam://close/bigpicture";
+                    }
+                ];
+                # Steam is usually running already, so open Big Picture through its URL;
+                # undo closes it and leaves Steam running.
+                detached = [ "${pkgs.util-linux}/bin/setsid ${steam} steam://open/bigpicture" ];
+            };
+        };
+
+        # Every user manager gets the unit, the greeter's included; only the primary user streams.
+        systemd.user.services.sunshine.unitConfig.ConditionUser = user;
+    };
+}

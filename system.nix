@@ -5,6 +5,7 @@
     ./modules/cakeos/substituters.nix
     ./modules/cakeos/mainframe.nix
     ./modules/cakeos/mainframe-remote.nix
+    ./modules/cakeos/stream.nix
     ./modules/cakeos/affinity.nix
   ];
 
