@@ -24,16 +24,46 @@ let
     hecate = config.programs.hecate.package;
     outputName = "SUNSHINE";
 
+    # Every run logs to the journal (`journalctl --user -t cakeos-stream-output`): Sunshine
+    # throws a prep-cmd's own output away and only logs its exit code.
     streamOutput = pkgs.writeShellApplication {
         name = "cakeos-stream-output"; # Sunshine prep-cmd
-        runtimeInputs = [ hecate ];
+        runtimeInputs = [
+            hecate
+            pkgs.systemd
+        ];
         text = ''
             name=${outputName}
+            log() { echo "$1" | systemd-cat -t cakeos-stream-output -p "''${2:-info}" 2>/dev/null || echo "$1" >&2; }
+            # A whole number above 0, else the fallback.
+            num() { case "$1" in "" | *[!0-9]* | 0*) echo "$2" ;; *) echo "$1" ;; esac; }
             case "''${1:-}" in
-              add) exec hecate msg output-virtual add "$name" \
-                     "''${SUNSHINE_CLIENT_WIDTH:-1920}x''${SUNSHINE_CLIENT_HEIGHT:-1080}@''${SUNSHINE_CLIENT_FPS:-60}" ;;
-              remove) exec hecate msg output-virtual remove --if-exists "$name" ;;
-              *) echo "usage: cakeos-stream-output add|remove" >&2; exit 2 ;;
+              add)
+                w=$(num "''${SUNSHINE_CLIENT_WIDTH:-}" 1920)
+                h=$(num "''${SUNSHINE_CLIENT_HEIGHT:-}" 1080)
+                fps=$(num "''${SUNSHINE_CLIENT_FPS:-}" 60)
+                # A client that sends millihertz (59940) instead of hertz.
+                if [ "$fps" -gt 1000 ]; then fps=$(( (fps + 500) / 1000 )); fi
+                if [ "$fps" -gt 480 ]; then fps=60; fi
+                log "client ''${SUNSHINE_CLIENT_NAME:-?} asked for ''${SUNSHINE_CLIENT_WIDTH:-?}x''${SUNSHINE_CLIENT_HEIGHT:-?}@''${SUNSHINE_CLIENT_FPS:-?}; adding $name at ''${w}x''${h}@$fps"
+                if out=$(hecate msg output-virtual add "$name" "''${w}x''${h}@$fps" 2>&1); then
+                  log "added: $out"
+                else
+                  rc=$?
+                  log "hecate refused (exit $rc): $out" err
+                  exit "$rc"
+                fi
+                ;;
+              remove)
+                if out=$(hecate msg output-virtual remove --if-exists "$name" 2>&1); then
+                  log "removed $name"
+                else
+                  rc=$?
+                  log "remove failed (exit $rc): $out" err
+                  exit "$rc"
+                fi
+                ;;
+              *) echo "usage: cakeos-stream-output add|remove" >&2; exit 64 ;;
             esac
         '';
     };
