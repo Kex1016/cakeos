@@ -1886,6 +1886,11 @@ every login, [F2]); NIC-wake detection ships off and is turned on once §12.1's 
   wakes the monitors or ends a stream started in the dark.
 - The Mod+T popup is Ley's VPN page (§9).
 - Wake button in Ley: asked again on 2026-12-17; David said no. Waking stays `ssh <server> wake-mainframe` from a terminal (11.1 stands).
+- PC test pass (2026-12-17): the test system ran, WoL is armed on enp9s0 and a WoL wake from S3
+  worked, but the board counts no wake source (every wakeup counter stayed 0 on keyboard and WoL
+  wakes), so `detectNicWake` stays off and `wake-mainframe` starts remote mode over SSH.
+- 2026-12-20: David read `wake-mainframe.sh` and `cakeos-remote.nu`, skipped the server-side tests
+  and will report bugs as they come up. The branches merge after that.
 
 ## 12. Still to check
 
