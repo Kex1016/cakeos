@@ -292,6 +292,10 @@ in
     # Partition Manager (Disks); its helper needs this service and polkit rules.
     programs.partition-manager.enable = true;
 
+    # Skanpage finds scanners through SANE. Its udev rules give whoever is logged in at the
+    # machine access to the device, so no group is needed.
+    hardware.sane.enable = true;
+
     home-manager.sharedModules = [
       # The MIME defaults that point at the apps above.
       ./mime.nix
