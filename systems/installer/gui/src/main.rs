@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 use haiiro_iced::iced::keyboard::{Key, key::Named};
 use haiiro_iced::iced::widget::{Id, operation};
 use haiiro_iced::iced::{self, Size, Subscription, Task, event, window};
-use haiiro_iced::{app, focus, theme};
+use haiiro_iced::{app, theme};
 
 use backend::Paths;
 use model::{Answers, Install, Machine, Phase, STEPS, Step, Wifi};
@@ -47,7 +47,6 @@ pub struct App {
 
 #[derive(Debug, Clone)]
 pub enum Message {
-    Focus(focus::Step),
     Resized(Size),
     Tick(Instant),
     Spin,
@@ -216,7 +215,6 @@ impl App {
     fn update(&mut self, message: Message) -> Task<Message> {
         let a = &mut self.answers;
         match message {
-            Message::Focus(step) => return focus::apply(step),
             Message::Resized(size) => {
                 self.size = size;
                 self.sky.resize(size.width, size.height, self.still);
@@ -434,18 +432,15 @@ impl App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        let mut subs = vec![
-            focus::listen().map(Message::Focus),
-            event::listen_with(|event, status, _| match event {
-                iced::Event::Window(window::Event::Opened { size, .. })
-                | iced::Event::Window(window::Event::Resized(size)) => Some(Message::Resized(size)),
-                iced::Event::Keyboard(iced::keyboard::Event::KeyPressed {
-                    key: Key::Named(n @ (Named::PageUp | Named::PageDown)),
-                    ..
-                }) if status == event::Status::Ignored => Some(Message::Key(n)),
-                _ => None,
-            }),
-        ];
+        let mut subs = vec![event::listen_with(|event, status, _| match event {
+            iced::Event::Window(window::Event::Opened { size, .. })
+            | iced::Event::Window(window::Event::Resized(size)) => Some(Message::Resized(size)),
+            iced::Event::Keyboard(iced::keyboard::Event::KeyPressed {
+                key: Key::Named(n @ (Named::PageUp | Named::PageDown)),
+                ..
+            }) if status == event::Status::Ignored => Some(Message::Key(n)),
+            _ => None,
+        })];
         if !self.still {
             // nixos-install wants the CPU more than the background does, and without a GPU
             // every frame is drawn on the CPU too
@@ -484,8 +479,8 @@ fn use_software_without_a_gpu() {
     if std::env::var_os("ICED_BACKEND").is_some() {
         return;
     }
-    let probe = std::env::current_exe()
-        .and_then(|exe| std::process::Command::new(exe).arg("--probe-gpu").status());
+    let probe =
+        std::env::current_exe().and_then(|exe| std::process::Command::new(exe).arg("--probe-gpu").status());
     if probe.is_ok_and(|s| s.code() == Some(CPU_ONLY)) {
         eprintln!("no GPU: drawing in software");
         // SAFETY: called first thing in main, before any other thread exists.

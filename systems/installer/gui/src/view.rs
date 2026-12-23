@@ -245,14 +245,15 @@ impl App {
             content = content.push(self.nav());
         }
 
-        stack![
-            self.sky.view(),
-            veil(false).width(Length::Fill).height(Length::Fill),
-            content,
-        ]
-        .width(Length::Fill)
-        .height(Length::Fill)
-        .into()
+        haiiro_iced::focus::walk(
+            stack![
+                self.sky.view(),
+                veil(false).width(Length::Fill).height(Length::Fill),
+                content,
+            ]
+            .width(Length::Fill)
+            .height(Length::Fill),
+        )
     }
 
     /// back, where you are, next
