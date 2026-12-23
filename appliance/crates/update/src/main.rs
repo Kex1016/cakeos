@@ -4,7 +4,7 @@
 //! cakeos-attic-update check [--notify] [--force] [--json]
 //! cakeos-attic-update status [--json]
 //! cakeos-attic-update test-discord [--url URL]     (URL, or the one in secrets.env)
-//! cakeos-attic-update apply [--mode auto|switch|boot] [--yes]
+//! cakeos-attic-update apply [--mode auto|switch|boot] [--yes] [--allow-downgrade]
 //! cakeos-attic-update rollback [--mode auto|switch|boot] [--yes]
 //! ```
 //!
@@ -78,6 +78,9 @@ struct Act {
     /// Apply only if the waiting update is this store path (ctl passes the path it checked)
     #[arg(long)]
     store_path: Option<String>,
+    /// Apply even if the update is older than the running system
+    #[arg(long)]
+    allow_downgrade: bool,
 }
 
 #[derive(Subcommand)]
@@ -262,7 +265,13 @@ fn real_main() -> Result<ExitCode> {
                 println!("cancelled");
                 return Ok(ExitCode::from(2));
             }
-            let result = apply::apply(&Real, &m, act.store_path.as_deref(), act.mode.into());
+            let result = apply::apply(
+                &Real,
+                &m,
+                act.store_path.as_deref(),
+                act.mode.into(),
+                act.allow_downgrade,
+            );
             finish(&http, &cli, &state_path, Some(&m), result, "apply")
         }
         Cmd::Rollback(act) => {

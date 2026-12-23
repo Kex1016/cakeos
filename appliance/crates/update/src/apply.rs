@@ -37,6 +37,8 @@ pub enum Mode {
 pub trait System {
     /// Run `program args…`; Ok(stdout) on exit status 0, else the failure text.
     fn run(&self, program: &str, args: &[&str]) -> std::result::Result<String, String>;
+    /// A small text file, or `None` when it cannot be read.
+    fn read(&self, path: &str) -> Option<String>;
     /// `readlink -f`, or `None` when it does not exist.
     fn canonical(&self, path: &str) -> Option<String>;
 }
@@ -64,6 +66,10 @@ impl System for Real {
         }
     }
 
+    fn read(&self, path: &str) -> Option<String> {
+        std::fs::read_to_string(path).ok()
+    }
+
     fn canonical(&self, path: &str) -> Option<String> {
         std::fs::canonicalize(path)
             .ok()
@@ -84,6 +90,17 @@ pub struct Report {
 
 /// Present in every appliance system (`environment.etc."cakeos-attic-appliance"`).
 pub const APPLIANCE_MARKER: &str = "etc/cakeos-attic-appliance";
+
+/// The release and nixpkgs date in a system's `nixos-version` file
+/// (`26.05.20261216.23bf328`). Both are part of the signed closure, unlike the manifest.
+fn nixpkgs_age(sys: &dyn System, system: &str) -> Option<(u32, u32, u32)> {
+    let text = sys.read(&format!("{system}/nixos-version"))?;
+    let mut parts = text.trim().split('.');
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next()?.parse().ok()?;
+    let date = parts.next()?;
+    (date.len() == 8).then_some((major, minor, date.parse().ok()?))
+}
 
 /// The booted kernel differs from the one in `new`.
 pub fn kernel_differs(sys: &dyn System, new: &str) -> bool {
@@ -145,10 +162,17 @@ fn undo(sys: &dyn System, previous: Option<&str>, e: String) -> Error {
     Error::Apply(msg)
 }
 
-/// Apply `m`, which must be `expected` (the store path the caller checked). On failure
-/// before the new system runs, the profile and the boot entry go back to the previous
+/// Apply `m`, which must be `expected` (the store path the caller checked). A system built
+/// from an older nixpkgs than the running one is refused unless `allow_older`, so a replayed
+/// old manifest cannot downgrade the appliance. On failure before the new system runs, the profile and the boot entry go back to the previous
 /// system so the next boot does not land in a half-applied one.
-pub fn apply(sys: &dyn System, m: &Manifest, expected: Option<&str>, mode: Mode) -> Result<Report> {
+pub fn apply(
+    sys: &dyn System,
+    m: &Manifest,
+    expected: Option<&str>,
+    mode: Mode,
+    allow_older: bool,
+) -> Result<Report> {
     m.validate()?;
     let path = m.store_path.as_str();
     if let Some(want) = expected
@@ -178,6 +202,17 @@ pub fn apply(sys: &dyn System, m: &Manifest, expected: Option<&str>, mode: Mode)
     {
         return Err(Error::Apply(format!(
             "{path} is not a CakeOS Attic appliance system"
+        )));
+    }
+
+    if !allow_older
+        && let (Some(new), Some(running)) =
+            (nixpkgs_age(sys, path), nixpkgs_age(sys, CURRENT_SYSTEM))
+        && new < running
+    {
+        return Err(Error::Apply(format!(
+            "{path} is older than the running system; to install it anyway, run \
+             `cakeos-attic-update apply --allow-downgrade`"
         )));
     }
 
@@ -345,6 +380,7 @@ mod tests {
         fail: RefCell<Option<&'static str>>,
         /// What the profile points to after `nix-env --rollback`.
         rollback_to: RefCell<Option<String>>,
+        files: RefCell<HashMap<String, String>>,
         /// `switch-to-configuration switch` makes the system current even when it fails.
         switches_anyway: RefCell<bool>,
     }
@@ -398,6 +434,9 @@ mod tests {
             }
             Ok(String::new())
         }
+        fn read(&self, path: &str) -> Option<String> {
+            self.files.borrow().get(path).cloned()
+        }
         fn canonical(&self, path: &str) -> Option<String> {
             self.links.borrow().get(path).cloned()
         }
@@ -406,7 +445,7 @@ mod tests {
     #[test]
     fn apply_switches_in_the_right_order() {
         let s = FakeSys::new();
-        let r = apply(&s, &sample(PATH_B), None, Mode::Auto).unwrap();
+        let r = apply(&s, &sample(PATH_B), None, Mode::Auto, false).unwrap();
         assert_eq!(
             r,
             Report {
@@ -427,7 +466,7 @@ mod tests {
     fn kernel_change_uses_boot_and_leaves_the_reboot_to_the_person() {
         let s = FakeSys::new();
         s.link(&format!("{PATH_B}/kernel"), "/nix/store/other-kernel");
-        let r = apply(&s, &sample(PATH_B), None, Mode::Auto).unwrap();
+        let r = apply(&s, &sample(PATH_B), None, Mode::Auto, false).unwrap();
         assert!(r.reboot_pending);
         assert!(
             s.calls()
@@ -438,7 +477,7 @@ mod tests {
         // Switching anyway is possible when asked; the reboot is still pending.
         let s = FakeSys::new();
         s.link(&format!("{PATH_B}/kernel"), "/nix/store/other-kernel");
-        let r = apply(&s, &sample(PATH_B), None, Mode::Switch).unwrap();
+        let r = apply(&s, &sample(PATH_B), None, Mode::Switch, false).unwrap();
         assert!(
             s.calls()
                 .last()
@@ -454,7 +493,7 @@ mod tests {
     #[test]
     fn at_next_reboot_only_boots() {
         let s = FakeSys::new();
-        let r = apply(&s, &sample(PATH_B), None, Mode::Boot).unwrap();
+        let r = apply(&s, &sample(PATH_B), None, Mode::Boot, false).unwrap();
         assert!(r.reboot_pending);
         assert!(
             s.calls()
@@ -468,20 +507,46 @@ mod tests {
     fn refuses_what_it_should() {
         let s = FakeSys::new();
         // Already running.
-        assert!(apply(&s, &sample(PATH_A), None, Mode::Auto).is_err());
+        assert!(apply(&s, &sample(PATH_A), None, Mode::Auto, false).is_err());
         assert!(s.calls().is_empty());
         // A manifest that does not validate never reaches a command.
         let mut m = sample(PATH_B);
         m.store_path = "/nix/store/x; reboot".into();
-        assert!(apply(&s, &m, None, Mode::Auto).is_err());
+        assert!(apply(&s, &m, None, Mode::Auto, false).is_err());
         assert!(s.calls().is_empty());
+    }
+
+    #[test]
+    fn refuses_an_older_system_unless_asked() {
+        let s = FakeSys::new();
+        let version = |system: &str, v: &str| {
+            s.files
+                .borrow_mut()
+                .insert(format!("{system}/nixos-version"), v.into());
+        };
+        version(CURRENT_SYSTEM, "26.05.20261216.23bf328\n");
+        version(PATH_B, "26.05.20261101.0000000");
+        let e = apply(&s, &sample(PATH_B), None, Mode::Auto, false).unwrap_err();
+        assert!(e.to_string().contains("older"), "{e}");
+        assert!(!s.calls().iter().any(|c| c.starts_with("nix-env")));
+        assert!(apply(&s, &sample(PATH_B), None, Mode::Auto, true).is_ok());
+
+        // The same nixpkgs date (a commit that leaves the lock alone) is not a downgrade.
+        let s = FakeSys::new();
+        for system in [CURRENT_SYSTEM, PATH_B] {
+            s.files.borrow_mut().insert(
+                format!("{system}/nixos-version"),
+                "26.05.20261216.23bf328".into(),
+            );
+        }
+        assert!(apply(&s, &sample(PATH_B), None, Mode::Auto, false).is_ok());
     }
 
     #[test]
     fn failed_fetch_changes_nothing() {
         let s = FakeSys::new();
         *s.fail.borrow_mut() = Some("--realise");
-        let e = apply(&s, &sample(PATH_B), None, Mode::Auto)
+        let e = apply(&s, &sample(PATH_B), None, Mode::Auto, false)
             .unwrap_err()
             .to_string();
         assert!(e.contains("could not fetch"), "{e}");
@@ -493,7 +558,7 @@ mod tests {
         let s = FakeSys::new();
         *s.fail.borrow_mut() = Some("switch-to-configuration switch");
         *s.rollback_to.borrow_mut() = Some(PATH_A.into());
-        let e = apply(&s, &sample(PATH_B), None, Mode::Auto)
+        let e = apply(&s, &sample(PATH_B), None, Mode::Auto, false)
             .unwrap_err()
             .to_string();
         assert!(e.contains("put back"), "{e}");
@@ -513,7 +578,7 @@ mod tests {
         let s = FakeSys::new();
         *s.fail.borrow_mut() = Some("switch-to-configuration switch");
         *s.switches_anyway.borrow_mut() = true;
-        let r = apply(&s, &sample(PATH_B), None, Mode::Auto).unwrap();
+        let r = apply(&s, &sample(PATH_B), None, Mode::Auto, false).unwrap();
         assert_eq!(r.store_path, PATH_B);
         assert!(r.warning.is_some());
         assert_eq!(s.canonical(PROFILE).as_deref(), Some(PATH_B));
@@ -523,13 +588,13 @@ mod tests {
     #[test]
     fn refuses_a_path_other_than_the_checked_one_or_a_non_appliance() {
         let s = FakeSys::new();
-        let e = apply(&s, &sample(PATH_B), Some(PATH_A), Mode::Auto).unwrap_err();
+        let e = apply(&s, &sample(PATH_B), Some(PATH_A), Mode::Auto, false).unwrap_err();
         assert!(e.to_string().contains("changed since"), "{e}");
         assert!(s.calls().is_empty());
         s.links
             .borrow_mut()
             .remove(&format!("{PATH_B}/{APPLIANCE_MARKER}"));
-        let e = apply(&s, &sample(PATH_B), Some(PATH_B), Mode::Auto).unwrap_err();
+        let e = apply(&s, &sample(PATH_B), Some(PATH_B), Mode::Auto, false).unwrap_err();
         assert!(e.to_string().contains("not a CakeOS Attic"), "{e}");
         assert!(!s.calls().iter().any(|c| c.contains("nix-env")));
     }
