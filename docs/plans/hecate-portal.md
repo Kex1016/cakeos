@@ -284,8 +284,9 @@ the rules they follow, gathered in one place; S3 builds what is missing and test
   person wait for unlock (their dialogs open after it) or time out;
 - Game Mode doesn't change any of this.
 
-**Order on suspend from idle**: lock → wait for the compositor to confirm the lock (≤ 3 s, today)
-→ release the delay inhibitor → sleep. On wake the lock is already up, so no frame of the desktop
+**Order on suspend from idle**: lock → wait for the compositor to confirm the lock (`LOCK_WAIT`,
+5 s, in hecate's `panels/lock/sleep.rs`; no confirmation, no sleep) → release the delay inhibitor
+(held at most `RELEASE_AFTER`, 3 s, when logind starts the sleep itself) → sleep. On wake the lock is already up, so no frame of the desktop
 shows.
 
 ### 4. Clipboard history: Reliquary
@@ -1173,50 +1174,50 @@ Answered 2026-12-12 (each answer is in `decisions.md` and in the parts above).
 
 ## Checklist
 
-- [ ] David approves the plan
-- [ ] P0 capture spike
-- [ ] F0 Satchel spike
+- [x] David approves the plan
+- [x] P0 capture spike
+- [x] F0 Satchel spike
 - [x] D0 design boards (approved 2026-12-12)
-- [ ] H0 David's PC script
-- [ ] V0 libmpv-in-iced spike
+- [x] H0 David's PC script
+- [x] V0 libmpv-in-iced spike
 - [x] X0 Wave 0 review, DnD route and boards decided
-- [ ] P1a compositor capture work
-- [ ] P1b compositor binds, activity, output state
-- [ ] P1c output mirroring
-- [ ] C1 Lens library
-- [ ] P2 Crossroads skeleton + simple interfaces
-- [ ] F1a Satchel engine
-- [ ] F1b Satchel model
-- [ ] F1c Satchel archive explorer
-- [ ] S1 clipboard and udisks services
-- [ ] V1 hecate-preview + hecate-mpv
-- [ ] M1 hecate-sysinfo + monitor helper
-- [ ] W1 Ley services
-- [ ] X1 Wave 1 review
-- [ ] P3 ScreenCast + Screenshot
-- [ ] P4 GlobalShortcuts, Background, Wallpaper
-- [ ] E1 Scribe widget
-- [ ] V2 Scry widget
-- [ ] F2a Satchel browser
-- [ ] S2 clipboard panel and drives UI
-- [ ] S3 idle and lock rules
-- [ ] X2 Wave 2 review
-- [ ] F2b Satchel integration and finish
-- [ ] F3 FileChooser portal
-- [ ] C2 Memento
-- [ ] C3 Lens panel
-- [ ] S4 Orrery
-- [ ] P5 RemoteDesktop + InputCapture
-- [ ] E2 Scribe app
-- [ ] M2 Wisp app
-- [ ] W2 Ley pages + pad keyboard
-- [ ] V3 Scry app
-- [ ] X3 Wave 3 review
-- [ ] X4 apps review
-- [ ] XF Dolphin-replacement review
-- [ ] H1 David's Satchel trial
-- [ ] T1 VM test
-- [ ] T2 cakeos wiring
-- [ ] T3 docs
-- [ ] T4 fix $EDITOR (any time)
-- [ ] X9 final review
+- [x] P1a compositor capture work
+- [x] P1b compositor binds, activity, output state
+- [x] P1c output mirroring
+- [x] C1 Lens library
+- [x] P2 Crossroads skeleton + simple interfaces
+- [x] F1a Satchel engine
+- [x] F1b Satchel model
+- [x] F1c Satchel archive explorer
+- [x] S1 clipboard and udisks services
+- [x] V1 hecate-preview + hecate-mpv
+- [x] M1 hecate-sysinfo + monitor helper
+- [x] W1 Ley services
+- [x] X1 Wave 1 review
+- [x] P3 ScreenCast + Screenshot
+- [x] P4 GlobalShortcuts, Background, Wallpaper
+- [x] E1 Scribe widget
+- [x] V2 Scry widget
+- [x] F2a Satchel browser
+- [x] S2 clipboard panel and drives UI
+- [x] S3 idle and lock rules
+- [x] X2 Wave 2 review
+- [x] F2b Satchel integration and finish
+- [x] F3 FileChooser portal
+- [x] C2 Memento
+- [x] C3 Lens panel
+- [x] S4 Orrery
+- [x] P5 RemoteDesktop + InputCapture
+- [x] E2 Scribe app
+- [x] M2 Wisp app
+- [x] W2 Ley pages + pad keyboard
+- [x] V3 Scry app
+- [x] X3 Wave 3 review
+- [x] X4 apps review
+- [x] XF Dolphin-replacement review
+- [ ] H1 David's Satchel trial (gates only `cakeos.hecate.portal.defaults.enable`, not the merge: 2026-12-15)
+- [x] T1 VM test
+- [x] T2 cakeos wiring
+- [ ] T3 docs (open in PR #26)
+- [x] T4 fix $EDITOR (any time)
+- [x] X9 final review

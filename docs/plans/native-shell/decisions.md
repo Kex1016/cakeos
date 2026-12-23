@@ -64,3 +64,22 @@ the same commit when it moves the plan.
 - **Night light, Game Mode motion (2026-12-11, N18 #3; made by the fix thread as the least surprising choice, for David to confirm or reverse)**: night light works as the QML shell had it on hecate: `wlsunset` (hecate counts as niri-like, by `HECATE_SOCKET`), and `light.night.automatic` with `from`/`to` keeps its schedule (checked every minute; flipping the toggle by hand wins until the next `from` or `to`). The dim (gamma) slider does nothing on hecate, as in QML. Game Mode turns transitions into cuts again, like reduced motion (N9's other "stays in QML" item). Not ported, still to decide: cava in the media panel (N9). Both settled in the next entry.
 - **Game Mode motion confirmed, cava ported (2026-12-11)**: David confirmed Game Mode turning transitions into cuts (the entry above), and asked for the cava visualiser to be ported rather than dropped. Task N9b ports it to the media panel and the bar's media hover (where QML drew it), with the haiiro Spark in iris. cava runs only while one of those is open on a playing player, and not with reduced motion or in Game Mode (the bars are motion, and a game wants the CPU). Its sleep timer stops output after a second of silence, and repeated frames aren't sent. It runs at 30 fps, not QML's 60.
 - **Merge to master/main (2026-12-11)**: David approved merging the native shell into hecate `master`, hecate-greetd `main` and cakeos `main` (this plan included), then the held branding PRs (cakeos #21 #22, hecate #34 #35 #36, hecate-greetd #6). The central branches were fast-forwarded, so the locked revisions (hecate `5554b59`, hecate-greetd `df39924`) are the merged heads.
+
+## 2026-12-23: deviations recorded after the fact (N18 #8)
+
+These are changes the tasks made that no entry above records. They are what shipped on
+2026-12-11. None of them is a new decision by David; any of them can be reopened.
+
+- N3 uses `iced_exwlshell` instead of `iced_layershell` and `iced_sessionlock`, so the lock runs
+  in the shell's process (the separate binary of R0 #5 was dropped).
+- N1's bar is not met on two lines: idle redraws (N16: 19 frames in 30 s with the default
+  widgets, the bar was 0) and memory (249 to 278 MB, the bar was 150 MB).
+- N0 has no real-GPU numbers; `run-on-pc.sh` was not ported (N16).
+- N7's share picker shows grim stills, not screencopy frames.
+- G1 never lights the 360 ring LED (no udev rule).
+- G5: entering pad mode always opens the home, and the home has no toggles, now playing or
+  controllers.
+- G6 has no pad window picker; `windows` opens hecate's overview.
+- G7: "record a clip" is start and stop of a recording.
+- The square menu keeps its own runner (`TODO(G7)` in `square/mod.rs`).
+- The narrow fullscreen fallback (R0 #10) was never put to David.
