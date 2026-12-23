@@ -292,6 +292,10 @@ in
     # Partition Manager (Disks); its helper needs this service and polkit rules.
     programs.partition-manager.enable = true;
 
+    # Skanpage finds scanners through SANE. Its udev rules give whoever is logged in at the
+    # machine access to the device, so no group is needed.
+    hardware.sane.enable = true;
+
     home-manager.sharedModules = [
       # The MIME defaults that point at the apps above.
       ./mime.nix
@@ -299,6 +303,20 @@ in
         { osConfig, ... }:
         lib.mkIf (osConfig.cakeos.desktop == "hecate") {
           xdg.desktopEntries = terminalApps;
+
+          # Blueman's applet stays off here (services.blueman is on for every desktop):
+          # the shell has its own tray and pairing prompts, and two pairing agents would
+          # fight over them. blueman-manager still opens from the launcher.
+          xdg.configFile."autostart/blueman.desktop" = {
+            # over a file Plasma's autostart settings may have left there
+            force = true;
+            text = ''
+              [Desktop Entry]
+              Type=Application
+              Name=Blueman Applet
+              Hidden=true
+            '';
+          };
         }
       )
     ];
