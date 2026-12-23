@@ -65,7 +65,7 @@ they're in, please:
   in** (a USB stick from someone else, a borrowed disk). A trash folder planted on such a drive can
   make Satchel delete your own files (X4 #11). Deleting into the trash is fine.
 - **If your yazi keymap replaces whole sections** (for example you copied yazi 26's own preset to
-  `~/.config/yazi/keymap.toml`) and j/k stop moving, set this in `~/.config/hecate/hecate-satchel.toml`:
+  `~/.config/yazi/keymap.toml`) and j/k stop moving, set this in `~/.config/hecate-satchel/hecate-satchel.toml`:
 
   ```
   [keys]
@@ -97,8 +97,8 @@ you've touched each of these at least once:
 9. **Drives** (after XF): plug a USB stick, `g u`, mount, copy a file, eject with `E`.
 10. **Servers** (after XF): `g n` with an SSH or SMB address you use.
 11. **Terminal here** (`T`), copy path (`c` chords), the zoxide jump (`z`) if you use it.
-12. **Settings and keys**: change something in `~/.config/hecate/hecate-satchel.toml`; if you know
-    yazi, try your own keys in `~/.config/hecate/keymap.toml`.
+12. **Settings and keys**: change something in `~/.config/hecate-satchel/hecate-satchel.toml`; if you know
+    yazi, try your own keys in `~/.config/hecate-satchel/keymap.toml`.
 
 ## Keep notes as you go
 
