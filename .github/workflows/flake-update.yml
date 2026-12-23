@@ -285,6 +285,8 @@ jobs:
 
       # A convenience for release.yml, never a gate: a failed push leaves a warning.
       - name: Push to the cache
+        continue-on-error: true
+        timeout-minutes: 30
         env:
           ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
         run: |
