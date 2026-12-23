@@ -307,12 +307,16 @@ in
           # Blueman's applet stays off here (services.blueman is on for every desktop):
           # the shell has its own tray and pairing prompts, and two pairing agents would
           # fight over them. blueman-manager still opens from the launcher.
-          xdg.configFile."autostart/blueman.desktop".text = ''
-            [Desktop Entry]
-            Type=Application
-            Name=Blueman Applet
-            Hidden=true
-          '';
+          xdg.configFile."autostart/blueman.desktop" = {
+            # over a file Plasma's autostart settings may have left there
+            force = true;
+            text = ''
+              [Desktop Entry]
+              Type=Application
+              Name=Blueman Applet
+              Hidden=true
+            '';
+          };
         }
       )
     ];
