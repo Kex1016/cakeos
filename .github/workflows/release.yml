@@ -95,6 +95,8 @@ jobs:
             access-tokens = github.com=${{ secrets.FLAKE_INPUTS_TOKEN || github.token }}
             extra-substituters = ${{ steps.subs.outputs.subs }}
             extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       - name: Magic Nix Cache
         uses: DeterminateSystems/magic-nix-cache-action@v13
