@@ -41,8 +41,6 @@
     ".local/share/color-schemes"
     ".config/dolphinrc"
     ".local/share/dolphin"
-    ".config/kdeconnect"
-    ".local/share/kdeconnect"
     ".config/kiorc"
     ".config/kservicemenurc"
     ".config/kfontinstrc"
@@ -53,7 +51,8 @@
     ".config/gtk-4.0/gtk.css"
     ".config/Kvantum/kvantum.kvconfig"
     # Not here on purpose: .local/share/user-places.xbel. hecate's Qt apps use
-    # the KDE file dialog too, so those places are shared.
+    # the KDE file dialog too, so those places are shared. The same goes for
+    # KDE Connect's pairings.
   ];
 
   # Home Manager's gtk module mirrors the GTK theme into dconf.

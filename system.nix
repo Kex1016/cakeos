@@ -7,6 +7,7 @@
     ./modules/cakeos/mainframe-remote.nix
     ./modules/cakeos/stream.nix
     ./modules/cakeos/affinity.nix
+    ./modules/cakeos/input-method.nix
   ];
 
   # The boot loader (GRUB, BIOS and UEFI) is modules/system/core/grub.nix.
