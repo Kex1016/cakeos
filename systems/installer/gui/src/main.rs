@@ -473,15 +473,40 @@ fn cpu_only() -> bool {
         .all(|a| a.get_info().device_type == wgpu::DeviceType::Cpu)
 }
 
+/// Whether `probe` says only the CPU can draw. One still running after `limit` is stopped and
+/// counts as yes: a driver that hangs when asked would hang the window too.
+fn says_cpu_only(mut probe: std::process::Command, limit: Duration) -> bool {
+    let Ok(mut child) = probe.spawn() else {
+        return false;
+    };
+    let start = std::time::Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return status.code() == Some(CPU_ONLY),
+            Ok(None) if start.elapsed() < limit => {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return true;
+            }
+        }
+    }
+}
+
 /// Ask a second copy of this program, so that no thread of a GPU driver runs in this one yet
 /// when the environment changes. A probe that fails leaves iced to choose.
 fn use_software_without_a_gpu() {
     if std::env::var_os("ICED_BACKEND").is_some() {
         return;
     }
-    let probe =
-        std::env::current_exe().and_then(|exe| std::process::Command::new(exe).arg("--probe-gpu").status());
-    if probe.is_ok_and(|s| s.code() == Some(CPU_ONLY)) {
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let mut probe = std::process::Command::new(exe);
+    probe.arg("--probe-gpu");
+    if says_cpu_only(probe, Duration::from_secs(15)) {
         eprintln!("no GPU: drawing in software");
         // SAFETY: called first thing in main, before any other thread exists.
         unsafe { std::env::set_var("ICED_BACKEND", "tiny-skia") };
@@ -518,6 +543,21 @@ fn main() -> iced::Result {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_gpu_probe_answers_or_is_given_up_on() {
+        let says = |script: &str, limit| {
+            let mut sh = std::process::Command::new("sh");
+            sh.args(["-c", script]);
+            says_cpu_only(sh, limit)
+        };
+        let enough = Duration::from_secs(10);
+        assert!(says("exit 3", enough));
+        assert!(!says("exit 0", enough));
+        assert!(!says("kill -SEGV $$", enough));
+        // a hung driver
+        assert!(says("exec sleep 30", Duration::from_millis(100)));
+    }
 
     #[test]
     fn a_stale_mainframe_answer_is_dropped() {

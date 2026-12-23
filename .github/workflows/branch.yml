@@ -1,0 +1,69 @@
+name: Desktop gaps branch
+
+# feat/desktop-gaps before it reaches main: every desktop preset evaluates and the installer
+# builds, against the branches of the same name in hecate and hecate-greetd. flake-update.yml
+# does this for main. Nothing is committed or pushed to the cache.
+
+on:
+  push:
+    branches: [feat/desktop-gaps]
+  workflow_dispatch:
+
+# The running check finishes; of those waiting only the newest runs.
+concurrency:
+  group: desktop-gaps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the substituters
+        id: subs
+        run: |
+          echo "subs=$(jq -r .url modules/cakeos/cakeos-cache.json)" >> "$GITHUB_OUTPUT"
+          echo "keys=$(jq -r '.publicKey // empty' modules/cakeos/cakeos-cache.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+            accept-flake-config = false
+            extra-substituters = ${{ steps.subs.outputs.subs }}
+            extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
+            fallback = true
+
+      - name: Lock the branches of hecate and hecate-greetd
+        run: |
+          nix flake lock \
+            --override-input hecate github:Kex1016/hecate/feat/desktop-gaps \
+            --override-input hecate-greetd github:Kex1016/hecate-greetd/feat/desktop-gaps
+
+      - name: Evaluate every desktop preset
+        run: |
+          . .github/flake-update/workspace.sh
+          failed=()
+          for preset in $(list_presets); do
+              ws=$(mktemp -d)
+              make_workspace "$ws" "$preset" "$PWD/flake.lock"
+              echo "::group::$preset"
+              nix eval --raw --no-write-lock-file \
+                  "path:$ws#nixosConfigurations.cakeos.config.system.build.toplevel.drvPath" ||
+                  failed+=("$preset")
+              echo "::endgroup::"
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+              echo "::error title=Presets that don't evaluate::${failed[*]}"
+              exit 1
+          fi
+
+      - name: Build the installer
+        if: ${{ !cancelled() }}
+        run: nix build -L --no-link --no-write-lock-file .#cakeos-installer
