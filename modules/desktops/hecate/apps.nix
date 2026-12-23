@@ -303,6 +303,16 @@ in
         { osConfig, ... }:
         lib.mkIf (osConfig.cakeos.desktop == "hecate") {
           xdg.desktopEntries = terminalApps;
+
+          # Blueman's applet stays off here (services.blueman is on for every desktop):
+          # the shell has its own tray and pairing prompts, and two pairing agents would
+          # fight over them. blueman-manager still opens from the launcher.
+          xdg.configFile."autostart/blueman.desktop".text = ''
+            [Desktop Entry]
+            Type=Application
+            Name=Blueman Applet
+            Hidden=true
+          '';
         }
       )
     ];
