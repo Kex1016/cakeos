@@ -33,6 +33,8 @@ w=${size%x*} h=${size#*x}
 output=$(wlr-randr | awk 'NR==1{print $1}')
 wlr-randr --output "$output" --custom-mode "$((w * scale))x$((h * scale))" --scale "$scale"
 export CAKEOS_INSTALLER_BACKEND=$here/fake-backend.sh
+# wgpu on lavapipe, as on real hardware; left to itself the installer draws in software here.
+export ICED_BACKEND=${ICED_BACKEND:-wgpu}
 [[ ${SHOT_LIVE:-0} == 1 ]] || export CAKEOS_REDUCED_MOTION=1
 steps=${SHOT_STEPS:-$("$bin" --list-steps)}
 for step in $steps; do
