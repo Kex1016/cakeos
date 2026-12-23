@@ -232,7 +232,8 @@ import everything unconditionally and let the install-time choice decide.
   `cakeos-stream-output add|remove` adds a hecate virtual output `SUNSHINE` at the client's size
   and rate (`output_name` matches it by name); `cakeos-stream-active` (a capture in the last 90 s)
   keeps the idle tick from sleeping. The Steam app is hecate's gamescope session (`hecate-steam
-  --output SUNSHINE`, undo `--stop`) when `programs.hecate.gaming.steamSession` is on, else
+  --output SUNSHINE`; quitting in Moonlight ends it with the game, `--stop --force`, while a stopping
+  Sunshine leaves a running game up, `--stop`) when `programs.hecate.gaming.steamSession` is on, else
   desktop Steam's Big Picture. `gamepad = "x360"`: Sunshine's Linux input (libvirtualhid)
   makes Xbox pads, mouse and keyboard uinput devices, but DualShock/DualSense/Switch pads uhid,
   which hecate and the remote watcher count as physical input. Pair through
