@@ -170,6 +170,12 @@
         # The Wake on LAN command for the always-on server (modules/server, plan §4).
         wake-mainframe = pkgs.callPackage ./modules/server/wake-mainframe-package.nix { };
 
+        # The graphical installer's program, which CI builds with every new lock.
+        cakeos-installer = import ./systems/installer/gui-package.nix {
+          inherit pkgs;
+          hecate = inputs.hecate;
+        };
+
         # The appliance's settings renderer (appliance/crates/settings).
         cakeos-attic-settings = pkgs.callPackage ./appliance/nix/settings.nix { };
 

@@ -5,8 +5,9 @@
 //!
 //! `cakeos-installer [--step <id>]`. `CAKEOS_INSTALLER_BACKEND` and `CAKEOS_INSTALLER_RUN`
 //! point it at another backend and run directory (the harness's fake one).
-//! `CAKEOS_REDUCED_MOTION=1`, or the tiny-skia renderer (`ICED_BACKEND=tiny-skia`, which the
-//! launcher falls back to without a GPU), holds the blobs still and cuts every transition.
+//! `CAKEOS_REDUCED_MOTION=1`, or the tiny-skia renderer (`ICED_BACKEND=tiny-skia`, set here
+//! when only CPU adapters exist and by the launcher when the first try fails), holds the blobs
+//! still and cuts every transition. `--probe-gpu` exits 3 without a GPU.
 
 mod backend;
 mod blobs;
@@ -59,7 +60,8 @@ pub enum Message {
     Probed(Result<backend::Probe, String>),
     Timezones(Vec<String>),
     MainframeAsk(u64),
-    Mainframe(String),
+    /// The device the probe numbered `.0` found, empty when there is none.
+    Mainframe(u64, String),
     Scan,
     Scanned(Vec<String>),
     Ssid(String),
@@ -316,15 +318,18 @@ impl App {
                 if n == self.mainframe_asked {
                     return Task::perform(
                         backend::mainframe(self.paths.clone(), a.username.clone(), a.disk.clone()),
-                        Message::Mainframe,
+                        move |device| Message::Mainframe(n, device),
                     );
                 }
             }
-            Message::Mainframe(device) => {
-                if device.is_empty() {
-                    a.mainframe = false;
+            Message::Mainframe(n, device) => {
+                // a slow probe must not overwrite the answer to a newer question
+                if n == self.mainframe_asked {
+                    if device.is_empty() {
+                        a.mainframe = false;
+                    }
+                    self.machine.mainframe_device = device;
                 }
-                self.machine.mainframe_device = device;
             }
             Message::Scan => {
                 self.wifi.scanning = true;
@@ -458,8 +463,41 @@ impl App {
     }
 }
 
+/// `--probe-gpu`'s exit status when only CPU adapters can draw.
+const CPU_ONLY: i32 = 3;
+
+/// Whether wgpu finds nothing but CPU adapters (llvmpipe, lavapipe) or none at all, as in a VM
+/// without 3D. They draw, so the launcher's retry never runs, but a whole window of them takes
+/// most of the cores.
+fn cpu_only() -> bool {
+    use iced::wgpu;
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor::from_env_or_default());
+    instance
+        .enumerate_adapters(wgpu::Backends::from_env().unwrap_or_default())
+        .iter()
+        .all(|a| a.get_info().device_type == wgpu::DeviceType::Cpu)
+}
+
+/// Ask a second copy of this program, so that no thread of a GPU driver runs in this one yet
+/// when the environment changes. A probe that fails leaves iced to choose.
+fn use_software_without_a_gpu() {
+    if std::env::var_os("ICED_BACKEND").is_some() {
+        return;
+    }
+    let probe = std::env::current_exe()
+        .and_then(|exe| std::process::Command::new(exe).arg("--probe-gpu").status());
+    if probe.is_ok_and(|s| s.code() == Some(CPU_ONLY)) {
+        eprintln!("no GPU: drawing in software");
+        // SAFETY: called first thing in main, before any other thread exists.
+        unsafe { std::env::set_var("ICED_BACKEND", "tiny-skia") };
+    }
+}
+
 fn main() -> iced::Result {
     let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--probe-gpu") {
+        std::process::exit(if cpu_only() { CPU_ONLY } else { 0 });
+    }
     if args.iter().any(|a| a == "--list-steps") {
         for s in STEPS {
             println!("{}", s.id());
@@ -472,6 +510,7 @@ fn main() -> iced::Result {
         .and_then(|i| args.get(i + 1))
         .and_then(|id| STEPS.iter().position(|s| s.id() == id))
         .unwrap_or(0);
+    use_software_without_a_gpu();
     let application = iced::application(move || App::new(start), App::update, App::view)
         .title("CakeOS Installer")
         .subscription(App::subscription)
@@ -479,4 +518,22 @@ fn main() -> iced::Result {
         .decorations(false)
         .window_size((1280., 800.));
     app(application).run()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_stale_mainframe_answer_is_dropped() {
+        let (mut app, _) = App::new(0);
+        // two questions asked, the second one the current one
+        app.mainframe_asked = 2;
+        let _ = app.update(Message::Mainframe(2, "eth1".into()));
+        app.answers.mainframe = true;
+        // the first question's answer, late: an empty one would also switch the mainframe off
+        let _ = app.update(Message::Mainframe(1, String::new()));
+        assert_eq!(app.machine.mainframe_device, "eth1");
+        assert!(app.answers.mainframe);
+    }
 }
