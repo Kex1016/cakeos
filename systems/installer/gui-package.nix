@@ -26,7 +26,13 @@ let
     } $out
     chmod -R u+w $out
     mkdir -p $out/kit
-    cp -r ${hecate}/crates/haiiro-iced $out/kit/haiiro-iced
+    # The kit alone, so a hecate commit that leaves it alone rebuilds nothing.
+    cp -r ${
+      builtins.path {
+        name = "haiiro-iced";
+        path = "${hecate}/crates/haiiro-iced";
+      }
+    } $out/kit/haiiro-iced
   '';
 
   # Loaded with dlopen at run time: wgpu's Vulkan and EGL backends, the Wayland client and
