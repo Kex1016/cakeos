@@ -13,6 +13,14 @@
 # Qt takes the shell's colours through the KDE platform theme and draws no
 # decorations of its own, so it sits in hecate's frames like kitty does.
 #
+# Two apps are bundled but off, for gen/<config>.nix to turn on:
+#
+#   cakeos.hecate.seahorse.enable = true;   # the keyring; KeePassXC covers daily use
+#   cakeos.hecate.vorta.enable = true;      # backups; a backup tool needs years of trust
+#
+# Seahorse is the one exception to the rule: it draws its own GNOME title bar. It is what
+# edits the GNOME Keyring hecate runs, and no Qt app does that as well.
+#
 # Left out because the shell already does it: calculator (launcher `=`), characters
 # and emoji (launcher), clocks, weather, calendar and contacts (dashboard, the
 # calendars page), colour picker (region pick), screenshots, the media panel.
@@ -192,6 +200,9 @@ let
 in
 
 {
+  options.cakeos.hecate.seahorse.enable = lib.mkEnableOption "Seahorse, the GNOME Keyring's app";
+  options.cakeos.hecate.vorta.enable = lib.mkEnableOption "Vorta, the backup app over Borg";
+
   options.cakeos.hecate.defaultApps =
     let
       appOption =
@@ -267,6 +278,7 @@ in
         kdiff3 # Meld
         wayland-utils
       ]
+      ++ lib.optional cfg.hecate.vorta.enable vorta # Déjà Dup; brings its own borg
       ++ (with kdePackages; [
         dolphin # Nautilus, for drag and drop and the places panel; Yazi is the default
         kio-extras # smb://, mtp://, thumbnails of everything Dolphin lists
@@ -279,6 +291,7 @@ in
         kolourpaint # Drawing
         filelight # Disk Usage Analyzer
         skanpage # Simple Scan
+        kamoso # Snapshot
         krdc # Connections
         ksystemlog # Logs
         plasma-systemmonitor # Resources and System Monitor; the shell's task manager button
@@ -295,6 +308,9 @@ in
     # The printer setup tool (CUPS itself is on for every desktop, system.nix). The
     # shell has no printers page of its own.
     programs.system-config-printer.enable = true;
+
+    # Off unless asked for (above). Its module also makes it what asks for SSH passphrases.
+    programs.seahorse.enable = lib.mkIf cfg.hecate.seahorse.enable true;
 
     # Skanpage finds scanners through SANE. Its udev rules give whoever is logged in at the
     # machine access to the device, so no group is needed.
