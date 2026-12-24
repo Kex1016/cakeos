@@ -61,6 +61,8 @@ jobs:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}
             accept-flake-config = false
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       # The nixpkgs the flake locks, so the compiler is the one the packages use.
       - name: Locate the flake's nixpkgs
@@ -131,6 +133,8 @@ jobs:
             system-features = nixos-test benchmark big-parallel kvm
             min-free = 2147483648
             max-free = 8589934592
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       - name: Run the VM test
         run: nix build --no-link --print-build-logs .#checks.x86_64-linux.attic-appliance

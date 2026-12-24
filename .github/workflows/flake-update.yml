@@ -95,6 +95,8 @@ jobs:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}
             accept-flake-config = false
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       - name: Update and report
         id: update
@@ -169,6 +171,8 @@ jobs:
             extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
             min-free = 2147483648
             max-free = 8589934592
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       - name: Build and push ${{ matrix.preset }}
         env:
@@ -232,6 +236,8 @@ jobs:
             extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
             min-free = 2147483648
             max-free = 8589934592
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       - name: Build and push Affinity's Wine
         env:
@@ -352,6 +358,8 @@ jobs:
             accept-flake-config = false
             min-free = 2147483648
             max-free = 8589934592
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       # The appliance is the same system on every install, and a commit that doesn't change it
       # must not change its store path (that is what the updater alerts on). A revision in the
