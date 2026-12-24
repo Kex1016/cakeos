@@ -5,8 +5,9 @@
 //!
 //! `cakeos-installer [--step <id>]`. `CAKEOS_INSTALLER_BACKEND` and `CAKEOS_INSTALLER_RUN`
 //! point it at another backend and run directory (the harness's fake one).
-//! `CAKEOS_REDUCED_MOTION=1`, or the tiny-skia renderer (`ICED_BACKEND=tiny-skia`, which the
-//! launcher falls back to without a GPU), holds the blobs still and cuts every transition.
+//! `CAKEOS_REDUCED_MOTION=1`, or the tiny-skia renderer (`ICED_BACKEND=tiny-skia`, set here
+//! when only CPU adapters exist and by the launcher when the first try fails), holds the blobs
+//! still and cuts every transition. `--probe-gpu` exits 3 without a GPU.
 
 mod backend;
 mod blobs;
@@ -18,7 +19,7 @@ use std::time::{Duration, Instant};
 use haiiro_iced::iced::keyboard::{Key, key::Named};
 use haiiro_iced::iced::widget::{Id, operation};
 use haiiro_iced::iced::{self, Size, Subscription, Task, event, window};
-use haiiro_iced::{app, focus, theme};
+use haiiro_iced::{app, theme};
 
 use backend::Paths;
 use model::{Answers, Install, Machine, Phase, STEPS, Step, Wifi};
@@ -46,7 +47,6 @@ pub struct App {
 
 #[derive(Debug, Clone)]
 pub enum Message {
-    Focus(focus::Step),
     Resized(Size),
     Tick(Instant),
     Spin,
@@ -59,7 +59,8 @@ pub enum Message {
     Probed(Result<backend::Probe, String>),
     Timezones(Vec<String>),
     MainframeAsk(u64),
-    Mainframe(String),
+    /// The device the probe numbered `.0` found, empty when there is none.
+    Mainframe(u64, String),
     Scan,
     Scanned(Vec<String>),
     Ssid(String),
@@ -214,7 +215,6 @@ impl App {
     fn update(&mut self, message: Message) -> Task<Message> {
         let a = &mut self.answers;
         match message {
-            Message::Focus(step) => return focus::apply(step),
             Message::Resized(size) => {
                 self.size = size;
                 self.sky.resize(size.width, size.height, self.still);
@@ -316,15 +316,18 @@ impl App {
                 if n == self.mainframe_asked {
                     return Task::perform(
                         backend::mainframe(self.paths.clone(), a.username.clone(), a.disk.clone()),
-                        Message::Mainframe,
+                        move |device| Message::Mainframe(n, device),
                     );
                 }
             }
-            Message::Mainframe(device) => {
-                if device.is_empty() {
-                    a.mainframe = false;
+            Message::Mainframe(n, device) => {
+                // a slow probe must not overwrite the answer to a newer question
+                if n == self.mainframe_asked {
+                    if device.is_empty() {
+                        a.mainframe = false;
+                    }
+                    self.machine.mainframe_device = device;
                 }
-                self.machine.mainframe_device = device;
             }
             Message::Scan => {
                 self.wifi.scanning = true;
@@ -429,18 +432,15 @@ impl App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        let mut subs = vec![
-            focus::listen().map(Message::Focus),
-            event::listen_with(|event, status, _| match event {
-                iced::Event::Window(window::Event::Opened { size, .. })
-                | iced::Event::Window(window::Event::Resized(size)) => Some(Message::Resized(size)),
-                iced::Event::Keyboard(iced::keyboard::Event::KeyPressed {
-                    key: Key::Named(n @ (Named::PageUp | Named::PageDown)),
-                    ..
-                }) if status == event::Status::Ignored => Some(Message::Key(n)),
-                _ => None,
-            }),
-        ];
+        let mut subs = vec![event::listen_with(|event, status, _| match event {
+            iced::Event::Window(window::Event::Opened { size, .. })
+            | iced::Event::Window(window::Event::Resized(size)) => Some(Message::Resized(size)),
+            iced::Event::Keyboard(iced::keyboard::Event::KeyPressed {
+                key: Key::Named(n @ (Named::PageUp | Named::PageDown)),
+                ..
+            }) if status == event::Status::Ignored => Some(Message::Key(n)),
+            _ => None,
+        })];
         if !self.still {
             // nixos-install wants the CPU more than the background does, and without a GPU
             // every frame is drawn on the CPU too
@@ -458,8 +458,66 @@ impl App {
     }
 }
 
+/// `--probe-gpu`'s exit status when only CPU adapters can draw.
+const CPU_ONLY: i32 = 3;
+
+/// Whether wgpu finds nothing but CPU adapters (llvmpipe, lavapipe) or none at all, as in a VM
+/// without 3D. They draw, so the launcher's retry never runs, but a whole window of them takes
+/// most of the cores.
+fn cpu_only() -> bool {
+    use iced::wgpu;
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor::from_env_or_default());
+    instance
+        .enumerate_adapters(wgpu::Backends::from_env().unwrap_or_default())
+        .iter()
+        .all(|a| a.get_info().device_type == wgpu::DeviceType::Cpu)
+}
+
+/// Whether `probe` says only the CPU can draw. One still running after `limit` is stopped and
+/// counts as yes: a driver that hangs when asked would hang the window too.
+fn says_cpu_only(mut probe: std::process::Command, limit: Duration) -> bool {
+    let Ok(mut child) = probe.spawn() else {
+        return false;
+    };
+    let start = std::time::Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return status.code() == Some(CPU_ONLY),
+            Ok(None) if start.elapsed() < limit => {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return true;
+            }
+        }
+    }
+}
+
+/// Ask a second copy of this program, so that no thread of a GPU driver runs in this one yet
+/// when the environment changes. A probe that fails leaves iced to choose.
+fn use_software_without_a_gpu() {
+    if std::env::var_os("ICED_BACKEND").is_some() {
+        return;
+    }
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let mut probe = std::process::Command::new(exe);
+    probe.arg("--probe-gpu");
+    if says_cpu_only(probe, Duration::from_secs(15)) {
+        eprintln!("no GPU: drawing in software");
+        // SAFETY: called first thing in main, before any other thread exists.
+        unsafe { std::env::set_var("ICED_BACKEND", "tiny-skia") };
+    }
+}
+
 fn main() -> iced::Result {
     let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--probe-gpu") {
+        std::process::exit(if cpu_only() { CPU_ONLY } else { 0 });
+    }
     if args.iter().any(|a| a == "--list-steps") {
         for s in STEPS {
             println!("{}", s.id());
@@ -472,6 +530,7 @@ fn main() -> iced::Result {
         .and_then(|i| args.get(i + 1))
         .and_then(|id| STEPS.iter().position(|s| s.id() == id))
         .unwrap_or(0);
+    use_software_without_a_gpu();
     let application = iced::application(move || App::new(start), App::update, App::view)
         .title("CakeOS Installer")
         .subscription(App::subscription)
@@ -479,4 +538,37 @@ fn main() -> iced::Result {
         .decorations(false)
         .window_size((1280., 800.));
     app(application).run()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_gpu_probe_answers_or_is_given_up_on() {
+        let says = |script: &str, limit| {
+            let mut sh = std::process::Command::new("sh");
+            sh.args(["-c", script]);
+            says_cpu_only(sh, limit)
+        };
+        let enough = Duration::from_secs(10);
+        assert!(says("exit 3", enough));
+        assert!(!says("exit 0", enough));
+        assert!(!says("kill -SEGV $$", enough));
+        // a hung driver
+        assert!(says("exec sleep 30", Duration::from_millis(100)));
+    }
+
+    #[test]
+    fn a_stale_mainframe_answer_is_dropped() {
+        let (mut app, _) = App::new(0);
+        // two questions asked, the second one the current one
+        app.mainframe_asked = 2;
+        let _ = app.update(Message::Mainframe(2, "eth1".into()));
+        app.answers.mainframe = true;
+        // the first question's answer, late: an empty one would also switch the mainframe off
+        let _ = app.update(Message::Mainframe(1, String::new()));
+        assert_eq!(app.machine.mainframe_device, "eth1");
+        assert!(app.answers.mainframe);
+    }
 }

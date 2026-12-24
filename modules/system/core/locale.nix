@@ -21,9 +21,10 @@ in
   };
   console.useXkbConfig = true;
 
-  i18n.defaultLocale = "en_US.UTF-8";
+  # Defaults, so that a plain value in the machine's own gen/<config>.nix wins.
+  i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
 
-  i18n.extraLocaleSettings = {
+  i18n.extraLocaleSettings = lib.mapAttrs (_: lib.mkDefault) {
     LC_ADDRESS = "hu_HU.UTF-8";
     LC_IDENTIFICATION = "hu_HU.UTF-8";
     LC_MEASUREMENT = "hu_HU.UTF-8";

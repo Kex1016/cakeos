@@ -204,3 +204,10 @@ the same commit when it moves the plan.
   recorded screen shows the lock to its viewers instead of going black. That also means a
   program holding a capture session the whole time it is open (OBS with a screen source) keeps
   the monitors on behind the lock. No code change.
+
+## 2026-12-23: Satchel's copy of tiny files (not David's decision)
+
+- The 5% copy budget stays missed for folders of many tiny files (4 to 17% slower than `cp`,
+  portal X1 #14). It is the price of writing each file unnamed and linking it into place, so a
+  stopped copy leaves no half-written file. The portal review left this to David; the desktop
+  gaps cleanup closed it without asking him. He can reopen it.

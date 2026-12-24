@@ -68,7 +68,8 @@ If David goes ahead, this file becomes `docs/plans/native-shell.md` next to
   on hecate itself, and if neither clearly wins, iced.** The scope grew since the first draft:
   the greeter, the installer and a gamepad mode are in. That needs the session lock, popups,
   shaders and a mature focus model in many more places, which iced (with `iced_layershell` and
-  `iced_sessionlock`, proven by COSMIC's whole desktop) already has and gpui would need patched.
+  `iced_sessionlock`, proven by COSMIC's whole desktop) already has and gpui would need patched
+  for the session lock (N1: gpui v1.30.2 already has popups and per-display handling).
   Against that, gpui's head start is the 7,000-line kit: about one Fable task to redo in iced,
   small next to a 30 to 40k-line shell. gpui wins only if N1 shows its patches stay small and
   its speed edge is real on hecate. Either way the shell moves one surface at a time while the
@@ -149,7 +150,7 @@ login splash, border tints.
 | | **gpui** (Zed, pinned git rev) | **iced** 0.14 + waycrate crates | **gtk4 + gtk4-layer-shell** | **Slint + layer-shika** | **sctk + own renderer** | **stay on Quickshell** |
 | --- | --- | --- | --- | --- | --- | --- |
 | Layer shell | upstream since 2025 (`WindowKind::LayerShell`, [#35610](https://git.secluded.site/zed/commit/b92664c52d7c49bb49acd06d2d40eb23b4e8c601)); per-monitor placement added later ([#50520](https://git.secluded.site/zed/commit/50ca710f515ada2d00803ccc9a8900981ed5eb50)); options fixed at creation | [`iced_layershell`](https://docs.rs/crate/iced_layershell/latest) 0.19 (July 2026, iced 0.14): layer surfaces, popups, per-screen | mature, used by most GTK bars | [`layer-shika`](https://docs.rs/crate/layer-shika/latest), young | full control, we write it | works today |
-| Popups (menus, tooltips outside the bar) | **no xdg_popup**: draw in a bigger layer surface or a second one | yes | yes | ? | we write it | yes |
+| Popups (menus, tooltips outside the bar) | yes, `xdg_popup` in v1.30.2 (N1; the survey missed it) | yes | yes | ? | we write it | yes |
 | Session lock (lock screen) | **no**; needs a patch or a separate program | [`iced_sessionlock`](https://docs.rs/iced_sessionlock) | gtk4-session-lock | no | we write it | yes |
 | Custom shaders (dither, pixelate per item) | **no**; paint quads or images on the CPU | `shader` widget (wgpu) | GSK, limited | limited | yes | yes |
 | Idle | 0 redraws (A0) | reactive rendering since 0.14 | good | good | ours | Qt scene graph, ok |
@@ -203,6 +204,9 @@ Notes:
   so `nix/shell-binds.nix`, `hecate-share-picker` and hecate-greetd change only the command.
 
 ### Running both during the move
+
+*This is how the move went. It is over: the QML shell, Quickshell and `native.panels` are gone
+(N15).*
 
 The native shell grows **one surface at a time**. A per-panel switch in the config
 (`native.panels = [ "bar", "osd", ... ]`) makes the QML shell skip a panel and the native shell
@@ -348,7 +352,7 @@ controller menu) before anything is built: task N20. First mockups (2026-12-07),
 the "Gamepad mode" row of the haiiro shell mockups canvas:
 https://claude.ai/artifact/JhLjPHf6N7PTanp8mfus2t (controller home, square menu, quick panel, launcher (its on-screen
 keyboard since dropped), session menu and notifications, entering the mode and the window picker,
-the Guide menu over a game, the gamepad bar, and a 16x16 pixel icon set for gamepad mode).
+the shell menu over a game (drawn as the Guide menu; View + Menu opens it), the gamepad bar, and a 16x16 pixel icon set for gamepad mode).
 The pad bar is 64px with icons: where you are (crumb) on the left, the clock in the middle
 (notifications replace it for 4 s), status icons and each pad's battery on the right;
 workspaces, window title, tray and layout are dropped. Pad icons (v2, 2026-12-07) are 24x24: outlines from
@@ -678,7 +682,7 @@ script where we have them.
 
 - **Size.** It is the biggest single change the shell has seen; a half-migrated shell is worse
   than either end. The per-panel switch keeps every intermediate state usable.
-- **gpui churn.** Zed changes gpui freely; our patches (popups, lock) must be rebased on every
+- **gpui churn.** Zed changes gpui freely; our patch (the lock) would have to be rebased on every
   pin bump. Mitigation: upstream them, keep them small, or choose iced at the decision.
 - **Accessibility** stays poor with gpui or iced. It is poor today too (no labels), so this is
   not a regression in practice, but it closes the easy path Qt would have offered.
@@ -694,46 +698,46 @@ All answered 2026-12-07 (see Decided). None open.
 ## Checklist
 
 - [x] David decides whether to go ahead (2026-12-07)
-- [ ] N0 baseline
-- [ ] N1 two-toolkit spike, toolkit chosen
-- [ ] N2 kit in hecate
-- [ ] N3 shell core
-- [ ] N4 services
-- [ ] N5 Nix + CI
-- [ ] N6 bar, OSD, notification popups
-- [ ] N7 launcher, session, polkit, share picker, region selector
-- [ ] N8 Alt+Tab in hecate
-- [ ] N9 quick panel, media, equalizer, notifications, updater
-- [ ] N10 desktop widgets
-- [ ] N11 Claude
-- [ ] N12 settings
-- [ ] N13 lock screen
-- [ ] N14 greeter
+- [x] N0 baseline
+- [x] N1 two-toolkit spike, toolkit chosen
+- [x] N2 kit in hecate
+- [x] N3 shell core
+- [x] N4 services
+- [x] N5 Nix + CI
+- [x] N6 bar, OSD, notification popups
+- [x] N7 launcher, session, polkit, share picker, region selector
+- [x] N8 Alt+Tab in hecate
+- [x] N9 quick panel, media, equalizer, notifications, updater
+- [x] N10 desktop widgets
+- [x] N11 Claude
+- [x] N12 settings
+- [x] N13 lock screen
+- [x] N14 greeter
 - [x] N15 Quickshell removed
 - [x] N16 end-to-end test
 - [x] N17 docs
 - [x] N22 QML leftovers ported
 - [x] R5 Wave 5 review
-- [ ] R0 spike review
-- [ ] R1 Wave 1 review
-- [ ] R2 Wave 2 review
-- [ ] R3 Wave 3 review
-- [ ] R4 lock and login security review
-- [ ] RG1 gamepad input review
-- [ ] RG2 Steam and Decky review
-- [ ] N18 final review
-- [ ] N6a image helpers in Rust
-- [ ] G0 pad holders measured on David's PC
-- [ ] G1 pad service, owner check, mode switch
-- [ ] G2 hecate input-activity event and pointer hiding
-- [ ] G3 kit pad layer
-- [ ] G4 games library and art
-- [ ] G5 controller home, games page, square menu
-- [ ] G6 pad layouts and keyboard typing in pad mode
-- [ ] G7 shell button, shell menu, binds, settings page
-- [ ] G8 gamepad VM test
-- [ ] G9 Steam in gamescope
-- [ ] G10 hecate pointer-lock rule and release bind
-- [ ] G11 Decky Loader
-- [ ] N20 pad designs
-- [ ] N21 GUI installer
+- [x] R0 spike review
+- [x] R1 Wave 1 review
+- [x] R2 Wave 2 review
+- [x] R3 Wave 3 review
+- [x] R4 lock and login security review
+- [x] RG1 gamepad input review
+- [x] RG2 Steam and Decky review
+- [x] N18 final review
+- [x] N6a image helpers in Rust
+- [x] G0 pad holders measured on David's PC
+- [x] G1 pad service, owner check, mode switch
+- [x] G2 hecate input-activity event and pointer hiding
+- [x] G3 kit pad layer
+- [x] G4 games library and art
+- [x] G5 controller home, games page, square menu
+- [x] G6 pad layouts and keyboard typing in pad mode
+- [x] G7 shell button, shell menu, binds, settings page
+- [x] G8 gamepad VM test
+- [x] G9 Steam in gamescope
+- [x] G10 hecate pointer-lock rule and release bind
+- [x] G11 Decky Loader
+- [x] N20 pad designs
+- [x] N21 GUI installer

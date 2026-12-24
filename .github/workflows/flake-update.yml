@@ -15,8 +15,11 @@ name: Update flake inputs
 #              configuration without touching the lock is cached too.
 #   affinity   builds Affinity's patched Wine (cakeos.affinity.enable, which no preset turns on)
 #              and pushes the redistributable parts (.github/cache/affinity.sh).
-#   commit     commits the new lock once every desktop is built and pushed (and the affinity
-#              job is done, whether or not it succeeded).
+#   installer  builds the graphical installer (and runs its tests) with the same lock and
+#              pushes it: it copies hecate's haiiro-iced kit, so a kit change can break it, and
+#              only the release would otherwise build it.
+#   commit     commits the new lock once every desktop is built and pushed and the installer
+#              builds (and the affinity job is done, whether or not it succeeded).
 #   appliance  builds the Attic appliance system from main (the lock commit included), pushes
 #              it and publishes appliance.json for the appliance's updater (see
 #              .github/appliance/ and docs/plans/attic-appliance.md).
@@ -92,6 +95,8 @@ jobs:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}
             accept-flake-config = false
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       - name: Update and report
         id: update
@@ -166,6 +171,8 @@ jobs:
             extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
             min-free = 2147483648
             max-free = 8589934592
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       - name: Build and push ${{ matrix.preset }}
         env:
@@ -229,6 +236,8 @@ jobs:
             extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
             min-free = 2147483648
             max-free = 8589934592
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       - name: Build and push Affinity's Wine
         env:
@@ -238,9 +247,64 @@ jobs:
           if [ -f update-out/flake.lock ]; then lock=update-out/flake.lock; fi
           bash .github/cache/affinity.sh "$lock"
 
+  installer:
+    # The graphical installer is built from hecate's haiiro-iced kit against its own Cargo.lock,
+    # and only release.yml would otherwise build it, so a kit change could break the next ISO
+    # unnoticed. It holds the lock back like a desktop does.
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.base != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout the base commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.update.outputs.base }}
+
+      - name: Fetch the new lock
+        if: needs.update.outputs.changed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: flake-update
+          path: update-out
+
+      - name: Work out the substituters
+        id: subs
+        run: |
+          echo "subs=$(jq -r 'select(.publicKey != null) | .url' modules/cakeos/cakeos-cache.json)" >> "$GITHUB_OUTPUT"
+          echo "keys=$(jq -r '.publicKey // empty' modules/cakeos/cakeos-cache.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+            accept-flake-config = false
+            extra-substituters = ${{ steps.subs.outputs.subs }}
+            extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
+            fallback = true
+
+      - name: Build the installer
+        run: |
+          if [ -f update-out/flake.lock ]; then cp update-out/flake.lock flake.lock; fi
+          nix build -L --no-write-lock-file -o result-installer .#cakeos-installer
+
+      # A convenience for release.yml, never a gate: a failed push leaves a warning.
+      - name: Push to the cache
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
+        run: |
+          [ -n "$ATTIC_TOKEN" ] || exit 0
+          attic=$(nix build --no-link --print-out-paths --no-write-lock-file --inputs-from . nixpkgs#attic-client)
+          "$attic/bin/attic" login --set-default ci "$ATTIC_ENDPOINT" "$ATTIC_TOKEN" > /dev/null \
+            && "$attic/bin/attic" push "ci:$ATTIC_CACHE" "$(readlink -f result-installer)" \
+            || echo "::warning title=Cache push failed::the installer was built but not pushed."
+
   commit:
-    needs: [update, desktops, affinity]
-    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' && needs.desktops.result == 'success' }}
+    needs: [update, desktops, affinity, installer]
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' && needs.desktops.result == 'success' && needs.installer.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -294,6 +358,8 @@ jobs:
             accept-flake-config = false
             min-free = 2147483648
             max-free = 8589934592
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
 
       # The appliance is the same system on every install, and a commit that doesn't change it
       # must not change its store path (that is what the updater alerts on). A revision in the
