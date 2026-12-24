@@ -214,6 +214,18 @@ pkgs.testers.runNixOSTest {
             assert found, info
             public_key = found.group(1)
 
+        with subtest("Uploads look chunks and NARs up by hash, not by reading every row"):
+            # The two lookups as atticd writes them (server/src/database/mod.rs).
+            for table, where in {
+                "chunk": "chunk_hash = 'x' AND state = 'V' AND compression = 'zstd'",
+                "nar": "nar_hash = 'x' AND state = 'V'",
+            }.items():
+                plan = attic.succeed(
+                    "sqlite3 /var/lib/cakeos-attic/atticd/server.db "
+                    f"\"EXPLAIN QUERY PLAN SELECT id FROM {table} WHERE {where} LIMIT 1\""
+                )
+                assert f"{table}_hash=?" in plan, plan
+
         with subtest("Apply: the cache's key into settings, nix.conf rendered, nix-daemon restarted"):
             attic.succeed(
                 f"sed -i 's|^public_key = .*|public_key = \"{public_key}\"|' /var/lib/cakeos-attic/settings.toml",

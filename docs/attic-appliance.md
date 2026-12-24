@@ -263,6 +263,10 @@ This secret is not set yet. David has to add it.
 
 The cage log is in the user's session, so read it with `journalctl -t cage`, not `-u cage-tty1`.
 
+Slow uploads or `Connection pool timed out` in atticd's journal mean a slow database query, since
+atticd has a single database connection. Each start of atticd adds the two indexes that keep
+uploads fast (`systems/attic/atticd.nix`); a failure there shows in `journalctl -u atticd`.
+
 Firewall: port 8080 accepts only the allowed proxy address. SSH on port 22 is open to everyone,
 since keys are the only way in. The NixOS firewall is off, because the rendered nftables table
 replaces it.
