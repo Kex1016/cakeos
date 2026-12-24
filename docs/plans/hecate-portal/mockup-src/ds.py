@@ -30,6 +30,13 @@ RENAME = {'code': 'ed', 'fld': 'ifld', 'tabs': 'atabs', 'ask': 'qline', 'tip': '
           'cap': 'pcap', 'hd': 'shd', 'big': 'mnum', 'tile': 'ptile', 'cells': 'pcells', 'pbar2': 'padbar'}
 SAME = re.compile(r'^\.(seg|spin)\b|^\.set( > \.d)?$')      # already in bundle.css with the same rules
 
+# The parser folds a run of blanks between two tags into one unless a tag around it is on its
+# preserve_whitespace_tags list. Preformatted text on the boards (white-space: pre) is laid out with
+# blanks, so every tag counts as being on it.
+class _EveryTag(frozenset):
+    def __contains__(self, name): return True
+def soup(markup): return BeautifulSoup(markup, 'html.parser', preserve_whitespace_tags=_EveryTag())
+
 def css():
     src = open(os.path.join(HERE, 'portal.css')).read()
     out = ['/* ---- Apps (the portal apps and panels, from the D0 boards, 2026-12-12). Everything is scoped under',
@@ -57,7 +64,7 @@ _doc = {}
 def doc(board):
     if board not in _doc:
         s = open(os.path.join(SRC, board + '.dc.html')).read()
-        _doc[board] = BeautifulSoup(s[s.index('<x-dc>') + 6:s.index('</x-dc>')], 'html.parser')
+        _doc[board] = soup(s[s.index('<x-dc>') + 6:s.index('</x-dc>')])
     return _doc[board]
 def el(board, sel, i=0, up=0):
     e = doc(board).select(sel)[i]
@@ -65,7 +72,7 @@ def el(board, sel, i=0, up=0):
     return e
 def cut(board, sel, i=0, up=0, style=None, add=None, drop=()):
     """outer HTML of the i-th match (or its up-th parent); style replaces its style, add appends to it"""
-    e = BeautifulSoup(str(el(board, sel, i, up)), 'html.parser').find()
+    e = soup(str(el(board, sel, i, up))).find()
     for d in drop:
         for x in e.select(d): x.decompose()
     if style is not None: e['style'] = style
