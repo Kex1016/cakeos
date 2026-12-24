@@ -155,6 +155,12 @@ configures it under Settings → hecate-greetd. `cakeos.autoLogin` becomes greet
 `initial_session`. `HECATE_GREETD_SRC=<checkout> ./build-vm.sh hecate` builds against a local
 hecate-greetd.
 
+Seance, hecate's terminal, is `modules/desktops/hecate/seance.nix`: it installs `hecate-seance`
+beside kitty and takes nothing over (kitty stays the default). Off with `cakeos.hecate.seance.enable = false`;
+its settings are Home Manager's `programs.hecate.seance.settings`. Lectern, the PDF viewer, is not
+set up by a module of its own: it is an entry in the document role of `cakeos.hecate.defaultApps`
+(`apps.nix`, `documentViewer`, Okular stays the default), and `mime.nix` gives it PDF only.
+
 Every one of those gates itself on `config.cakeos.desktop` (home-manager modules use
 `osConfig.cakeos.desktop`), so all desktops are imported unconditionally and only the selected
 one materialises. GNOME additionally splits its home side into `dconf.nix` / `theme.nix` /
