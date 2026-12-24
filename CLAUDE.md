@@ -157,9 +157,9 @@ hecate-greetd.
 
 Seance, hecate's terminal, is `modules/desktops/hecate/seance.nix`: it installs `hecate-seance`
 beside kitty and takes nothing over (kitty stays the default). Off with `cakeos.hecate.seance.enable = false`;
-its settings are Home Manager's `programs.hecate.seance.settings`. Lectern, the PDF viewer, is not
-set up by a module of its own: it is an entry in the document role of `cakeos.hecate.defaultApps`
-(`apps.nix`, `documentViewer`, Okular stays the default), and `mime.nix` gives it PDF only.
+its settings are Home Manager's `programs.hecate.seance.settings`. Lectern, the PDF viewer, is `modules/desktops/hecate/portal.nix` (`cakeos.hecate.portal.lectern.enable`,
+on when the locked hecate has it). It is installed beside Okular; `mime.nix` gives it PDF only, and
+`cakeos.hecate.portal.defaults.enable` (off) makes it the PDF default.
 
 Every one of those gates itself on `config.cakeos.desktop` (home-manager modules use
 `osConfig.cakeos.desktop`), so all desktops are imported unconditionally and only the selected
