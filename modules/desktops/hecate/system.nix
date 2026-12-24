@@ -21,6 +21,8 @@ in
     ./portal.nix
     # Decky Loader with the gaming group.
     ./decky.nix
+    # KDE Connect, the phone link.
+    ./kdeconnect.nix
   ];
 
   config = lib.mkIf (config.cakeos.desktop == "hecate") {
@@ -55,6 +57,14 @@ in
         };
       };
 
+    # NetworkManager asks GNOME's check page now and then whether the internet is
+    # really there, so the shell can say when a network wants a sign-in first
+    # (NixOS sets no check by itself).
+    networking.networkmanager.settings.connectivity = {
+      uri = "http://nmcheck.gnome.org/check_network_status.txt";
+      interval = 300;
+    };
+
     services = {
       displayManager = {
         defaultSession = "hecate";
@@ -65,6 +75,9 @@ in
         };
       };
       libinput.enable = true;
+      # Firmware updates from the vendors (LVFS): the shell's updater lists them
+      # beside the system's and Flatpak's, and installs one only after asking.
+      fwupd.enable = true;
       # Trash, mounts and smb:// for the GTK side (the file chooser portal, the
       # browser). Qt's apps get theirs from KIO.
       gvfs.enable = true;
