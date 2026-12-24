@@ -75,6 +75,9 @@ in
         };
       };
       libinput.enable = true;
+      # Firmware updates from the vendors (LVFS): the shell's updater lists them
+      # beside the system's and Flatpak's, and installs one only after asking.
+      fwupd.enable = true;
       # Trash, mounts and smb:// for the GTK side (the file chooser portal, the
       # browser). Qt's apps get theirs from KIO.
       gvfs.enable = true;
