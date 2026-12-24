@@ -67,6 +67,19 @@ let
             --working-directory=/ \
             -- ${pkgs.attic-server}/bin/atticadm -f ${atticdConfig} "$@"
     '';
+
+    # Every chunk and NAR upload first looks its hash up. atticd's own indexes on
+    # (state, holders_count) tie with the ones on the hash in SQLite's planner, which then picks
+    # the wrong one and reads every valid row. atticd has a single SQLite connection, so with a
+    # full cache uploads crawl and requests fail with "Connection pool timed out". An index that
+    # covers the whole lookup always wins, with or without ANALYZE statistics.
+    lookupIndexes = pkgs.writeText "atticd-lookup-indexes.sql" ''
+        CREATE INDEX IF NOT EXISTS "idx-cakeos-chunk-lookup" ON "chunk" ("chunk_hash", "state", "compression");
+        CREATE INDEX IF NOT EXISTS "idx-cakeos-nar-lookup" ON "nar" ("nar_hash", "state");
+    '';
+    addLookupIndexes = pkgs.writeShellScript "atticd-lookup-indexes" ''
+        exec ${lib.getExe pkgs.sqlite} -safe -bail -cmd ".timeout 30000" ${dbDir}/server.db < ${lookupIndexes}
+    '';
 in
 {
     users.users.atticd = {
@@ -89,6 +102,14 @@ in
         ];
         unitConfig.ConditionPathExists = atticdConfig;
         serviceConfig = hardening // {
+            # The migrations make the tables on the first start, so the indexes can go on them.
+            # A cache without the indexes is slow but works: their failure doesn't stop atticd.
+            ExecStartPre = [
+                "${lib.getExe pkgs.attic-server} -f ${atticdConfig} --mode db-migrations"
+                "-${addLookupIndexes}"
+            ];
+            # Building the indexes on a large database takes a while, once.
+            TimeoutStartSec = "15min";
             ExecStart = "${lib.getExe pkgs.attic-server} -f ${atticdConfig} --mode monolithic";
             EnvironmentFile = secrets;
             # Applied after EnvironmentFile: atticd needs the S3 pair and its token key only.
