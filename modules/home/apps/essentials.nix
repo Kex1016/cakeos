@@ -2,7 +2,6 @@
 
 {
   home.packages = with pkgs; [
-    pavucontrol
     qpwgraph
     inotify-tools
     file

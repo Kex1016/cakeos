@@ -292,6 +292,10 @@ in
     # Partition Manager (Disks); its helper needs this service and polkit rules.
     programs.partition-manager.enable = true;
 
+    # The printer setup tool (CUPS itself is on for every desktop, system.nix). The
+    # shell has no printers page of its own.
+    programs.system-config-printer.enable = true;
+
     # Skanpage finds scanners through SANE. Its udev rules give whoever is logged in at the
     # machine access to the device, so no group is needed.
     hardware.sane.enable = true;

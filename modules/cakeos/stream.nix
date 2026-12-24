@@ -82,6 +82,22 @@ let
         '';
     };
 
+    # The Steam app's undo. Quitting the stream in Moonlight ends the session with the game in it
+    # (hecate-steam still asks Steam to quit first). When Sunshine itself stops, because remote mode
+    # ended or the unit failed, nobody asked for that: `--stop` alone leaves a running game up on
+    # the PC, and the next stream picks it up again. Needs a hecate whose hecate-steam knows
+    # `--force`: an older one refuses it and stops nothing.
+    steamStop = pkgs.writeShellApplication {
+        name = "cakeos-stream-steam-stop";
+        runtimeInputs = [ pkgs.systemd ];
+        text = ''
+            if [ "$(systemctl --user show -P ActiveState sunshine.service)" = active ]; then
+              exec ${hecateSteamBin} --stop --force
+            fi
+            exec ${hecateSteamBin} --stop
+        '';
+    };
+
     addOutput = {
         do = "${streamOutput}/bin/cakeos-stream-output add";
         undo = "${streamOutput}/bin/cakeos-stream-output remove";
@@ -171,7 +187,7 @@ in
                     addOutput
                     {
                         do = "${hecateSteamBin} --output ${outputName}";
-                        undo = "${hecateSteamBin} --stop";
+                        undo = "${steamStop}/bin/cakeos-stream-steam-stop";
                     }
                 ];
             }
