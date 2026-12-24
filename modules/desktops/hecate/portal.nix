@@ -6,17 +6,18 @@
   ...
 }:
 
-# The portal and its apps (hecate's Crossroads, Satchel, Scry, Scribe, Wisp, Ley), as options.
+# The portal and its apps (hecate's Crossroads, Satchel, Scry, Scribe, Wisp, Ley, Lectern), as options.
 # The portal and the apps are on, each with its own switch. What they do NOT do is take over:
 # `cakeos.hecate.defaultApps` keeps its values and no MIME default moves, so folders, images,
-# video, audio and text open in the same apps as before until `defaults.enable` is set.
+# video, audio, text and PDF files open in the same apps as before until `defaults.enable` is set.
 #
 #   cakeos.hecate.portal.enable = false;           # Crossroads + the shell's portal panels
 #   cakeos.hecate.portal.satchel.enable = false;   # file manager
 #   cakeos.hecate.portal.scry.enable = false;      # viewer
 #   cakeos.hecate.portal.scribe.enable = false;    # editor
 #   cakeos.hecate.portal.wisp.enable = false;      # process monitor
-#   cakeos.hecate.portal.defaults.enable = true;   # make Satchel and Scry the default apps
+#   cakeos.hecate.portal.lectern.enable = false;   # PDF viewer
+#   cakeos.hecate.portal.defaults.enable = true;   # make Satchel, Scry and Lectern the default apps
 #
 # Set them in gen/<config>.nix. Plan: docs/plans/hecate-portal.md.
 
@@ -57,10 +58,18 @@ in
       default = true;
       description = "Install Wisp, the process monitor (with its helper).";
     };
+    lectern.enable = lib.mkOption {
+      type = lib.types.bool;
+      # hecate-lectern came to hecate after this module; a lock from before it has nothing to install.
+      default = hecate ? hecate-lectern;
+      defaultText = lib.literalMD "`true` when the locked hecate has Lectern";
+      description = "Install Lectern, the PDF viewer. Okular stays installed for everything else.";
+    };
     defaults.enable = lib.mkEnableOption ''
-      Satchel and Scry as the default apps: `cakeos.hecate.defaultApps.fileManager`,
-      `imageViewer`, `videoPlayer` and `audioPlayer`, as plain defaults you can still override
-      (and the text editor stays `nvim`). Needs `satchel.enable` and `scry.enable`. It only
+      Satchel, Scry and Lectern as the default apps: `cakeos.hecate.defaultApps.fileManager`,
+      `imageViewer`, `videoPlayer`, `audioPlayer` and, with `lectern.enable`, `documentViewer`
+      (PDF files only; EPUB, comics and the rest stay with Okular), as plain defaults you can
+      still override (and the text editor stays `nvim`). Needs `satchel.enable` and `scry.enable`. It only
       moves the defaults; the old apps stay installed until you drop them yourself'';
   };
 
@@ -79,7 +88,9 @@ in
           scribe.enable = cfg.scribe.enable;
           wisp.enable = cfg.wisp.enable;
         };
-        environment.systemPackages = lib.optional cfg.scry.enable hecate.hecate-scry;
+        environment.systemPackages =
+          lib.optional cfg.scry.enable hecate.hecate-scry
+          ++ lib.optional cfg.lectern.enable hecate.hecate-lectern;
       }
 
       (lib.mkIf cfg.enable {
@@ -97,6 +108,13 @@ in
           imageViewer = lib.mkDefault "hecate-scry.desktop";
           videoPlayer = lib.mkDefault "hecate-scry.desktop";
           audioPlayer = lib.mkDefault "hecate-scry.desktop";
+          # mime.nix gives Lectern the PDF files and the next in the list everything else.
+          documentViewer = lib.mkIf cfg.lectern.enable (
+            lib.mkDefault [
+              "hecate-lectern.desktop"
+              "org.kde.okular.desktop"
+            ]
+          );
         };
       })
     ]
