@@ -309,7 +309,7 @@ in
     # shell has no printers page of its own.
     programs.system-config-printer.enable = true;
 
-    # Off unless asked for (above). Its module also makes it what asks for SSH passphrases.
+    # Off unless asked for (above).
     programs.seahorse.enable = lib.mkIf cfg.hecate.seahorse.enable true;
 
     # Skanpage finds scanners through SANE. Its udev rules give whoever is logged in at the
