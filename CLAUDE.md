@@ -164,6 +164,8 @@ on when the locked hecate has it). It is installed beside Okular; `mime.nix` giv
 KDE Connect is `modules/desktops/hecate/kdeconnect.nix` (`programs.kdeconnect.enable`). fcitx5, for
 Japanese, Chinese and Korean input, is `modules/cakeos/input-method.nix`, set with
 `cakeos.inputMethod.fcitx5.enable = true;` in `gen/<config>.nix`; it is off, and the installer does not ask.
+Under hecate, Kamoso is installed with the bundled apps. Seahorse (`cakeos.hecate.seahorse.enable`) and Vorta
+(`cakeos.hecate.vorta.enable`) are options that are off, set in `modules/desktops/hecate/apps.nix`.
 The `installer` job of `.github/workflows/flake-update.yml` builds the graphical installer against the lock
 the update made, before `commit` pushes it, so a kit change that breaks the ISO stops the lock.
 
