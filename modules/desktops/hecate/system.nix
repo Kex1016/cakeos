@@ -19,6 +19,8 @@ in
     ./apps.nix
     # The portal apps and services: all options, off by default.
     ./portal.nix
+    # Seance, the terminal, beside kitty.
+    ./seance.nix
     # Decky Loader with the gaming group.
     ./decky.nix
     # KDE Connect, the phone link.
