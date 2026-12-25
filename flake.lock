@@ -290,11 +290,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798165332,
-        "narHash": "sha256-PATx8maRqyN2929C4bjU3kC+ICxs5RrOQxCoQVehObU=",
+        "lastModified": 1798183777,
+        "narHash": "sha256-7J9Svc80UaNEWeF/Fab7lnvP17PwhU4ULC54bUNyYpE=",
         "owner": "Kex1016",
         "repo": "hecate-greetd",
-        "rev": "704884518db3291c91d60f6f41e4fab5b4710ea2",
+        "rev": "5afc73ca7594d8440c6e817ea42581f9c7f2d7c4",
         "type": "github"
       },
       "original": {
