@@ -50,7 +50,7 @@
 
     # `Mod+Return` opens $TERMINAL.
     home.sessionVariables = {
-      TERMINAL = "kitty";
+      TERMINAL = osConfig.environment.variables.TERMINAL;
       EDITOR = "nvim";
       VISUAL = "nvim";
     };

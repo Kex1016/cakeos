@@ -17,9 +17,9 @@ in
     inputs.hecate-greetd.nixosModules.default
     # The app set and its desktop entries, and the MIME defaults that point at them.
     ./apps.nix
-    # The portal apps and services: all options, off by default.
+    # The portal and hecate's own apps, each with a switch.
     ./portal.nix
-    # Seance, the terminal, beside kitty.
+    # Seance, the terminal.
     ./seance.nix
     # Decky Loader with the gaming group.
     ./decky.nix
@@ -113,8 +113,8 @@ in
       platformTheme = lib.mkDefault "kde";
     };
 
-    # Terminals. kitty is the one Mod+Return opens and the one the terminal apps
-    # in apps.nix run in; foot stays as a light second.
+    # Seance is the terminal (seance.nix); foot, below, is the spare. kitty stays until the
+    # locked hecate's shell no longer starts it by itself.
     environment.systemPackages = with pkgs; [
       kitty
       wl-clipboard
@@ -146,7 +146,7 @@ in
 
     # The IBM VGA face's bold is the double-width 2x cut, which wrecks a terminal's
     # cell grid, so anything asking for IBM VGA 8x16 in bold gets the regular face.
-    # It is a fontconfig rule rather than a terminal setting so kitty, foot and the
+    # It is a fontconfig rule rather than a terminal setting so every terminal and the
     # apps run inside them all agree. It runs last (99) and only when VGA is the
     # first family asked for, so a font stack that merely falls back to it keeps
     # its own bold. The shell loads its own copies of the fonts and is unaffected.

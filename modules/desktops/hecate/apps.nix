@@ -2,6 +2,7 @@
   pkgs,
   lib,
   config,
+  inputs,
   ...
 }:
 
@@ -9,9 +10,23 @@
 # (modules/desktops/gnome/apps.nix: libadwaita apps draw their own title bars and
 # ignore hecate's server-side decorations, and none of them take the haiiro theme).
 #
-# The rule: terminal apps in kitty where they are strong, Qt/KDE apps for the rest.
-# Qt takes the shell's colours through the KDE platform theme and draws no
-# decorations of its own, so it sits in hecate's frames like kitty does.
+# The rule: hecate's own apps first (portal.nix, seance.nix), then terminal apps in Seance
+# where they are strong, Qt/KDE apps for the rest. Qt takes the shell's colours through the
+# KDE platform theme and draws no decorations of its own, so it sits in hecate's frames like
+# Seance does.
+#
+# An app hecate has its own for is not installed. Turning ours off brings it back, defaults
+# included:
+#
+#   cakeos.hecate.portal.satchel.enable = false;   # Dolphin and Ark
+#   cakeos.hecate.portal.scry.enable = false;      # Gwenview, and mpv for video and audio
+#   cakeos.hecate.portal.scribe.enable = false;    # Neovim opens text files
+#   cakeos.hecate.portal.lectern.enable = false;   # Okular opens PDF files too
+#   cakeos.hecate.portal.wisp.enable = false;      # btop's launcher entry, Plasma's monitor
+#   cakeos.hecate.seance.enable = false;           # kitty
+#
+# Okular stays for EPUB, comics, DjVu and PostScript, and mpv for playlists and web streams:
+# Lectern and Scry don't open those.
 #
 # Two apps are bundled but off, for gen/<config>.nix to turn on:
 #
@@ -28,16 +43,23 @@
 let
   cfg = config.cakeos;
 
-  kitty = lib.getExe pkgs.kitty;
+  portal = cfg.hecate.portal;
 
-  # A terminal app, as a desktop entry that opens it in kitty under its own app id
+  # kitty and Seance take the same options.
+  terminal =
+    if cfg.hecate.seance.enable then
+      lib.getExe' inputs.hecate.packages.${pkgs.stdenv.hostPlatform.system}.hecate-seance "hecate-seance"
+    else
+      lib.getExe pkgs.kitty;
+
+  # A terminal app, as a desktop entry that opens it in the terminal under its own app id
   # (the id names the window, so the frame, the rules and the launcher's
-  # running-window match all see "yazi", not "kitty"). `keywords` are the aliases
-  # the launcher matches by: "files" finds Yazi.
+  # running-window match all see "nvim", not "hecate-seance"). `keywords` are the aliases
+  # the launcher matches by: "music" finds cmus.
   #
   # These are Home Manager entries on purpose: ~/.local/share/applications comes
   # first in XDG_DATA_DIRS, so they replace the Terminal=true entries nixpkgs ships
-  # for yazi, btop and neovim instead of listing a second row beside them.
+  # for btop and neovim instead of listing a second row beside them.
   terminalApp =
     {
       id,
@@ -57,7 +79,7 @@ let
         categories
         mimeType
         ;
-      exec = "${kitty} --class ${id} --title ${name} ${exec}";
+      exec = "${terminal} --class ${id} --title ${name} ${exec}";
       terminal = false;
       type = "Application";
       settings = {
@@ -68,29 +90,39 @@ let
 
   textTypes = import ./mime-text-types.nix;
 
-  terminalApps = {
-    yazi = terminalApp {
-      id = "yazi";
-      name = "Yazi";
-      exec = "${lib.getExe pkgs.yazi} %f";
-      genericName = "File Manager";
-      icon = "system-file-manager";
-      keywords = [
-        "files"
-        "file manager"
-        "folders"
-        "explorer"
-        "browse"
-        "directory"
-      ];
-      categories = [
-        "System"
-        "FileManager"
-        "ConsoleOnly"
-      ];
-      mimeType = [ "inode/directory" ];
-    };
+  # btop stays a command, for a console or a login over SSH. The launcher has Wisp, unless that
+  # is off; a hidden entry covers the one btop ships.
+  btopEntry =
+    if portal.wisp.enable then
+      {
+        name = "btop";
+        exec = "btop";
+        noDisplay = true;
+      }
+    else
+      terminalApp {
+        id = "btop";
+        name = "btop";
+        exec = lib.getExe pkgs.btop;
+        genericName = "System Monitor";
+        icon = "utilities-system-monitor";
+        keywords = [
+          "monitor"
+          "system monitor"
+          "processes"
+          "task manager"
+          "cpu"
+          "memory"
+          "resources"
+        ];
+        categories = [
+          "System"
+          "Monitor"
+          "ConsoleOnly"
+        ];
+      };
 
+  terminalApps = {
     # CakeVim, the Neovim set up by modules/home/editor/cakevim.nix. By name, so it
     # is whichever nvim the user's profile holds.
     nvim = terminalApp {
@@ -115,27 +147,7 @@ let
       mimeType = textTypes;
     };
 
-    btop = terminalApp {
-      id = "btop";
-      name = "btop";
-      exec = lib.getExe pkgs.btop;
-      genericName = "System Monitor";
-      icon = "utilities-system-monitor";
-      keywords = [
-        "monitor"
-        "system monitor"
-        "processes"
-        "task manager"
-        "cpu"
-        "memory"
-        "resources"
-      ];
-      categories = [
-        "System"
-        "Monitor"
-        "ConsoleOnly"
-      ];
-    };
+    btop = btopEntry;
 
     cmus = terminalApp {
       id = "cmus";
@@ -206,35 +218,68 @@ in
   options.cakeos.hecate.defaultApps =
     let
       appOption =
-        description: default: example:
+        description: default: old: example:
         lib.mkOption {
           type = lib.types.coercedTo lib.types.str lib.singleton (lib.types.listOf lib.types.str);
-          inherit default example;
+          default = if default.ours then default.app else old;
+          defaultText = lib.literalMD "`${builtins.toJSON default.app}`, or `${builtins.toJSON old}` with ${default.name} off";
+          inherit example;
           description = ''
             ${description}
 
-            A desktop file id (`yazi.desktop`) or a list of them, first choice first. The
-            ids of what hecate installs: `yazi.desktop` and `org.kde.dolphin.desktop` (files),
-            `nvim.desktop` and `org.kde.kate.desktop` (text), `org.kde.gwenview.desktop`,
-            `org.kde.okular.desktop`, `org.kde.ark.desktop`, `mpv.desktop`, `zen-beta.desktop`.
+            A desktop file id (`hecate-satchel.desktop`) or a list of them, first choice first.
+            The ids of what hecate installs: `hecate-satchel.desktop` (files, archives),
+            `moe.haiiro.scribe.desktop` and `nvim.desktop` (text), `hecate-scry.desktop` (images,
+            video, audio), `hecate-lectern.desktop` (pdf only), `org.kde.okular.desktop`,
+            `mpv.desktop`, `zen-beta.desktop`.
             `ls /run/current-system/sw/share/applications ~/.local/share/applications`
             lists every id on a running system.
           '';
         };
+      satchel = {
+        name = "Satchel";
+        app = "hecate-satchel.desktop";
+        ours = portal.satchel.enable;
+      };
+      scry = {
+        name = "Scry";
+        app = "hecate-scry.desktop";
+        ours = portal.scry.enable;
+      };
+      scribe = {
+        name = "Scribe";
+        app = "moe.haiiro.scribe.desktop";
+        ours = portal.scribe.enable;
+      };
+      lectern = {
+        name = "Lectern";
+        # mime.nix gives Lectern the PDF files and the next in the list everything else.
+        app = [
+          "hecate-lectern.desktop"
+          "org.kde.okular.desktop"
+        ];
+        ours = portal.lectern.enable;
+      };
     in
     {
-      fileManager = appOption "What opens folders." "yazi.desktop" "org.kde.dolphin.desktop";
+      fileManager = appOption "What opens folders." satchel "org.kde.dolphin.desktop" "yazi.desktop";
       textEditor =
-        appOption "What opens text, source and config files." "nvim.desktop"
+        appOption "What opens text, source and config files." scribe "nvim.desktop"
           "org.kde.kate.desktop";
-      imageViewer = appOption "What opens pictures." "org.kde.gwenview.desktop" "imv.desktop";
+      imageViewer = appOption "What opens pictures." scry "org.kde.gwenview.desktop" "imv.desktop";
       documentViewer =
-        appOption "What opens pdf, epub, comics and djvu (`hecate-lectern.desktop` gets only pdf)." "org.kde.okular.desktop"
+        appOption "What opens pdf, epub, comics and djvu (`hecate-lectern.desktop` gets only pdf)." lectern
+          "org.kde.okular.desktop"
           "org.pwmt.zathura.desktop";
-      archiver = appOption "What opens archives and disc images." "org.kde.ark.desktop" "yazi.desktop";
-      videoPlayer = appOption "What opens video." "mpv.desktop" "haruna.desktop";
-      audioPlayer = appOption "What opens audio." "mpv.desktop" "cmus.desktop";
-      browser = appOption "What opens web links and html." "zen-beta.desktop" "firefox.desktop";
+      archiver = appOption "What opens archives and disc images." satchel "org.kde.ark.desktop" "yazi.desktop";
+      videoPlayer = appOption "What opens video." scry "mpv.desktop" "haruna.desktop";
+      audioPlayer = appOption "What opens audio." scry "mpv.desktop" "cmus.desktop";
+      browser = lib.mkOption {
+        type = lib.types.coercedTo lib.types.str lib.singleton (lib.types.listOf lib.types.str);
+        default = "zen-beta.desktop";
+        example = "firefox.desktop";
+        description = "What opens web links and html, as a desktop file id or a list of them.";
+      };
       mimeTypes = lib.mkOption {
         type = lib.types.attrsOf (
           lib.types.coercedTo lib.types.str lib.singleton (lib.types.listOf lib.types.str)
@@ -257,17 +302,13 @@ in
     environment.systemPackages =
       with pkgs;
       [
-        # Terminal apps (the entries above run them in kitty), and what Yazi's
-        # previews call out to.
-        yazi
+        # Terminal apps (the entries above run them in the terminal), and commands to have at hand.
         btop
         cmus
         gdu
         caligula
-        ffmpegthumbnailer
         poppler-utils
         imagemagick
-        resvg
         fd
         ripgrep
         fzf
@@ -280,27 +321,31 @@ in
       ]
       ++ lib.optional cfg.hecate.vorta.enable vorta # Déjà Dup; brings its own borg
       ++ (with kdePackages; [
-        dolphin # Nautilus, for drag and drop and the places panel; Yazi is the default
-        kio-extras # smb://, mtp://, thumbnails of everything Dolphin lists
+        kio-extras # smb://, mtp:// and thumbnails in the Qt apps' file dialogs
         ffmpegthumbs
         kdegraphics-thumbnailers
-        kimageformats # avif, heif, jxl, psd for Gwenview and the thumbnailers
-        gwenview # Loupe
-        okular # Papers: pdf, epub, comics
-        ark # File Roller
+        kimageformats # avif, heif, jxl, psd for the Qt apps
+        okular # epub, comics, djvu, postscript; Lectern has the pdf files
         kolourpaint # Drawing
         filelight # Disk Usage Analyzer
         skanpage # Simple Scan
         kamoso # Snapshot
         krdc # Connections
         ksystemlog # Logs
-        plasma-systemmonitor # Resources and System Monitor; the shell's task manager button
-        # What the shell's own buttons start (apps.* in its config): the network and
-        # Bluetooth pages, as kcmshell6 modules.
-        kcmutils
-        plasma-nm
-        bluedevil
-      ]);
+      ])
+      # What hecate's own apps replace, back when one of them is off.
+      ++ lib.optionals (!portal.satchel.enable) [
+        kdePackages.dolphin
+        kdePackages.ark
+      ]
+      ++ lib.optional (!portal.scry.enable) kdePackages.gwenview
+      ++ lib.optional (!portal.wisp.enable) kdePackages.plasma-systemmonitor;
+
+    # "Show in folder" starts Satchel when no file manager runs (Dolphin ships its own service).
+    programs.hecate.satchel.fileManager1 = portal.satchel.enable;
+
+    # Bluetooth is Ley's (Settings › bluetooth): blueman's pairing agent would only fight it.
+    services.blueman.enable = false;
 
     # Partition Manager (Disks); its helper needs this service and polkit rules.
     programs.partition-manager.enable = true;
@@ -324,19 +369,8 @@ in
         lib.mkIf (osConfig.cakeos.desktop == "hecate") {
           xdg.desktopEntries = terminalApps;
 
-          # Blueman's applet stays off here (services.blueman is on for every desktop):
-          # the shell has its own tray and pairing prompts, and two pairing agents would
-          # fight over them. blueman-manager still opens from the launcher.
-          xdg.configFile."autostart/blueman.desktop" = {
-            # over a file Plasma's autostart settings may have left there
-            force = true;
-            text = ''
-              [Desktop Entry]
-              Type=Application
-              Name=Blueman Applet
-              Hidden=true
-            '';
-          };
+          # Lectern reads the PDF files, and Okular is the one for the rest.
+          programs.zathura.enable = false;
         }
       )
     ];

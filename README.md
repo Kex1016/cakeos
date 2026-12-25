@@ -192,10 +192,21 @@ cakeos.groups = [ "gaming" "development" ];
 cakeos.hardware = [ "airpods" ];
 
 cakeos.hecate.defaultApps = {
-  fileManager = "org.kde.dolphin.desktop";  # yazi by default
-  textEditor = "org.kde.kate.desktop";      # nvim by default
+  textEditor = "nvim.desktop";   # Scribe by default
+  audioPlayer = "cmus.desktop";  # Scry by default
   mimeTypes."image/svg+xml" = "org.kde.okular.desktop";
 };
+```
+
+hecate's own apps are the defaults: Seance (terminal), Satchel (files and archives), Scry (pictures, video, audio), Scribe (text), Lectern (PDF) and Wisp (processes). Switching one off brings back the app it replaced:
+
+```nix
+cakeos.hecate.seance.enable = false;          # kitty
+cakeos.hecate.portal.satchel.enable = false;  # Dolphin and Ark
+cakeos.hecate.portal.scry.enable = false;     # Gwenview and mpv
+cakeos.hecate.portal.scribe.enable = false;   # Neovim
+cakeos.hecate.portal.lectern.enable = false;  # Okular, which always opens EPUB and comics
+cakeos.hecate.portal.wisp.enable = false;     # btop and Plasma's System Monitor
 ```
 
 Under hecate, Kamoso (the camera app) is installed with the rest of the bundled apps. Two more are off until you turn them on in `gen/<config>.nix`: `cakeos.hecate.seahorse.enable = true;` for Seahorse, the GNOME Keyring's app, and `cakeos.hecate.vorta.enable = true;` for Vorta, the backup app over Borg.

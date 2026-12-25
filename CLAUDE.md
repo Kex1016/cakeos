@@ -122,14 +122,14 @@ Each `modules/desktops/<de>/` provides:
   stashes it when switching away and restores it on return. `modules/desktops/state.nix`
   collects them as plain Nix so the script can `nix eval --file` it. Only list what is *this*
   desktop's: state shared with another desktop stays out, or switching would hide it from the
-  other one. hecate and Plasma both run the Qt apps (Dolphin, Gwenview, Okular) and KDE's file
+  other one. hecate and Plasma both run the Qt apps (Okular, KolourPaint) and KDE's file
   dialog, so their state, including `user-places.xbel`, is in neither `state.nix`
 
 `hecate/` is the exception to "DE packages from nixpkgs": it comes from the `hecate` flake
 input (Kex1016/hecate, public, fetched with the plain `github:` fetcher). Its
 `system.nix` and `home.nix` import that flake's NixOS and Home Manager modules unconditionally
 (they only declare options) and enable them under the usual gate. Its apps are its own:
-`apps.nix` (kitty terminal apps with desktop entries, the Qt app set, and the
+`apps.nix` (terminal apps that run in Seance, the Qt app set, and the
 `cakeos.hecate.defaultApps` options) and `mime.nix`; GNOME's app set and MIME file are not used.
 Qt apps follow KDE's platform theme. kitty, foot, GTK and Qt get hecate's fixed haiiro templates
 (its Home Manager module's `shell.theming.apps` and `.qt`: `gtk.css`, a seeded `kdeglobals` with the
@@ -155,11 +155,16 @@ configures it under Settings → hecate-greetd. `cakeos.autoLogin` becomes greet
 `initial_session`. `HECATE_GREETD_SRC=<checkout> ./build-vm.sh hecate` builds against a local
 hecate-greetd.
 
-Seance, hecate's terminal, is `modules/desktops/hecate/seance.nix`: it installs `hecate-seance`
-beside kitty and takes nothing over (kitty stays the default). Off with `cakeos.hecate.seance.enable = false`;
+hecate's own apps are the defaults, and what they replace is not installed: Seance (kitty), Satchel (Dolphin,
+Ark, Yazi), Scry (Gwenview, Haruna), Scribe (Neovim, which stays `$EDITOR`), Lectern (Okular and zathura for PDF),
+Wisp (Plasma's System Monitor) and Ley (blueman, KDE's network and Bluetooth pages). Switching one of the apps
+off brings back what it replaced; `apps.nix` has the list. foot is the spare terminal.
+
+Seance, hecate's terminal, is `modules/desktops/hecate/seance.nix`: `$TERMINAL`, xdg-terminal-exec and the
+terminal apps go to it. Off with `cakeos.hecate.seance.enable = false`, which is kitty again;
 its settings are Home Manager's `programs.hecate.seance.settings`. Lectern, the PDF viewer, is `modules/desktops/hecate/portal.nix` (`cakeos.hecate.portal.lectern.enable`,
-on when the locked hecate has it). It is installed beside Okular; `mime.nix` gives it PDF only, and
-`cakeos.hecate.portal.defaults.enable` (off) makes it the PDF default.
+on when the locked hecate has it). `mime.nix` gives it PDF only; EPUB, comics, DjVu and PostScript go to Okular,
+and playlists, which Scry doesn't read, to mpv.
 
 KDE Connect is `modules/desktops/hecate/kdeconnect.nix` (`programs.kdeconnect.enable`). fcitx5, for
 Japanese, Chinese and Korean input, is `modules/cakeos/input-method.nix`, set with
@@ -345,20 +350,19 @@ card to hecate's generic `programs.hecate.distroLogo` (hecate itself carries no 
 ### Options added with the haiiro shell
 
 - `cakeos.hecate.defaultApps` (hecate, `apps.nix`): one role per default app, each a desktop-file
-  id or a list of them (first choice first): `fileManager` (yazi), `textEditor` (nvim),
-  `imageViewer` (gwenview), `documentViewer` (okular), `archiver` (ark), `videoPlayer` and
-  `audioPlayer` (mpv), `browser` (zen-beta). `mimeTypes` overrides single types, applied last.
-  Dolphin, Gwenview, Okular and Ark are always installed, so switching among them needs nothing
-  else. Set it in `gen/<config>.nix`:
+  id or a list of them (first choice first): `fileManager` (Satchel), `textEditor` (Scribe),
+  `imageViewer` (Scry), `documentViewer` (Lectern, then Okular), `archiver` (Satchel), `videoPlayer` and
+  `audioPlayer` (Scry), `browser` (zen-beta). `mimeTypes` overrides single types, applied last.
+  Set it in `gen/<config>.nix`:
 
   ```nix
   cakeos.hecate.defaultApps = {
-    fileManager = "org.kde.dolphin.desktop";
+    textEditor = "nvim.desktop";
     mimeTypes."application/x-shellscript" = "org.kde.kate.desktop";
   };
   ```
 
-  An app that is not installed (kate, imv) must be added by the user.
+  An app that is not installed (kate, Dolphin) must be added by the user.
 - `cakeos.claude.cli`, `cakeos.claude.hooks`, `cakeos.claude.mcp` and `cakeos.claude.shell`
   (`modules/home/apps/claude.nix`). `cli` installs Claude Code, pinned by `flake.lock`. `hooks`
   registers the bridge that reports Claude sessions to the shell (its `hook.py` and python env

@@ -9,8 +9,8 @@
 #
 # Every entry names a desktop file by id. Which app each role (folders, text, images,
 # ...) gets is the option cakeos.hecate.defaultApps, declared in apps.nix; set it in
-# gen/<config>.nix, e.g. `cakeos.hecate.defaultApps.fileManager = "org.kde.dolphin.desktop";`.
-# The ids of the terminal apps are written by apps.nix (yazi, nvim); the browser's by
+# gen/<config>.nix, e.g. `cakeos.hecate.defaultApps.textEditor = "nvim.desktop";`.
+# The ids of the terminal apps are written by apps.nix (nvim); the browser's by
 # Home Manager (programs.zen-browser, modules/home/apps/browsers.nix).
 
 let
@@ -30,6 +30,14 @@ let
     in
     if others == [ ] then [ "org.kde.okular.desktop" ] else others;
   archiver = choice.archiver;
+  # The same for playlists, which Scry doesn't read.
+  playlistPlayer =
+    player:
+    let
+      others = lib.remove "hecate-scry.desktop" player;
+    in
+    if others == [ ] then [ "mpv.desktop" ] else others;
+  gunzipper = lib.remove "hecate-satchel.desktop" archiver;
   browser = choice.browser;
 
   forEach = types: app: lib.genAttrs types (_: app);
@@ -54,7 +62,6 @@ let
       "video/ogg"
       "video/quicktime"
       "video/vnd.divx"
-      "video/vnd.mpegurl"
       "video/vnd.rn-realvideo"
       "video/webm"
       "video/x-avi"
@@ -76,19 +83,22 @@ let
       "audio/flac"
       "audio/mp4"
       "audio/mpeg"
-      "audio/mpegurl"
       "audio/ogg"
       "audio/opus"
       "audio/vorbis"
       "audio/x-flac"
       "audio/x-mp3"
-      "audio/x-mpegurl"
       "audio/x-oggflac"
-      "audio/x-scpls"
       "audio/x-vorbis"
       "audio/x-vorbis+ogg"
       "audio/x-wav"
     ] audioPlayer
+    // forEach [ "video/vnd.mpegurl" ] (playlistPlayer videoPlayer)
+    // forEach [
+      "audio/mpegurl"
+      "audio/x-mpegurl"
+      "audio/x-scpls"
+    ] (playlistPlayer audioPlayer)
     // forEach [
       "image/png"
       "image/jpeg"
@@ -114,7 +124,6 @@ let
     ] bookViewer
     // forEach [
       "application/zip"
-      "application/gzip"
       "application/x-7z-compressed"
       "application/x-tar"
       "application/x-compressed-tar"
@@ -125,6 +134,8 @@ let
       "application/x-cd-image"
       "application/x-iso9660-image"
     ] archiver
+    # One compressed file, not an archive: Satchel can't look into those.
+    // lib.optionalAttrs (gunzipper != [ ]) { "application/gzip" = gunzipper; }
     // forEach [
       "x-scheme-handler/http"
       "x-scheme-handler/https"

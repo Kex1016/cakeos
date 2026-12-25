@@ -21,13 +21,6 @@ lib.mkMerge [
     ];
   })
 
-  (forGroup "media" {
-    home.packages = with pkgs; [
-      mpv
-      haruna
-    ];
-  })
-
   (forGroup "gaming" {
     # gamescope and the 32-bit drivers come from programs.hecate.gaming.
     home.packages = with pkgs; [ mangohud ];

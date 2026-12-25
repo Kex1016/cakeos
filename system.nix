@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   imports = [
     ./modules/cakeos/install-options.nix
@@ -103,7 +103,7 @@
     wireplumber.enable = true;
   };
 
-  services.blueman.enable = true;
+  services.blueman.enable = lib.mkDefault true;
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   home.packages = with pkgs; [
@@ -17,7 +17,7 @@
     };
 
     zathura = {
-      enable = true;
+      enable = lib.mkDefault true;
     };
 
     keepassxc = {
