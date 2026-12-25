@@ -265,11 +265,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798165282,
-        "narHash": "sha256-rp/iJDHxrHOHsITjoz8DvffvD4Mavs4kxUR/N1loRhY=",
+        "lastModified": 1798183754,
+        "narHash": "sha256-jE5sG2BheBjRilcJQYnOHs8B3AAW5GpMmQyZ96V/agA=",
         "owner": "Kex1016",
         "repo": "hecate",
-        "rev": "144cb861ac5f2cdcc0986821e568a71b1803553f",
+        "rev": "cb0ec807c8215be032e53184ccb2d1d47a729e47",
         "type": "github"
       },
       "original": {
@@ -558,11 +558,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798171439,
-        "narHash": "sha256-Iu3E0fSM2dD4JfzvoB1uUKGHOQIXTaWwjMnJ8/fk+Ik=",
+        "lastModified": 1798182009,
+        "narHash": "sha256-KtDksOLspTD9QhT2MPimk9QzcyXZUktKDXlrhT2gc+4=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "401e1e1447dcc233beea64db9383831b5a9b504b",
+        "rev": "91b5aa28fa083ca658330b501677fcb767e7e1c4",
         "type": "github"
       },
       "original": {
