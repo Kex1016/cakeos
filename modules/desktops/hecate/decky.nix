@@ -14,6 +14,13 @@
     lib.mkIf (config.cakeos.desktop == "hecate" && builtins.elem "gaming" config.cakeos.groups) {
       programs.hecate.gaming.decky = {
         enable = lib.mkDefault true;
+        # nixpkgs' multidict is newer than Decky 3.3.1 declares, which fails its build.
+        # Drop this once hecate's package accepts it.
+        package = lib.mkDefault (
+          options.programs.hecate.gaming.decky.package.default.overridePythonAttrs (old: {
+            pythonRelaxDeps = old.pythonRelaxDeps ++ [ "multidict" ];
+          })
+        );
         user = lib.mkDefault config.cakeos.primaryUser;
         allowedUsers = lib.mkDefault [ config.cakeos.primaryUser ];
       };
