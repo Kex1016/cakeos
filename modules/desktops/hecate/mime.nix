@@ -22,6 +22,13 @@ let
   audioPlayer = choice.audioPlayer;
   imageViewer = choice.imageViewer;
   docViewer = choice.documentViewer;
+  # Lectern opens PDF files and nothing else, and a default that can't read a type is still started
+  # for it, so the other documents go to the next app in the list.
+  bookViewer =
+    let
+      others = lib.remove "hecate-lectern.desktop" docViewer;
+    in
+    if others == [ ] then [ "org.kde.okular.desktop" ] else others;
   archiver = choice.archiver;
   browser = choice.browser;
 
@@ -96,13 +103,15 @@ let
     ] imageViewer
     // forEach [
       "application/pdf"
+    ] docViewer
+    // forEach [
       "application/epub+zip"
       "application/x-cbz"
       "application/x-cbr"
       "application/vnd.comicbook+zip"
       "image/vnd.djvu"
       "application/postscript"
-    ] docViewer
+    ] bookViewer
     // forEach [
       "application/zip"
       "application/gzip"

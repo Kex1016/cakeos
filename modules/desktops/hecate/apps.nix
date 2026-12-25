@@ -218,7 +218,7 @@ in
           "org.kde.kate.desktop";
       imageViewer = appOption "What opens pictures." "org.kde.gwenview.desktop" "imv.desktop";
       documentViewer =
-        appOption "What opens pdf, epub, comics and djvu." "org.kde.okular.desktop"
+        appOption "What opens pdf, epub, comics and djvu (`hecate-lectern.desktop` gets only pdf)." "org.kde.okular.desktop"
           "org.pwmt.zathura.desktop";
       archiver = appOption "What opens archives and disc images." "org.kde.ark.desktop" "yazi.desktop";
       videoPlayer = appOption "What opens video." "mpv.desktop" "haruna.desktop";
