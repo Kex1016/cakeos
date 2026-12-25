@@ -198,6 +198,8 @@ cakeos.hecate.defaultApps = {
 };
 ```
 
+Under hecate, Kamoso (the camera app) is installed with the rest of the bundled apps. Two more are off until you turn them on in `gen/<config>.nix`: `cakeos.hecate.seahorse.enable = true;` for Seahorse, the GNOME Keyring's app, and `cakeos.hecate.vorta.enable = true;` for Vorta, the backup app over Borg.
+
 <h3 id="claude--apple">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/s-claude-dark.png">

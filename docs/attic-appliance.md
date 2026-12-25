@@ -184,6 +184,12 @@ time, but the reminder still applies.
 Garbage collection keeps the last five system generations, so the previous generation that
 rollback needs is kept.
 
+### Going back to an older system
+
+`cakeos-attic-update apply` refuses a system that is older than the one running, because the
+nixpkgs it was built from is older. To install it anyway, run `cakeos-attic-update apply --allow-downgrade`.
+Rollback is a separate path; this check is not part of it.
+
 ## 6. Restore from the S3 backup
 
 The database is replicated to the bucket by Litestream, under `backup.prefix`
