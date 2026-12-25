@@ -88,6 +88,13 @@
           inputs.nix-cachyos-kernel.overlays.pinned
           inputs.millennium.overlays.default
           inputs.affinity-nix.overlays.default
+          # nixpkgs' Python metadata check fails npm-lockfile-fix, whose setup.py still says
+          # 0.1.0, and drawio needs it. Remove once nixpkgs builds the package again.
+          (final: prev: {
+            npm-lockfile-fix = prev.npm-lockfile-fix.overridePythonAttrs (_: {
+              dontCheckPythonMetadata = true;
+            });
+          })
         ];
       };
 
