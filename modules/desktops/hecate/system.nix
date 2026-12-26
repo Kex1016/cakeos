@@ -113,13 +113,16 @@ in
       platformTheme = lib.mkDefault "kde";
     };
 
-    # Seance is the terminal (seance.nix); foot, below, is the spare. kitty stays until the
-    # locked hecate's shell no longer starts it by itself.
-    environment.systemPackages = with pkgs; [
-      kitty
-      wl-clipboard
-      adwaita-icon-theme
-    ];
+    # Seance is the terminal (seance.nix); foot, below, is the spare. kitty's terminfo stays, so
+    # that a login over SSH from a kitty elsewhere works.
+    environment.systemPackages =
+      with pkgs;
+      [
+        kitty.terminfo
+        wl-clipboard
+        adwaita-icon-theme
+      ]
+      ++ lib.optional (!config.cakeos.hecate.seance.enable) kitty;
 
     programs = {
       # Colours and the haiiro face come from hecate's foot template: the user's
