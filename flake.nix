@@ -94,6 +94,11 @@
             npm-lockfile-fix = prev.npm-lockfile-fix.overridePythonAttrs (_: {
               dontCheckPythonMetadata = true;
             });
+            # gamescope keeps libwayland's 4 KiB event buffer, so a Wayland game that hitches while
+            # the mouse moves is disconnected. Remove once gamescope raises the limit itself.
+            gamescope = prev.gamescope.overrideAttrs (old: {
+              patches = old.patches ++ [ ./modules/system/apps/patches/gamescope-event-buffer.patch ];
+            });
           })
         ];
       };
