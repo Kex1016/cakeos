@@ -1,6 +1,45 @@
-{ pkgs, inputs, ... }:
+{
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   theme = import ../../../theme { inherit pkgs; };
+
+  # The Cake, as truecolor half blocks (theme/logo.py).
+  logoHeight = 15;
+  # Everything fastfetch prints, one line each and in this order.
+  fetchLines = [
+    {
+      type = "title";
+      color = {
+        user = "green";
+        at = "red";
+        host = "blue";
+      };
+    }
+    "os"
+    "kernel"
+    "memory"
+    {
+      type = "packages";
+      # One count per package manager. Split into system and user profiles, the
+      # line is wider than a new terminal window.
+      combined = true;
+    }
+    "uptime"
+    {
+      type = "colors";
+      key = "Colors";
+      block = {
+        range = [
+          1
+          6
+        ];
+      };
+    }
+  ];
 in
 {
   home.packages = with pkgs; [
@@ -93,13 +132,12 @@ in
     fastfetch = {
       enable = true;
       settings = {
-        # The Cake, as truecolor half blocks (theme/logo.py): 22 columns,
-        # 15 rows. Raw logos print as they are, so fastfetch needs the size.
+        # Raw logos print as they are, so fastfetch needs the size.
         logo = {
           type = "file-raw";
           source = "${theme.logo}/share/cakeos/logo/fastfetch.txt";
           width = 22;
-          height = 15;
+          height = logoHeight;
           padding = {
             top = 1;
             right = 2;
@@ -113,32 +151,12 @@ in
           color = "blue";
           separator = "  ";
           key.type = "icon";
+          # In a narrow window, cut a line off rather than wrap it into the logo.
+          disableLinewrap = true;
         };
-        modules = [
-          {
-            type = "title";
-            color = {
-              user = "green";
-              at = "red";
-              host = "blue";
-            };
-          }
-          "os"
-          "kernel"
-          "memory"
-          "packages"
-          "uptime"
-          {
-            type = "colors";
-            key = "Colors";
-            block = {
-              range = [
-                1
-                6
-              ];
-            };
-          }
-        ];
+        # Blank lines above the text centre it on the logo, which starts one
+        # row down (its top padding).
+        modules = lib.replicate (1 + (logoHeight - builtins.length fetchLines) / 2) "break" ++ fetchLines;
       };
     };
   };
