@@ -13,15 +13,18 @@
 # SSH key for GitHub. The repo is public, so an anonymous clone works.
 const REPO_URL = "https://github.com/Kex1016/cakeos.git"
 const API = "https://api.github.com/repos/Kex1016/cakeos"
+const HEADERS = [User-Agent cakeos-updater Accept application/vnd.github+json]
 
 # Keep in step with cakeos-wm's BRANCH.
 const BRANCH = "main"
 # Branches that were merged into main: machines that recorded one follow main.
 const RETIRED_BRANCHES = ["feat/hecate" "modularity"]
 const TARGET_DIR = "/etc/cakeos"
-# Which upstream commit is installed: written after every sync (and by the
-# installer and cakeos-wm), read by `check`. Not part of the repo.
+# Which upstream commit is installed: written once a rebuild has set the new
+# system (and by the installer and cakeos-wm), read by `check`. Not part of the repo.
 const VERSION_FILE = ".cakeos-version"
+# The system the machine starts next; a rebuild that worked points it at the new one.
+const SYSTEM_PROFILE = "/nix/var/nix/profiles/system"
 
 # This copy hands over to the latest CakeOS's updater, which decides where updates come from
 # and how they're applied, however old the install. That copy runs with CAKEOS_UPDATER_LATEST
@@ -60,7 +63,7 @@ def is-root [] {
     (^id -u | into int) == 0
 }
 
-# { repo, branch, rev, updated } of the installed CakeOS, or null when unknown
+# { repo, branch, rev, updated, built } of the installed CakeOS, or null when unknown
 # (installed before versions were recorded).
 def installed-version [] {
     let file = ($TARGET_DIR | path join $VERSION_FILE)
@@ -70,14 +73,41 @@ def installed-version [] {
     try { open --raw $file | from json } catch { null }
 }
 
-# The branch to follow: the one this machine was installed from, unless it was retired.
+# The installed commit, or null when that isn't certain. Updaters before `built` recorded the
+# commit when its files arrived, whether or not the rebuild that followed worked: such a
+# record is only believed when the system was set after it.
+def installed-rev [installed] {
+    let rev = $installed.rev?
+    if $rev == null or ($installed.built? | default false) or $installed.updated? == null {
+        return $rev
+    }
+    let recorded = try { $installed.updated | into datetime } catch { return $rev }
+    let set = try { ls --directory $SYSTEM_PROFILE | get 0.modified } catch { return $rev }
+    if $set < $recorded { null } else { $rev }
+}
+
+# The branch to follow: the one this machine was installed from, until main has all of it
+# (it was merged) or it is gone.
 def tracked-branch [installed] {
     let branch = ($installed.branch? | default $BRANCH)
-    if $branch in $RETIRED_BRANCHES { $BRANCH } else { $branch }
+    if $branch == $BRANCH or $branch in $RETIRED_BRANCHES {
+        return $BRANCH
+    }
+    let answer = try {
+        http get --full --allow-errors --headers $HEADERS $"($API)/compare/($BRANCH)...($branch)"
+    } catch {
+        return $branch
+    }
+    # "behind": main contains the branch and has moved on.
+    if $answer.status == 404 or ($answer.status == 200 and $answer.body.status? == "behind") {
+        $BRANCH
+    } else {
+        $branch
+    }
 }
 
 def github [path: string] {
-    http get --headers [User-Agent cakeos-updater Accept application/vnd.github+json] $"($API)/($path)"
+    http get --headers $HEADERS $"($API)/($path)"
 }
 
 def commit-summary [c] {
@@ -94,7 +124,7 @@ def check-status [] {
     let installed = (installed-version)
     let branch = (tracked-branch $installed)
     let latest = (github $"commits/($branch)").sha
-    let rev = $installed.rev?
+    let rev = (installed-rev $installed)
     if $rev == null {
         # Unknown version: show what's recent, and call it an update.
         let recent = (github $"commits?sha=($branch)&per_page=10" | each { |c| commit-summary $c })
@@ -120,7 +150,8 @@ def check-status [] {
     }
 }
 
-# Clone the branch and rsync it over /etc/cakeos, keeping gen/. Returns the new revision.
+# Clone the branch and rsync it over /etc/cakeos, keeping gen/. Returns the version record
+# for `rebuild` to write: until the system is built, the old one is what's installed.
 def sync-upstream [branch: string] {
     mkdir $TARGET_DIR
     cd $TARGET_DIR
@@ -170,15 +201,8 @@ def sync-upstream [branch: string] {
 
     rm -rf $tmp_dir
 
-    {
-        repo: $REPO_URL
-        branch: $branch
-        rev: $rev
-        updated: (date now | format date "%+")
-    } | to json | save -f ($TARGET_DIR | path join $VERSION_FILE)
-
-    print $"==> Upstream changes applied \(($rev | str substring 0..7)\); 'gen/' was preserved."
-    $rev
+    print $"==> Fetched CakeOS \(($rev | str substring 0..7)\); 'gen/' was preserved."
+    { repo: $REPO_URL, branch: $branch, rev: $rev }
 }
 
 # The flake attribute this machine builds, from gen/<name>.nix.
@@ -200,7 +224,19 @@ def target-caches [config: string] {
     | from json)
 }
 
-def rebuild [mode: string] {
+def system-link [] {
+    try { ^readlink $SYSTEM_PROFILE | str trim } catch { "" }
+}
+
+def record-version [version: record] {
+    $version
+    | merge { updated: (date now | format date "%+"), built: true }
+    | to json
+    | save -f ($TARGET_DIR | path join $VERSION_FILE)
+}
+
+# Build the synced files (`version`, from sync-upstream) and make them the system.
+def rebuild [mode: string, version: record] {
     let name = (config-name)
     if ($name | is-empty) {
         error make { msg: "Could not detect the configuration name from gen/." }
@@ -208,9 +244,19 @@ def rebuild [mode: string] {
     print $"==> Rebuilding the system \(nixos-rebuild ($mode), configuration ($name)\)..."
     cd $TARGET_DIR
     let caches = (target-caches $".#nixosConfigurations.($name)")
-    (^nixos-rebuild $mode --flake $".#($name)"
-        --option substituters ($caches.substituters | str join " ")
-        --option trusted-public-keys ($caches.keys | str join " "))
+    let before = (system-link)
+    try {
+        (^nixos-rebuild $mode --flake $".#($name)"
+            --option substituters ($caches.substituters | str join " ")
+            --option trusted-public-keys ($caches.keys | str join " "))
+    } catch { |e|
+        # Built and set, but something failed after that (a unit that didn't start).
+        if (system-link) != $before {
+            record-version $version
+        }
+        error make { msg: $"nixos-rebuild failed: ($e.msg)" }
+    }
+    record-version $version
     print "==> Rebuild completed successfully."
 }
 
@@ -257,8 +303,7 @@ def "main apply" [
         exit 1
     }
     try {
-        sync-upstream (tracked-branch (installed-version)) | ignore
-        rebuild $mode
+        rebuild $mode (sync-upstream (tracked-branch (installed-version)))
     } catch { |e|
         print $"!!! ($e.msg)"
         exit 1
@@ -275,8 +320,8 @@ def main [] {
     }
     run-latest
 
-    try {
-        sync-upstream (tracked-branch (installed-version)) | ignore
+    let version = try {
+        sync-upstream (tracked-branch (installed-version))
     } catch { |e|
         print $"!!! Error: ($e.msg)"
         exit 1
@@ -285,11 +330,12 @@ def main [] {
     # Ask to rebuild.
     let confirm = (input "Would you like to apply the changes now? (nixos-rebuild boot) [y/N]: ")
     if ($confirm !~ '(?i)^y') {
+        print "==> Not applied: the installed system stays as it is. Run update-cakeos again to apply it."
         return
     }
 
     try {
-        rebuild boot
+        rebuild boot $version
     } catch { |e|
         print $"==> Rebuild failed: ($e.msg) Please check the logs."
         return

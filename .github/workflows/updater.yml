@@ -1,0 +1,38 @@
+name: Updater tests
+
+# scripts/update-cakeos: every install runs main's copy as soon as it is there.
+
+on:
+  push:
+    branches: [main, "desktop/**"]
+    paths:
+      - scripts/update-cakeos
+      - tests/test_update_cakeos.py
+      - .github/workflows/updater.yml
+  pull_request:
+    paths:
+      - scripts/update-cakeos
+      - tests/test_update_cakeos.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+
+      - name: Test with the locked nixpkgs' nushell
+        run: |
+          rev=$(jq -r '.nodes[.nodes.root.inputs.nixpkgs].locked.rev' flake.lock)
+          nix shell "github:NixOS/nixpkgs/$rev"#{nushell,git,rsync,python3} \
+              -c python3 tests/test_update_cakeos.py

@@ -171,6 +171,8 @@ def prepare-flake [branch: string, repo: string, update: bool] {
             branch: $branch
             rev: (run-external (need git) "-C" $dir "rev-parse" "HEAD" | str trim)
             updated: (date now | format date "%+")
+            # This copy only reaches /etc/cakeos once its system is built.
+            built: true
         } | to json | save -f $"($dir)/.cakeos-version"
         rm -rf $"($dir)/.git"
     } else {
