@@ -166,6 +166,11 @@ its settings are Home Manager's `programs.hecate.seance.settings`. Lectern, the 
 on when the locked hecate has it). `mime.nix` gives it PDF only; EPUB, comics, DjVu and PostScript go to Okular,
 and playlists, which Scry doesn't read, to mpv.
 
+Steam's own "Check for updates" in the gamescope session updates CakeOS: `modules/desktops/hecate/steam-update.nix`
+gives hecate's `programs.hecate.gaming.steamSession.update` a check (`update-cakeos check --json`) and a root unit,
+`cakeos-steam-update.service`, that runs only `update-cakeos apply --mode boot`. A polkit rule lets the primary user
+start it without a password. It never switches the running system: the shell asks to restart over Steam when it is done.
+
 KDE Connect is `modules/desktops/hecate/kdeconnect.nix` (`programs.kdeconnect.enable`). fcitx5, for
 Japanese, Chinese and Korean input, is `modules/cakeos/input-method.nix`, set with
 `cakeos.inputMethod.fcitx5.enable = true;` in `gen/<config>.nix`; it is off, and the installer does not ask.
