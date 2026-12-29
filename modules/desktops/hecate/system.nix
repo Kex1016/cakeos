@@ -23,6 +23,8 @@ in
     ./seance.nix
     # Decky Loader with the gaming group.
     ./decky.nix
+    # Updates of CakeOS from Steam's own settings.
+    ./steam-update.nix
     # KDE Connect, the phone link.
     ./kdeconnect.nix
   ];
