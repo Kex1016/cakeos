@@ -200,6 +200,15 @@ class PlantedFolders(Case):
         self.program(repo / ".git/hooks/post-index-change", f'exec "{self.evil}" hook\n')
         self.quiet(repo)
 
+    def test_thousands_of_filters(self):
+        # Above a limit no git runs at all: the prompt shows no status there.
+        repo = self.repo()
+        self.filtered(repo, "f7")
+        with (repo / ".git/config").open("a") as config:
+            for number in range(5000):
+                config.write(f'[filter "g{number}"]\n\tclean = cat\n')
+        self.quiet(repo)
+
     def test_partial_clone(self):
         repo = self.repo()
         tree = self.git(repo, "rev-parse", "HEAD^{tree}")
@@ -288,6 +297,27 @@ class StillShows(Case):
         (repo / "file.txt").write_text("two\n")
         self.same(repo / "deep", "*")
         self.assertEqual(self.same(self.home), "")
+
+    def test_line_counts_where_they_are_turned_on(self):
+        for name in ("ours.toml", "before.toml"):
+            with (self.tmp / name).open("a") as config:
+                config.write("\n[git_metrics]\ndisabled = false\n")
+        repo = self.repo()
+        (repo / "file.txt").write_text("two\nthree\n")
+        before = self.render(PLAIN, "before.toml", repo, "module", "git_metrics")
+        self.assertIn("+2", before)
+        self.assertEqual(self.render(STARSHIP, "ours.toml", repo, "module", "git_metrics"), before)
+
+    def test_reftables(self):
+        # starship asks git for the branch here too, not only for the status.
+        there = self.tmp / "there"
+        there.mkdir()
+        self.git(there, "init", "-q", "--ref-format=reftable")
+        self.commit(there, "file.txt", "one\n")
+        self.git(self.tmp, "clone", "-q", "--ref-format=reftable", str(there), "repo")
+        repo = self.tmp / "repo"
+        self.commit(repo, "file.txt", "ours\n")
+        self.same(repo, "main", "^1")
 
     def test_submodules(self):
         library = self.repo("library")

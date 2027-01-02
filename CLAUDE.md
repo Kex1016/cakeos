@@ -147,7 +147,9 @@ still evaluates; other desktops keep stock zellij and starship (`programs.starsh
 enabled in `modules/home/shell/nushell.nix`). On every desktop `modules/home/shell/prompt.nix` has
 starship run git for the status (its own library would run a folder's filters) and puts the git of
 `completion-git.sh` in front of it, so opening a prompt in a folder starts nothing of the folder's;
-`tests/test_prompt.py` plants each case. `hecate/home.nix` must not enable Home Manager's `gtk` module (it would
+`tests/test_prompt.py` plants each case. That git passes only the commands and options on its list,
+for the prompt's own custom modules too, and shows no status where a config names more than 100
+filters and hooks. `hecate/home.nix` must not enable Home Manager's `gtk` module (it would
 fight those templates over `gtk.css`). `hecate/system.nix` also puts the haiiro mono stack first in
 `fonts.fontconfig.defaultFonts.monospace`. The window frame is hecate's haiiro double frame: don't
 set `border.width` or `border.radius` in `hecate/home.nix`, its `settings` override the frame.
