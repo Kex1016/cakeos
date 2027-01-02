@@ -170,7 +170,12 @@ def prepare-flake [branch: string, repo: string, update: bool] {
             print $"==> This machine was on branch ($was); switching moves it to ($branch) \(--branch keeps ($was)\)"
         }
         print $"==> Fetching the latest CakeOS \(($repo), branch ($branch)\)"
-        run-external (need git) "clone" "--quiet" "--depth" "1" "-b" $branch $repo $dir
+        try {
+            run-external (need git) "clone" "--quiet" "--depth" "1" "-b" $branch $repo $dir
+        } catch { |e|
+            rm -rf ($dir | path dirname)
+            error make --unspanned { msg: $"Fetching CakeOS failed: ($e.msg)" }
+        }
         # What update-cakeos's check compares against upstream.
         {
             repo: $repo
@@ -626,8 +631,15 @@ def "main apply" [
     # earlier switch left.
     let installed = (flake)
     let backup = (backup-dir)
-    mkdir ($backup | path dirname)
-    ^$rsync -a --delete $"($installed)/" $"($backup)/"
+    try {
+        mkdir ($backup | path dirname)
+        ^$rsync -a --delete $"($installed)/" $"($backup)/"
+    } catch { |e|
+        # Nothing has changed yet, and there is nothing to roll back to.
+        log $"!!! The backup in ($backup) could not be written: ($e.msg). Still on ($from)."
+        rm -rf ($staged | path dirname)
+        error make --unspanned { msg: "backup failed" }
+    }
 
     let switched = try {
         log $"==> Installing the new CakeOS into ($installed) \(the old one stays in ($backup)\)"

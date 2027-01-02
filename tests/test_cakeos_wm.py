@@ -121,6 +121,25 @@ class Switch(unittest.TestCase):
                 self.assertEqual(m.staging(), [], run.stdout + run.stderr)
                 self.assertFalse(m.system_link().is_symlink())
 
+    def test_a_failed_clone_leaves_no_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m = Machine(tmp, git="#!/bin/sh\nexit 128\n")
+            run = m.run("switch", "plasma")
+            self.assertNotEqual(run.returncode, 0, run.stdout + run.stderr)
+            self.assertEqual(m.staging(), [], run.stdout + run.stderr)
+
+    def test_a_backup_that_cannot_be_written_is_said_and_cleaned_up(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m = Machine(tmp)
+            m.backup.write_text("a file where the folder belongs\n")
+            m.backup = m.backup / "previous"
+            m.env["CAKEOS_WM_BACKUP"] = str(m.backup)
+            run = self.apply(m)
+            self.assertNotEqual(run.returncode, 0, run.stdout + run.stderr)
+            self.assertEqual((m.installed / "marker").read_text(), "old\n")
+            self.assertEqual(m.staging(), [])
+            self.assertIn("backup", (m.tmp / "log").read_text())
+
     def apply(self, m):
         staged = m.temp / "cakeos-wm.abc/flake"
         shutil.copytree(m.installed, staged)
