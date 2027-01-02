@@ -44,11 +44,11 @@ Pine frames things, foam reads, rose narrates, gold is for commands. One theme, 
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/type-dark.png">
-  <img alt="type specimen: Jacquard 24 for titles, IBM VGA 8x16 for text, Unifont as the fallback" src="docs/readme/type-light.png" width="888">
+  <img alt="type specimen: Jacquard 24 for titles, Cantrip for text, Unifont as the fallback" src="docs/readme/type-light.png" width="888">
 </picture>
 </p>
 
-Jacquard 24 for titles, IBM VGA 8x16 for everything else, GNU Unifont underneath for whatever they lack, on the same 8x16 grid.
+Jacquard 24 for titles, Cantrip for everything else, GNU Unifont underneath for whatever they lack, on the same 8x16 grid. Cantrip is haiiro's own bitmap face, drawn as a successor to the IBM VGA font the look started with. It has regular, bold, italic and bold italic, all in the same 8x16 cell, so a bold or slanted word never moves the text around it, and it has the accented letters of Hungarian, Polish and their neighbours.
 
 <h3 id="pixels">
 <picture>
@@ -241,4 +241,4 @@ home-manager.users.<you>.cakeos = {
 };
 ```
 
-<sub>Fonts: IBM VGA 8x16 from the Ultimate Oldschool PC Font Pack (CC BY-SA 4.0), Jacquard 24 (OFL 1.1), GNU Unifont (OFL 1.1). Images on this page are generated from the haiiro mockups and headless renders of the shell; the light variants recolour the same pixels with Rosé Pine Dawn, since haiiro itself is dark only.</sub>
+<sub>Fonts: Cantrip (OFL 1.1, from [hecate](https://github.com/Kex1016/hecate)), Jacquard 24 (OFL 1.1), GNU Unifont (OFL 1.1). Images on this page are generated from the haiiro mockups and headless renders of the shell; the light variants recolour the same pixels with Rosé Pine Dawn, since haiiro itself is dark only.</sub>
