@@ -14,6 +14,7 @@ let
     name = "cakeos-tab-program";
     text = ''
       UNSHARE=${pkgs.util-linux}/bin/unshare
+      GITDIR=${completionGit}/bin
     '' + builtins.readFile ./completion-programs.sh;
   };
   programNames = [ "cargo" "rustc" "rustup" "npm" "nix" "nix-instantiate" ];

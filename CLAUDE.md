@@ -253,8 +253,8 @@ import everything unconditionally and let the install-time choice decide.
   cargo, rustc, rustup, npm, nix and nix-instantiate are run through
   `completion-programs.sh` for the same reason (a folder's `.cargo/config.toml`, `rust-toolchain`
   file, `.npmrc` or Nix files): cargo, rustc, rustup and npm's registry commands from `/`, with
-  only the commands carapace passes, and nix with no network, no import-from-derivation and no
-  `flake.lock` written. `tests/test_tab_programs.py` plants each one
+  only the commands carapace passes, and nix with no network, no import-from-derivation, no
+  `flake.lock` written and nothing on `PATH` but that git (evaluation would start ssh and hg). `tests/test_tab_programs.py` plants each one
 - `modules/cakeos/mainframe.nix` / `mainframe-remote.nix` — both gated on `cakeos.mainframe.enable`.
   `cakeos.mainframe.wakeOnLan.{enable,interfaces}` arms Wake on LAN on the wired NIC (udev rule,
   NetworkManager `wake-on-lan`, re-arm before suspend). Remote mode (`cakeos.mainframe.remote.*`):

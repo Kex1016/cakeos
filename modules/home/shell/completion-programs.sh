@@ -4,7 +4,7 @@
 # moment Tab is pressed in it. So each is run where those settings don't reach it. One script
 # for all of them, going by the name it is run under. Never put it in front of the shell's own
 # programs.
-# UNSHARE is set by the Nix file that wraps it.
+# UNSHARE and GITDIR are set by the Nix file that wraps it.
 
 name=${0##*/}
 
@@ -91,6 +91,10 @@ case $name in
         export NIX_CONFIG="${NIX_CONFIG-}
 allow-import-from-derivation = false
 accept-flake-config = false"
+        # Evaluation starts programs by name, with words the folder chose: ssh for a Git LFS
+        # remote (whose "host" can be an option naming a command), hg for a Mercurial one. No
+        # network stops those. So only git is there to be found, the one that starts nothing.
+        export PATH=$GITDIR
         exec "$UNSHARE" --user --map-current-user --net -- "$real" "$@"
         ;;
     *) refuse "an unknown program" ;;

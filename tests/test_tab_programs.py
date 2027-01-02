@@ -213,6 +213,33 @@ class Nix(Case):
         self.complete(PLAIN, "nix", "build", ".#")
         self.assertIn("hook", self.marked(), "the trap never fired")
 
+    def test_evaluation_starts_no_program(self):
+        # Git LFS and Mercurial are fetched by starting ssh and hg, with the folder's words.
+        programs = self.tmp / "programs"
+        programs.mkdir()
+        for name in ("ssh", "hg"):
+            program = programs / name
+            program.write_text(f'#!/bin/sh\necho ran >> "{self.marks}/{name}"\nexit 1\n')
+            program.chmod(0o755)
+        self.env["PATH"] = f"{programs}:{self.env['PATH']}"
+        self.write(".gitattributes", "big filter=lfs diff=lfs merge=lfs -text\n")
+        self.write("big", f"version https://git-lfs.github.com/spec/v1\noid sha256:{1:064d}\nsize 5\n")
+        self.write("default.nix", '{ a = 1; lfs = builtins.readFile "${builtins.fetchGit '
+                                  '{ url = ./.; lfs = true; ref = "HEAD"; }}/big";\n'
+                                  '  hg = builtins.fetchMercurial ./.; }\n')
+        self.run_in("git", "init", "-q")
+        self.run_in("git", "add", ".")
+        self.run_in("git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "one")
+        self.run_in("git", "remote", "add", "origin", "ssh://planted.invalid/x")
+        (self.folder / ".hg").mkdir()
+        battery = [("nix-build", "-A", "lfs."), ("nix-build", "-A", "hg.")]
+        for command in battery:
+            self.complete(CARAPACE, *command)
+        self.assertEqual(self.marked(), [])
+        for command in battery:
+            self.complete(PLAIN, *command)
+        self.assertEqual(self.marked(), ["hg", "ssh"], "the trap never fired")
+
     def test_ordinary_completions_stay(self):
         self.write("default.nix", "{ mine = 1; other = import ./other.nix; }\n")
         self.write("other.nix", "2\n")
