@@ -72,7 +72,8 @@ KEEP_DISK=1 ./build-installer.sh empty   # boots that persistent disk (post-inst
 nixfmt <file>.nix
 ```
 
-There are no unit tests. Validating a change means making sure the relevant
+`.github/tests/run.sh [lock]` runs the script tests and builds the parts no preset turns on.
+There are no unit tests for the modules. Validating a change means making sure the relevant
 `nixosConfigurations.cakeos` still evaluates/builds for each desktop preset, and — for anything touching the installer TUI
 or disko layout — booting it in a VM via `build-vm.sh` / `build-installer.sh`.
 
