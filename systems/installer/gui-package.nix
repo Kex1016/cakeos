@@ -4,7 +4,7 @@
 { pkgs, hecate }:
 let
   inherit (pkgs) lib;
-  # IBM VGA 8x16, Jacquard 24 and the Unifont fallback, with their fontconfig order.
+  # Cantrip, Jacquard 24 and the Unifont fallback, with their fontconfig order.
   haiiroFonts =
     hecate.packages.${pkgs.stdenv.hostPlatform.system}.haiiro-fonts
       or (pkgs.callPackage "${hecate}/nix/fonts.nix" { });
