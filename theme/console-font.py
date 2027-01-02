@@ -33,13 +33,16 @@ assert len(cp437) == 256
 # Latin-1 too: code page 437 has only some of its letters (no Á, Í, Ó or Ú).
 latin_1 = [chr(i) for i in range(0xA0, 0x100) if i != 0xAD]
 latin_ext_a = [chr(i) for i in range(0x100, 0x180)]
+# The quotes and dashes of Hungarian, Polish and their neighbours, and of German
+# and French (« » are in Latin-1).
+marks = list("„‚“”‘’‹›–—…")
 # Box drawing last, and of it the mixed light and heavy joints at the very end:
 # they are what the limit of 512 leaves out.
 box = sorted(
     (chr(i) for i in range(0x2500, 0x2580)),
     key=lambda c: {"LIGHT", "HEAVY"} <= set(unicodedata.name(c).split()),
 )
-extras = list("ȘșȚț╭╮╯╰┏┓┗┛━┃…‘’“”–—‹›‰€№™●◦▪▫✗") + box
+extras = list("ȘșȚț╭╮╯╰┏┓┗┛━┃‰€№™●◦▪▫✗") + box
 # Narrow stand-ins for codepoints no glyph is drawn for.
 aliases = {"✓": "√", "✔": "√", "❯": "›", "❮": "‹", "—": "—", "‐": "-", "−": "-"}
 
@@ -80,7 +83,7 @@ for ch in cp437:
         bits = bitmap(ch)
         assert bits is not None, f"no narrow glyph for U+{ord(ch):04X}"
         add(ch, bits)
-for ch in latin_1 + latin_ext_a + extras:
+for ch in latin_1 + latin_ext_a + marks + extras:
     if len(glyphs) >= 512 or ch in seen:
         continue
     bits = bitmap(ch)
@@ -100,6 +103,6 @@ with open(out, "wb") as f:
 # PSF1: magic, mode (0: 256 glyphs, no table), height.
 with open(cp437_out, "wb") as f:
     f.write(struct.pack("<2s2B", b"\x36\x04", 0, 16) + b"".join(glyphs[:256]))
-missed = [c for c in latin_1 + latin_ext_a if c not in seen]
-assert not missed, f"letters without a glyph: {missed}"
+missed = [c for c in latin_1 + latin_ext_a + marks if c not in seen]
+assert not missed, f"letters or marks without a glyph: {missed}"
 print(f"{len(glyphs)} glyphs", file=sys.stderr)
