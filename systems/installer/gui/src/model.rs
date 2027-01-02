@@ -141,6 +141,24 @@ pub struct Machine {
     pub desktops: Vec<Desktop>,
     pub timezones: Vec<String>,
     pub mainframe_device: String,
+    /// Why the probe could not look at the machine, empty when it could.
+    pub probe_error: String,
+}
+
+impl Machine {
+    /// What the disk step says when it has no disk to offer. A probe that failed knows nothing
+    /// about the disks, and must not say that none fits.
+    pub fn no_disks(&self) -> String {
+        if self.probe_error.is_empty() {
+            "No disk fits. CakeOS needs a disk of at least 50 GB that is not a USB drive.".into()
+        } else {
+            format!(
+                "Couldn't look at this machine's disks. Look again, or use the text installer \
+                 from the first step. The error: {}",
+                self.probe_error
+            )
+        }
+    }
 }
 
 impl Default for Machine {
@@ -154,6 +172,7 @@ impl Default for Machine {
             desktops: Vec::new(),
             timezones: Vec::new(),
             mainframe_device: String::new(),
+            probe_error: String::new(),
         }
     }
 }
@@ -422,6 +441,15 @@ impl Install {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_probe_is_not_an_empty_machine() {
+        let mut machine = Machine::default();
+        assert!(machine.no_disks().starts_with("No disk fits"));
+        machine.probe_error = "probe failed: boom".into();
+        assert!(!machine.no_disks().contains("No disk fits"));
+        assert!(machine.no_disks().contains("boom"));
+    }
 
     #[test]
     fn names() {

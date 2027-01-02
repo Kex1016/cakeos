@@ -413,6 +413,8 @@ impl App {
                 .first()
                 .description(if m.probing {
                     "Looking for a way out."
+                } else if !m.probe_error.is_empty() {
+                    "Couldn't look at this machine. Look again, or use the text installer below."
                 } else if m.online {
                     "Connected. The binary cache is reachable."
                 } else if m.has_wifi {
@@ -526,10 +528,7 @@ impl App {
         if m.probing {
             lines.push(line("Looking for disks…", Ink::Subtle));
         } else if m.disks.is_empty() {
-            lines.push(line(
-                "No disk fits. CakeOS needs a disk of at least 50 GB that is not a USB drive.",
-                Ink::Love,
-            ));
+            lines.push(line(m.no_disks(), Ink::Love));
             lines.push(buttons(vec![
                 InkButton::new("look again")
                     .ink(Ink::C1)
