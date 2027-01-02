@@ -46,7 +46,7 @@ user=$(nix eval --raw --no-write-lock-file "path:$ws#nixosConfigurations.cakeos.
 ours=$(nix build --print-out-paths --no-link --no-write-lock-file \
     "path:$ws#nixosConfigurations.cakeos.config.home-manager.users.$user.programs.carapace.finalPackage")
 plain=$(nix build --print-out-paths --no-link "$nixpkgs#carapace")
-nix shell "$nixpkgs"#{git,python3} -c env CARAPACE="$ours/bin/carapace" \
+nix shell "$nixpkgs"#{git,gnumake,python3} -c env CARAPACE="$ours/bin/carapace" \
     PLAIN_CARAPACE="$plain/bin/carapace" python3 tests/test_completion.py
 echo "::endgroup::"
 

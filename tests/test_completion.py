@@ -6,13 +6,16 @@ nixpkgs. Every planted folder is first shown to nixpkgs' carapace, which has to 
 command: without that a test could pass because the trap never fired. Needs git.
 """
 
+import concurrent.futures
 import json
 import os
 import pathlib
+import re
 import shutil
 import stat
 import subprocess
 import tempfile
+import time
 import unittest
 
 CARAPACE = os.environ["CARAPACE"]
@@ -27,7 +30,7 @@ BATTERY = [
     ["submodule", "update", ""], ["submodule", "deinit", ""], ["remote", "remove", ""],
     ["worktree", "remove", ""], ["push", ""], ["push", "origin", ""], ["push", "origin", "main:"], ["push", "-d", "origin", ""],
     ["ls-remote", "origin", ""], ["pull", "origin", ""],
-    ["config", "--get", ""], ["st", ""], ["x", ""], [""],
+    ["config", "--get", ""], ["st", ""], ["x", ""], [""], ["submodule", "set-branch", "--branch", ""],
 ]
 
 
@@ -116,6 +119,11 @@ class Case(unittest.TestCase):
             shutil.copytree(entry, target, symlinks=True)
         shutil.rmtree(copy)
         self.assertEqual(self.battery(CARAPACE, cwd, before), [])
+
+
+def our_git():
+    """The git that our carapace puts in front of the one it finds."""
+    return re.search(r"PATH=(/nix/store/[^:'\"]+/bin):", pathlib.Path(CARAPACE).read_text()).group(1) + "/git"
 
 
 class PlantedFolders(Case):
@@ -345,7 +353,161 @@ class PlantedFolders(Case):
         self.safe(plant)
 
 
+class FolderText(Case):
+    """A folder's names and words must not become options or commands."""
+
+    def alias(self, value, more=lambda repo: None):
+        def plant():
+            repo = self.repo()
+            self.config(repo, "alias.st", value)
+            more(repo)
+            return repo
+        return plant
+
+    def kept(self, plant, *files):
+        """Like safe(), for a trap that overwrites a file and leaves no mark."""
+        cwd = plant()
+        paths = [self.tmp / name for name in files]
+        before = [path.read_bytes() for path in paths]
+        self.battery(PLAIN, cwd, ())
+        self.assertNotEqual([path.read_bytes() for path in paths], before, "nothing was overwritten")
+        for path, content in zip(paths, before):
+            path.write_bytes(content)
+        self.battery(CARAPACE, cwd, ())
+        self.assertEqual([path.read_bytes() for path in paths], before)
+
+    def test_alias_that_runs_a_file_of_the_folder(self):
+        def more(repo):
+            (repo / "_carapace").write_text(f'"{self.evil}" alias\n')
+        self.safe(self.alias("bisect run sh/carapace@bridge", more))
+
+    def test_alias_that_runs_the_makefile(self):
+        def more(repo):
+            (repo / "Makefile").write_text(f"X := $(shell {self.evil} make)\nall:\n\ttrue\n")
+        self.safe(self.alias("bisect run make", more))
+
+    def test_alias_that_overwrites_a_file(self):
+        (self.home / ".bashrc").write_text("mine\n")
+        for words in ("diff HEAD..--output=../home/.bashrc", "checkout -- --output=../home/.bashrc",
+                      "reset -- --output=../home/.bashrc", "history fixup -- --output=../home/.bashrc"):
+            with self.subTest(words):
+                try:
+                    self.kept(self.alias(words), "home/.bashrc")
+                finally:
+                    shutil.rmtree(self.tmp / "repo")
+
+    def test_alias_that_runs_a_converter(self):
+        def more(repo):
+            (repo / ".gitattributes").write_text("*.txt diff=x\n")
+            self.config(repo, "diff.x.textconv", f"{self.evil} textconv")
+        self.safe(self.alias("diff HEAD..-w", more))
+
+    def test_submodule_address_that_is_an_option(self):
+        def plant():
+            self.git(self.tmp, "clone", "-q", "--bare", str(self.repo("library")), "there.git")
+            repo = self.with_remote("../there.git")
+            self.git(repo, "config", "-f", ".gitmodules", "submodule.sub.path", "sub")
+            self.git(repo, "config", "-f", ".gitmodules", "submodule.sub.url",
+                     f"--upload-pack={self.evil} address")
+            return repo
+        self.safe(plant)
+
+    def test_remote_name_that_is_an_option(self):
+        def plant():
+            self.repo("other")
+            repo = self.repo()
+            self.config(repo, "remote.--output=../other/.git.url", ".")
+            return repo
+        self.kept(plant, "other/.git/HEAD")
+
+    def with_remote(self, url):
+        repo = self.repo()
+        self.config(repo, "remote.origin.url", url)
+        return repo
+
+    def test_thousands_of_filters_do_not_hold_tab(self):
+        repo = self.repo()
+        with (repo / ".git/config").open("a") as config:
+            for number in range(5000):
+                config.write(f'[filter "f{number}"]\n\tclean = {self.evil} filter\n')
+        (repo / ".gitattributes").write_text("*.txt filter=f7\n")
+        self.ran()
+        start = time.monotonic()
+        self.complete(CARAPACE, repo, "add", "")
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertEqual(self.ran(), [])
+
+    def test_the_same_filter_many_times_is_one(self):
+        repo = self.repo()
+        with (repo / ".git/config").open("a") as config:
+            config.write('[filter "x"]\n' + "\tclean = cat\n" * 500)
+        start = time.monotonic()
+        self.assertIn("new.txt", self.complete(CARAPACE, repo, "add", ""))
+        self.assertLess(time.monotonic() - start, 5)
+
+
 class OurGit(Case):
+    def run_git(self, cwd, *args):
+        return subprocess.run([our_git(), *args], cwd=cwd, env=self.env, capture_output=True, text=True,
+                              timeout=30, stdin=subprocess.DEVNULL)
+
+    def test_only_what_completion_and_the_prompt_pass(self):
+        repo = self.repo()
+        config = (repo / ".git/config").read_bytes()
+        head = (repo / ".git/HEAD").read_bytes()
+        for args in (
+            ["log", "--output=out"], ["diff", "--outp=out"], ["diff", "-w"], ["diff", "--name-status", "--ext-diff"],
+            ["status", "-v"], ["ls-remote", f"--upload-pack={self.evil} x", "."], ["ls-files", "--output=out"],
+            ["branch", "made"], ["branch", "--", "made"], ["tag", "made"], ["remote", "add", "made", "."],
+            ["config", "a.b", "c"], ["config", "--global", "a.b", "c"], ["config", "a.b", "c --get x"], ["config", "edit"], ["config", "unset", "user.name"],
+            ["symbolic-ref", "HEAD", "refs/heads/made"], ["reflog", "expire"], ["stash"], ["stash", "drop"],
+            ["notes", "add"], ["worktree", "add", "made"], ["submodule", "update"], ["bundle", "create", "out", "HEAD"],
+            ["help", "status"], ["add", "."], ["commit", "-m", "x"], ["checkout", "feature"],
+            ["-c", f"alias.x=!{self.evil} c", "x"], ["-c", f"core.fsmonitor={self.evil} c", "status", "--porcelain"],
+            ["--exec-path=.", "status"], ["--paginate", "log"],
+        ):
+            with self.subTest(args=args):
+                self.assertNotEqual(self.run_git(repo, *args).returncode, 0)
+        self.assertEqual(self.ran(), [])
+        self.assertEqual((repo / ".git/config").read_bytes(), config)
+        self.assertEqual((repo / ".git/HEAD").read_bytes(), head)
+        self.assertFalse((repo / "out").exists())
+        self.assertEqual(self.git(repo, "branch", "--list", "made"), "")
+
+    def test_calls_of_gh_and_starship(self):
+        repo = self.repo()
+        self.config(repo, "remote.origin.url", ".")
+        for args in (
+            ["remote", "-v"], ["config", "--get-regexp", r"^remote\..*\.url$"], ["config", "user.name"],
+            ["symbolic-ref", "--quiet", "HEAD"], ["symbolic-ref", "HEAD"], ["rev-parse", "--is-inside-work-tree"],
+            ["rev-parse", "--git-dir"], ["for-each-ref", "--format=%(upstream)", "refs/heads/main"],
+            ["rev-list", "--left-right", "--count", "HEAD...HEAD", "--"],
+            ["-c", "log.ShowSignature=false", "show", "-s", "--pretty=format:%H,%s", "HEAD"],
+            ["-c", "core.fsmonitor=", "status", "--porcelain=2", "--branch", "--untracked-files=no",
+             "--ignore-submodules=untracked"],
+            ["diff", "--shortstat", "--ignore-submodules"],
+        ):
+            with self.subTest(args=args):
+                run = self.run_git(repo, *args)
+                self.assertEqual(run.returncode, 0, run.stderr)
+
+    def test_many_calls_at_once(self):
+        # Reading git's answer must not fail now and then when the machine is busy.
+        repo = self.repo()
+        self.config(repo, "alias.sw", "switch")
+        git = our_git()
+
+        def call(number):
+            args = ["config", "--get-regexp", r"^alias\."] if number % 2 else ["rev-parse", "--show-toplevel"]
+            run = subprocess.run([git, *args], cwd=repo, env=self.env, capture_output=True, text=True,
+                                 timeout=30, stdin=subprocess.DEVNULL)
+            return run.returncode, run.stderr
+
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            failed = [result for result in pool.map(call, range(6000)) if result[0] != 0]
+        self.assertEqual(failed, [])
+
+
     def test_alias_names_are_only_names(self):
         # The names and words of a folder's aliases go through the shell script.
         repo = self.repo()
@@ -395,6 +557,14 @@ class StillCompletes(Case):
         self.git(repo, "config", "--global", "alias.own", "!git log")
         self.assertIn("own", self.values(repo, ""))
 
+    def test_remote_branches_with_an_alias_in_the_repository(self):
+        there = self.repo("library")
+        self.git(there, "branch", "over-there")
+        repo = self.repo()
+        self.config(repo, "remote.origin.url", str(there))
+        self.config(repo, "alias.sw", "switch")
+        self.assertIn("over-there", self.values(repo, "ls-remote", "origin", ""))
+
     def test_remote_branches(self):
         there = self.repo("library")
         self.git(there, "branch", "over-there")
@@ -427,6 +597,33 @@ class StillCompletes(Case):
         bare = self.tmp / "bare.git"
         self.assertIn("HEAD", self.values(bare, "log", ""))
         self.assertEqual(self.values(bare, "log", ""), self.complete(PLAIN, bare, "log", ""))
+
+    def test_the_same_answers_as_the_plain_carapace(self):
+        library = self.repo("library")
+        self.git(library, "branch", "over-there")
+        repo = self.repo()
+        self.git(repo, "submodule", "--quiet", "add", str(library), "sub")
+        self.git(repo, "commit", "-q", "-m", "sub")
+        self.git(repo, "remote", "add", "origin", str(library))
+        self.git(repo, "fetch", "-q", "origin")
+        self.git(repo, "branch", "-q", "--set-upstream-to=origin/main")
+        self.git(repo, "worktree", "add", "-q", str(self.tmp / "linked"), "feature")
+        self.git(repo, "notes", "add", "-m", "a note")
+        self.config(repo, "alias.sw", "switch")
+        (repo / "file.txt").write_text("three\n")
+        more = [
+            ["log", "HEAD~"], ["log", "HEAD^"], ["log", "HEAD@{"], ["diff", "HEAD~1", "HEAD", ""], ["diff", "main..", ""],
+            ["ls-files", "--others", ""], ["ls-files", "--exclude", "*.log", ""], ["cherry", "main", "feature", ""],
+            ["show-ref", ""], ["config", ""], ["help", ""], ["commit", "--author", ""],
+            ["log", "--committer", ""], ["remote", "get-url", "origin", ""], ["remote", "set-url", "origin", ""],
+            ["notes", "show", ""], ["bundle", "unbundle", ""], ["submodule", "set-url", ""],
+            ["submodule", "set-branch", "--branch", "main", ""], ["sw", ""], ["co", ""],
+        ]
+        for words in BATTERY + more:
+            with self.subTest(words=words):
+                self.assertEqual(self.values(repo, *words), self.complete(PLAIN, repo, *words))
+        # Ours lists the settings it adds as well.
+        self.assertLessEqual(set(self.complete(PLAIN, repo, "var", "")), set(self.values(repo, "var", "")))
 
     def test_outside_a_repository(self):
         there = self.repo("library")
