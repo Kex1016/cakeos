@@ -40,6 +40,16 @@ echo "::group::Wake server and cakeos-wm"
 nix build -L --no-link --no-write-lock-file "path:$ws#wake-mainframe.tests.script" "path:$ws#cakeos-wm"
 echo "::endgroup::"
 
+echo "::group::Tab completion"
+# The carapace the system installs, against folders with traps in them.
+user=$(nix eval --raw --no-write-lock-file "path:$ws#nixosConfigurations.cakeos.config.cakeos.primaryUser")
+ours=$(nix build --print-out-paths --no-link --no-write-lock-file \
+    "path:$ws#nixosConfigurations.cakeos.config.home-manager.users.$user.programs.carapace.finalPackage")
+plain=$(nix build --print-out-paths --no-link "$nixpkgs#carapace")
+nix shell "$nixpkgs"#{git,python3} -c env CARAPACE="$ours/bin/carapace" \
+    PLAIN_CARAPACE="$plain/bin/carapace" python3 tests/test_completion.py
+echo "::endgroup::"
+
 echo "::group::Wake server module"
 module() {
     nix eval --impure --raw --expr "
