@@ -1,0 +1,7 @@
+{
+    "comment": "The PC that gets its own kernel. Both installers offer it only to the account and the data disk they know (backend.sh, cmd_kernel) on this board and processor, and it can be changed there. Model names only: nothing here may identify one machine. board is /sys/class/dmi/id/board_name, cpuFamily and cpuModel are from /proc/cpuinfo, kernel is a cakeos.kernel value.",
+    "board": "PRIME A520M-A",
+    "cpuFamily": 25,
+    "cpuModel": 80,
+    "kernel": "cachyos-v3"
+}

@@ -16,7 +16,8 @@ in
   # and the affected packages get compiled from source on the target machine
   # — for `linuxPackages-cachyos-latest` that is a full kernel build.
   # Once CakeOS's own cache also serves the CachyOS kernel (servesCachyosKernel in
-  # cakeos-cache.json), the cache below is no longer added anywhere.
+  # cakeos-cache.json), the cache below is no longer added anywhere. `cachyos-v3` is only ever in
+  # CakeOS's own cache, where .github/cache/kernel.sh puts it.
   #
   # NOTE: the CachyOS kernel cache is deliberately *not* here. Nix queries every
   # configured substituter for the narinfo of every path, so a slow one drags

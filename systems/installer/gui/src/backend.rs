@@ -90,11 +90,15 @@ pub async fn timezones(paths: Paths) -> Vec<String> {
         .unwrap_or_default()
 }
 
-pub async fn mainframe(paths: Paths, user: String, disk: String) -> String {
-    output(&paths, &["mainframe", &user, &disk])
-        .await
-        .map(|t| t.trim().to_string())
-        .unwrap_or_default()
+/// The data disk to offer, and the kernel made for this PC. Each is empty when there is none.
+pub async fn mainframe(paths: Paths, user: String, disk: String) -> (String, String) {
+    let ask = async |what| {
+        output(&paths, &[what, &user, &disk])
+            .await
+            .map(|t| t.trim().to_string())
+            .unwrap_or_default()
+    };
+    (ask("mainframe").await, ask("kernel").await)
 }
 
 pub async fn wifi_scan(paths: Paths) -> Vec<String> {

@@ -202,7 +202,7 @@ The installer never edits module lists. It writes a `cakeos.*` block into `gen/c
 - `cakeos.groups` — `gaming`, `creative`, `development`, `office`, `communication`, `media`, `flatpak`
 - `cakeos.hardware` — `tablet`, `airpods`, `vpn`
 - `cakeos.kernel`: `latest`, `cachyos`, `cachyos-v3` (the same CachyOS kernel built for x86-64-v3; the
-  installers don't offer it, set it in `gen/<config>.nix`) or `lts`
+  installers offer it only on the PC in `mainframe-pc.json`, elsewhere set it in `gen/<config>.nix`) or `lts`
 - `cakeos.virtualMachine` — `none`, `vmware` or `qemu`: detected, never asked
 - `cakeos.primaryUser`, `cakeos.autoLogin`, `cakeos.timeZone`, `cakeos.keyboardLayouts`
 
@@ -315,7 +315,10 @@ import everything unconditionally and let the install-time choice decide.
   `CAKEOS_REDUCED_MOTION=1` freezes the blobs and cuts transitions. `gui/harness/shot.sh` takes
   headless screenshots of every step against `gui/harness/fake-backend.sh`.
 - `backend.sh` (`/etc/cake-install-backend.sh`) is what both installers share: `probe` (disks,
-  desktops, RAM, network as JSON), `timezones`, `mainframe`, `wifi-scan`/`wifi-connect`, and
+  desktops, RAM, network as JSON), `timezones`, `mainframe`, `kernel` (the kernel made for this PC: only when
+  the account, the data disk, the board and the processor all match `modules/cakeos/mainframe-pc.json`, which
+  holds model names and never anything unique to one machine; both installers then list it first and picked,
+  and a kernel picked by hand stays), `wifi-scan`/`wifi-connect`, and
   `install <answers.json>`, which does the disko -> flake copy -> `gen/` -> `nixos-install`
   part described below. Written for a terminal it prints readable lines; otherwise
   `::stage`/`::error`/`::crash` markers the GUI parses. The answers file carries plain-text

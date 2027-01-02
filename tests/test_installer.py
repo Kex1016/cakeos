@@ -60,6 +60,7 @@ case $1 in
     disks) echo '[{"path":"/dev/fake","size":"1T","model":"A Disk"}]' ;;
     desktops) echo '[{"name":"hecate","description":"The one"}]' ;;
     mainframe) ;;
+    kernel) echo "${PC_KERNEL:-}" ;;
     timezones) echo "Europe/Budapest" ;;
     ram-gb) echo 32 ;;
     swap-default) echo 24G ;;
@@ -74,7 +75,20 @@ def program(path, text):
 
 
 class TextInstaller(unittest.TestCase):
+    def test_offers_this_pcs_own_kernel_first(self):
+        answers, said = self.install(PC_KERNEL="cachyos-v3")
+        self.assertEqual(answers["kernel"], "cachyos-v3")
+        self.assertIn("This looks like the Mainframe PC", said)
+
+    def test_says_nothing_of_it_on_another_pc(self):
+        answers, said = self.install()
+        self.assertEqual(answers["kernel"], "latest")
+        self.assertNotIn("Mainframe PC", said)
+
     def test_asks_the_backend_for_everything(self):
+        self.install()
+
+    def install(self, **extra):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = pathlib.Path(tmp)
             stubs = tmp / "bin"
@@ -93,19 +107,68 @@ class TextInstaller(unittest.TestCase):
                 LOG_FILE=str(tmp / "installer.log"),
                 CALLS=str(tmp / "calls"),
                 TERM="dumb",
+                **extra,
             )
             run = subprocess.run(["bash", str(TUI)], input="\n", env=env,
                                  capture_output=True, text=True, timeout=60)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             asked = (tmp / "calls").read_text().splitlines()
             for call in ("online", "wifi-scan", "wifi-connect Home Net",
-                         "disks", "desktops", "timezones", "swap-default"):
+                         "disks", "desktops", "timezones", "swap-default",
+                         "kernel cakeos /dev/fake"):
                 self.assertIn(call, asked)
             self.assertEqual((tmp / "calls.password").read_text(), "hunter2\n")
             answers = json.loads((tmp / "calls.answers").read_text())
             self.assertEqual(answers["disk"], "/dev/fake")
             self.assertEqual(answers["desktop"], "hecate")
             self.assertEqual(answers["swapSize"], "24G")
+            return answers, run.stdout
+
+
+PC = json.loads((ROOT / "modules/cakeos/mainframe-pc.json").read_text())
+
+
+class ThisPc(unittest.TestCase):
+    """The kernel in mainframe-pc.json goes to that PC and to nobody else."""
+
+    def kernel(self, user="majo", disk="/dev/nvme0n1", board=PC["board"], family=PC["cpuFamily"],
+               model=PC["cpuModel"], label="Large", flake=ROOT, **env):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            program(tmp / "lsblk", f"#!/bin/sh\nprintf '/dev/nvme0n1\\n/dev/sda1 {label}\\n'\n")
+            if board is not None:
+                (tmp / "board_name").write_text(f"{board}\n")
+            # As /proc/cpuinfo has it, every core again and "model name" after "model".
+            (tmp / "cpuinfo").write_text(
+                (f"processor\t: 0\nvendor_id\t: AuthenticAMD\ncpu family\t: {family}\n"
+                 f"model\t\t: {model}\nmodel name\t: Some CPU 9\n\n") * 2)
+            run = subprocess.run(
+                ["bash", str(BACKEND), "kernel", user, disk], capture_output=True, text=True, timeout=60,
+                env=dict(os.environ, FLAKE_URL=str(flake), LOG_FILE=str(tmp / "log"), DMI_DIR=str(tmp),
+                         CPUINFO=str(tmp / "cpuinfo"), PATH=f"{tmp}:{os.environ['PATH']}", **env))
+            self.assertEqual(run.returncode, 0, run.stderr)
+            return run.stdout.strip()
+
+    def test_recognised(self):
+        self.assertEqual(self.kernel(), PC["kernel"])
+
+    def test_not_when_one_thing_differs(self):
+        for changed in (
+            {"user": "someone"}, {"user": ""}, {"label": "Data"},
+            {"disk": "/dev/sda"},  # the data disk is the one about to be erased
+            {"board": PC["board"] + " II"}, {"board": ""}, {"board": None},
+            {"family": 26}, {"model": 8}, {"model": 800}, {"model": ""},
+            {"flake": "/nowhere"},
+        ):
+            with self.subTest(changed):
+                self.assertEqual(self.kernel(**changed), "")
+
+    def test_the_kernel_is_one_the_system_takes(self):
+        run = Answers.check(self, kernel=PC["kernel"])
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_holds_nothing_that_identifies_one_machine(self):
+        self.assertEqual(set(PC), {"comment", "board", "cpuFamily", "cpuModel", "kernel"})
 
 
 ANSWERS = {

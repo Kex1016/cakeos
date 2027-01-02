@@ -141,11 +141,30 @@ pub struct Machine {
     pub desktops: Vec<Desktop>,
     pub timezones: Vec<String>,
     pub mainframe_device: String,
+    /// The kernel made for this PC (modules/cakeos/mainframe-pc.json), empty on any other.
+    pub pc_kernel: String,
     /// Why the probe could not look at the machine, empty when it could.
     pub probe_error: String,
 }
 
 impl Machine {
+    /// The kernels to choose from, each with its description. This PC's own comes first.
+    pub fn kernels(&self) -> Vec<(String, &'static str)> {
+        let own = Some((
+            self.pc_kernel.clone(),
+            "This looks like the Mainframe PC, and this kernel is made for it",
+        ));
+        own.filter(|k| !k.0.is_empty())
+            .into_iter()
+            .chain(
+                KERNELS
+                    .iter()
+                    .filter(|k| k.id != self.pc_kernel)
+                    .map(|k| (k.id.to_string(), k.description)),
+            )
+            .collect()
+    }
+
     /// What the disk step says when it has no disk to offer. A probe that failed knows nothing
     /// about the disks, and must not say that none fits.
     pub fn no_disks(&self) -> String {
@@ -172,6 +191,7 @@ impl Default for Machine {
             desktops: Vec::new(),
             timezones: Vec::new(),
             mainframe_device: String::new(),
+            pc_kernel: String::new(),
             probe_error: String::new(),
         }
     }
@@ -207,6 +227,8 @@ pub struct Answers {
     pub groups: Vec<String>,
     pub hardware: Vec<String>,
     pub kernel: String,
+    /// The kernel was picked on the page, so recognising the PC no longer changes it.
+    pub kernel_by_hand: bool,
     pub swap_size: String,
     pub tmpfs_tmp: bool,
     pub tmpfs_etc: bool,
@@ -232,6 +254,7 @@ impl Default for Answers {
             groups: Vec::new(),
             hardware: Vec::new(),
             kernel: "latest".into(),
+            kernel_by_hand: false,
             swap_size: String::new(),
             tmpfs_tmp: false,
             tmpfs_etc: false,
@@ -302,6 +325,18 @@ pub fn username_valid(s: &str) -> bool {
 }
 
 impl Answers {
+    /// This PC's own kernel was `before` and is `now` (empty: not this PC). It is picked unless
+    /// another was, and dropped with the PC, since nothing lists it then.
+    pub fn recognised(&mut self, before: &str, now: &str) {
+        let listed = KERNELS.iter().any(|k| k.id == self.kernel);
+        if now.is_empty() && self.kernel == before && (!listed || !self.kernel_by_hand) {
+            self.kernel = KERNELS[0].id.into();
+            self.kernel_by_hand = false;
+        } else if !now.is_empty() && !self.kernel_by_hand {
+            self.kernel = now.into();
+        }
+    }
+
     pub fn account_valid(&self) -> bool {
         hostname_valid(&self.hostname)
             && username_valid(&self.username)
