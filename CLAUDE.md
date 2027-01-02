@@ -368,8 +368,10 @@ import everything unconditionally and let the install-time choice decide.
 `theme/` is the look for everything that themes itself outside the hecate shell (the installer,
 the boot loaders, the console). `haiiro.nix` is the palette, named as the design system's tokens.
 `blobs.py` draws the blobs background as one deterministic still, and `pixel.py`, `grub-art.py`,
-`syslinux-art.py` and `console-font.py` draw the boot art and console font. `import ./theme
-{ inherit pkgs; }` exports `haiiro`, `blobs { width, height, seed }`, `grubTheme`, `consoleFont` and `fonts`.
+`syslinux-art.py` and `console-font.py` draw the boot art and console font. Cantrip comes from
+hecate's `haiiro-fonts`, and `pixel.py` fills its outlines itself (FreeType's autohinter moves
+pixels of ª º Ů). `console-font.py` also writes the PSF1 that syslinux's `FONT` loads. `import ./theme
+{ inherit pkgs; hecate = inputs.hecate; }` exports `haiiro`, `blobs { width, height, seed }`, `grubTheme`, `consoleFont` and `fonts`.
 `cursor/` is the haiiro pixel cursor theme.
 
 `logo.py` reads the CakeOS logo (`assets/logo/`, The Cake tarot card) back as pixels; `theme.logo`

@@ -1,10 +1,14 @@
 {
   pkgs,
   lib,
+  inputs,
   ...
 }:
 let
-  theme = import ../../../theme { inherit pkgs; };
+  theme = import ../../../theme {
+    inherit pkgs;
+    inherit (inputs) hecate;
+  };
 
   # GRUB takes the first mode the firmware offers; `auto` alone often picks the
   # smallest. The theme is checked from 800x600 up to 1920x1200.

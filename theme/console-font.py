@@ -1,50 +1,64 @@
-"""Builds the Linux console font: IBM VGA 8x16 as a PSF2 with a Unicode table.
+"""Builds the Linux console font: Cantrip 8x16 as a PSF2 with a Unicode table.
 
-The 256 glyphs of code page 437 come from IBM VGA, then Latin Extended-A (so
-ő, ű and the rest of Hungarian and Central Europe), then a few more the
-installer's TUI draws (rounded box corners, bullets, quotes, a check mark),
-taken from IBM VGA where it has them and from GNU Unifont where not. Glyphs
-Unifont only has 16 pixels wide are skipped; their codepoints are mapped onto
-the nearest narrow glyph instead (a check mark onto the square-root sign).
-The kernel takes up to 512.
+The 256 glyphs of code page 437, then the rest of Latin-1, Latin Extended-A (so ő, ű and the rest of
+Hungarian and Central Europe), Ș and Ț, then a few more the installer's TUI
+draws (rounded box corners, bullets, quotes, a check mark). Each comes from
+Cantrip where it has it and from GNU Unifont where not (Greek, the card suits,
+maths signs). Glyphs Unifont only has 16 pixels wide are skipped; their
+codepoints are mapped onto the nearest narrow glyph instead (a check mark onto
+the square-root sign). The kernel takes up to 512, so some mixed light and heavy box joints are left
+out.
 
-    python3 console-font.py OUT.psf IBM.ttf UNIFONT.otf
+The second file is the first 256 glyphs as a PSF1, in code page 437 order, for
+syslinux's `FONT`.
+
+    python3 console-font.py OUT.psf OUT-CP437.psf CANTRIP.ttf UNIFONT.otf
 """
 
 import struct
 import sys
+import unicodedata
 
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
+from pixel import Cantrip
 
-out, ibm_path, unifont_path = sys.argv[1:4]
+out, cp437_out, cantrip_path, unifont_path = sys.argv[1:5]
 
 LOW = "\0☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼"
 cp437 = list(LOW) + [chr(i) for i in range(0x20, 0x7F)] + ["⌂"]
 cp437 += list(bytes(range(0x80, 0x100)).decode("cp437"))
 assert len(cp437) == 256
 
+# Latin-1 too: code page 437 has only some of its letters (no Á, Í, Ó or Ú).
+latin_1 = [chr(i) for i in range(0xA0, 0x100) if i != 0xAD]
 latin_ext_a = [chr(i) for i in range(0x100, 0x180)]
-extras = list("╭╮╯╰┏┓┗┛━┃…‘’“”–—‹›‰€№™●◦▪▫✗") + [
-    chr(i) for i in range(0x2500, 0x2580)
-]
+# Box drawing last, and of it the mixed light and heavy joints at the very end:
+# they are what the limit of 512 leaves out.
+box = sorted(
+    (chr(i) for i in range(0x2500, 0x2580)),
+    key=lambda c: {"LIGHT", "HEAVY"} <= set(unicodedata.name(c).split()),
+)
+extras = list("ȘșȚț╭╮╯╰┏┓┗┛━┃…‘’“”–—‹›‰€№™●◦▪▫✗") + box
 # Narrow stand-ins for codepoints no glyph is drawn for.
 aliases = {"✓": "√", "✔": "√", "❯": "›", "❮": "‹", "—": "—", "‐": "-", "−": "-"}
 
-ibm = ImageFont.truetype(ibm_path, 16)
+cantrip = Cantrip(cantrip_path)
 uni = ImageFont.truetype(unifont_path, 16)
-ibm_cmap = set(TTFont(ibm_path, lazy=True).getBestCmap())
 uni_cmap = set(TTFont(unifont_path, lazy=True).getBestCmap())
 
 
-def bitmap(font, ch):
-    """The glyph as 16 rows of 8 bits, or None if it is wider than 8 pixels."""
-    if font.getlength(ch) > 8:
+def bitmap(ch):
+    """The glyph as 16 rows of 8 bits, or None if there is none 8 pixels wide."""
+    if cantrip.has(ch):
+        img = cantrip.mask(ch)
+    elif ord(ch) in uni_cmap and uni.getlength(ch) <= 8:
+        img = Image.new("1", (8, 16), 0)
+        d = ImageDraw.Draw(img)
+        d.fontmode = "1"
+        d.text((0, 0), ch, font=uni, fill=1, anchor="la")
+    else:
         return None
-    img = Image.new("1", (8, 16), 0)
-    d = ImageDraw.Draw(img)
-    d.fontmode = "1"
-    d.text((0, 0), ch, font=font, fill=1, anchor="la")
     return bytes(
         sum(1 << (7 - x) for x in range(8) if img.getpixel((x, y))) for y in range(16)
     )
@@ -63,16 +77,13 @@ for ch in cp437:
     if ch == "\0":
         add(ch, bytes(16))  # glyph 0 is blank, not .notdef
     else:
-        add(ch, bitmap(ibm, ch) if ord(ch) in ibm_cmap else bitmap(uni, ch))
-for ch in latin_ext_a + extras:
+        bits = bitmap(ch)
+        assert bits is not None, f"no narrow glyph for U+{ord(ch):04X}"
+        add(ch, bits)
+for ch in latin_1 + latin_ext_a + extras:
     if len(glyphs) >= 512 or ch in seen:
         continue
-    if ord(ch) in ibm_cmap:
-        bits = bitmap(ibm, ch)
-    elif ord(ch) in uni_cmap:
-        bits = bitmap(uni, ch)
-    else:
-        continue
+    bits = bitmap(ch)
     if bits is not None and any(bits):
         add(ch, bits)
 for ch, target in aliases.items():
@@ -86,4 +97,9 @@ unicode_table = b"".join(
 header = struct.pack("<4s7I", b"\x72\xb5\x4a\x86", 0, 32, 1, len(glyphs), 16, 16, 8)
 with open(out, "wb") as f:
     f.write(header + body + unicode_table)
+# PSF1: magic, mode (0: 256 glyphs, no table), height.
+with open(cp437_out, "wb") as f:
+    f.write(struct.pack("<2s2B", b"\x36\x04", 0, 16) + b"".join(glyphs[:256]))
+missed = [c for c in latin_1 + latin_ext_a if c not in seen]
+assert not missed, f"letters without a glyph: {missed}"
 print(f"{len(glyphs)} glyphs", file=sys.stderr)

@@ -1,10 +1,11 @@
 # The haiiro look for everything that themes itself outside the hecate shell
 # (the installer console, the boot loaders).
-#   theme = import ./theme { inherit pkgs; };
+#   theme = import ./theme { inherit pkgs; hecate = inputs.hecate; };
 #
 # `haiiro` is the haiiro design system's Rosé Pine palette, with `blobs` for the
-# background and `fonts` for the bitmap faces.
-{ pkgs }:
+# background and `fonts` for the bitmap faces. The text face, Cantrip, is hecate's,
+# so the flake input comes in as `hecate`.
+{ pkgs, hecate }:
 let
   haiiro = import ./haiiro.nix;
 
@@ -27,6 +28,7 @@ rec {
     cp ${./pixel.py} $out/pixel.py
     cp ${./grub-art.py} $out/grub-art.py
     cp ${./syslinux-art.py} $out/syslinux-art.py
+    cp ${./console-font.py} $out/console-font.py
     cp ${./logo.py} $out/logo.py
   '';
 
@@ -50,12 +52,13 @@ rec {
       --replace-fail @out@ $out/share/plymouth/themes/cakeos
   '';
 
-  # The faces, from upstream (see the design system's README): IBM VGA 8x16
-  # (Ultimate Oldschool PC Font Pack, PxPlus: the same glyphs and metrics plus
-  # Latin Extended-A, so Hungarian renders in the face itself), Jacquard 24 for
-  # titles, and GNU Unifont behind both for any glyph they lack.
+  # The faces (see the design system's README): Cantrip 8x16, haiiro's own, from
+  # hecate's font package; Jacquard 24 for titles, and GNU Unifont behind both for
+  # any glyph they lack.
   fonts = {
-    ibm = "${pkgs.ultimate-oldschool-pc-font-pack}/share/fonts/truetype/PxPlus_IBM_VGA_8x16.ttf";
+    cantrip = "${
+      hecate.packages.${pkgs.stdenv.hostPlatform.system}.haiiro-fonts
+    }/share/fonts/truetype/haiiro/Cantrip-Regular.ttf";
     jacquard = "${
       pkgs.google-fonts.override { fonts = [ "Jacquard24" ]; }
     }/share/fonts/truetype/Jacquard24-Regular.ttf";
@@ -78,13 +81,14 @@ rec {
     };
   };
 
-  # The Linux console font: IBM VGA 8x16 with Latin Extended-A (and the glyphs
-  # the installer's TUI draws) from Unifont, as a PSF2 with a Unicode table.
-  # `console.font = "${theme.consoleFont}/share/consolefonts/haiiro.psf"`.
+  # The Linux console font: Cantrip, with what it lacks of code page 437 from
+  # Unifont, as a PSF2 with a Unicode table
+  # (`console.font = "${theme.consoleFont}/share/consolefonts/haiiro.psf"`), and
+  # its first 256 glyphs as a PSF1 for syslinux, which reads no other kind.
   consoleFont = pkgs.runCommand "haiiro-console-font" { } ''
     mkdir -p $out/share/consolefonts
-    ${python}/bin/python ${./console-font.py} $out/share/consolefonts/haiiro.psf \
-      ${fonts.ibm} ${fonts.unifont}
+    ${python}/bin/python ${art}/console-font.py $out/share/consolefonts/haiiro.psf \
+      $out/share/consolefonts/haiiro-cp437.psf ${fonts.cantrip} ${fonts.unifont}
   '';
 
   # One still frame of the live blobs background (see blobs.py), `width` x

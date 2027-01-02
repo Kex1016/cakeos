@@ -7,7 +7,7 @@
 }:
 
 # zellij in haiiro: hecate's fixed theme file, simplified UI (the powerline
-# arrows are not in IBM VGA or Unifont) and square pane frames.
+# arrows are not in Cantrip or Unifont) and square pane frames.
 let
   theme = "${inputs.hecate}/nix/haiiro/zellij/haiiro.kdl";
   # 0.42 changed the theme format; haiiro.kdl carries both.

@@ -1,7 +1,7 @@
 """Shared pixel-drawing helpers for the boot art (GRUB theme, syslinux splash).
 
-Text is drawn glyph by glyph in IBM VGA 8x16 (or its 2x face, or Jacquard 24
-for titles), without anti-aliasing, and any glyph the face lacks comes from GNU
+Text is drawn glyph by glyph in Cantrip 8x16 (or at twice that size, or in
+Jacquard 24 for titles), without anti-aliasing, and any glyph the face lacks comes from GNU
 Unifont, so a missing letter still lands on the same 8x16 pixel grid. Colours
 come from the haiiro palette (theme/haiiro.nix as JSON).
 """
@@ -39,6 +39,45 @@ class Face:
         return ord(ch) in self.cmap
 
 
+class Cantrip(Face):
+    """Cantrip, drawn from its outlines pixel by pixel, at 16px times a whole number.
+
+    FreeType's autohinter moves pixels of a few of its letters (ª º Ů), so the
+    outlines are filled here instead: a pixel is ink where its centre is inside.
+    """
+
+    def __init__(self, path, size=16):
+        super().__init__(path, size)
+        tt = TTFont(path)
+        self.glyf, self.names, self.scale = tt["glyf"], tt.getBestCmap(), size // 16
+
+    def mask(self, ch):
+        """The glyph's 8x16 cell (times the scale) as a one-bit picture."""
+        edges = []
+        glyph = self.glyf[self.names[ord(ch)]]
+        if glyph.numberOfContours:
+            points, ends, _ = glyph.getCoordinates(self.glyf)
+            start = 0
+            for end in ends:
+                ring = list(points[start : end + 1])
+                edges += zip(ring, ring[1:] + ring[:1])
+                start = end + 1
+        # 100 font units to a pixel, 12 pixels above the baseline. Every edge is
+        # straight, so only the upright ones right of a pixel's centre count.
+        cell = Image.new("1", (8, 16), 0)
+        for row in range(16):
+            y = (12 - row) * 100 - 50
+            for col in range(8):
+                x = col * 100 + 50
+                winding = sum(
+                    1 if y1 > y0 else -1
+                    for (x0, y0), (x1, y1) in edges
+                    if x0 == x1 and x0 > x and min(y0, y1) < y < max(y0, y1)
+                )
+                cell.putpixel((col, row), int(winding != 0))
+        return cell.resize((8 * self.scale, 16 * self.scale), Image.NEAREST)
+
+
 class Type:
     """A face with fallbacks: draws and measures text, glyph by glyph."""
 
@@ -61,12 +100,13 @@ class Type:
         for pass_ in ([shadow] if shadow else []) + [None]:
             cx = x
             for ch in text:
-                f = self.face(ch).font
-                if pass_:
-                    d.text((cx + pass_[0], y + pass_[1]), ch, font=f, fill=pass_[2], anchor="la")
+                face = self.face(ch)
+                at, ink = ((cx + pass_[0], y + pass_[1]), pass_[2]) if pass_ else ((cx, y), fill)
+                if isinstance(face, Cantrip) and face.has(ch):
+                    d.bitmap((int(at[0]), int(at[1])), face.mask(ch), fill=ink)
                 else:
-                    d.text((cx, y), ch, font=f, fill=fill, anchor="la")
-                cx += f.getlength(ch)
+                    d.text(at, ch, font=face.font, fill=ink, anchor="la")
+                cx += face.font.getlength(ch)
         return x + self.width(text)
 
 

@@ -1,6 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 let
-  theme = import ../../../theme { inherit pkgs; };
+  theme = import ../../../theme {
+    inherit pkgs;
+    inherit (inputs) hecate;
+  };
 in
 {
   # The CakeOS logo (assets/logo/, The Cake tarot card) where the system shows
@@ -23,7 +26,7 @@ in
     theme = "cakeos";
     themePackages = [ theme.logo ];
     logo = "${theme.logo}/share/icons/hicolor/48x48/apps/cakeos.png";
-    # the password prompt's text, in IBM VGA like the boot menu
-    font = theme.fonts.ibm;
+    # the password prompt's text, in Cantrip like the boot menu
+    font = theme.fonts.cantrip;
   };
 }

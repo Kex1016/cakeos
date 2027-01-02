@@ -149,31 +149,12 @@ in
       dconf.enable = true;
     };
 
-    # The IBM VGA face's bold is the double-width 2x cut, which wrecks a terminal's
-    # cell grid, so anything asking for IBM VGA 8x16 in bold gets the regular face.
-    # It is a fontconfig rule rather than a terminal setting so every terminal and the
-    # apps run inside them all agree. It runs last (99) and only when VGA is the
-    # first family asked for, so a font stack that merely falls back to it keeps
-    # its own bold. The shell loads its own copies of the fonts and is unaffected.
     # `monospace` is the haiiro mono stack first (hecate-greetd installs the faces
     # system-wide; the user's fontconfig puts the same stack first for their apps).
     fonts.fontconfig.defaultFonts.monospace = lib.mkBefore [
-      "IBM VGA 8x16"
+      "Cantrip"
       "Unifont"
       "Unifont Upper"
-    ];
-
-    fonts.fontconfig.confPackages = [
-      (pkgs.writeTextDir "etc/fonts/conf.d/99-haiiro-vga-regular-bold.conf" ''
-        <?xml version="1.0"?>
-        <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
-        <fontconfig>
-          <match target="pattern">
-            <test name="family" qual="first"><string>IBM VGA 8x16</string></test>
-            <edit name="weight" mode="assign" binding="strong"><const>regular</const></edit>
-          </match>
-        </fontconfig>
-      '')
     ];
   };
 }

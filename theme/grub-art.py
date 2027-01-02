@@ -4,11 +4,11 @@ The look is the login screen's: live-blobs night sky, a Jacquard 24 title, a
 prompt line and one line of narration, and a haiiro Window (5px double pine
 frame, a notched label, a hairline footer of key hints) holding the entries,
 each a selected-row band with a rose » in front. Everything is pixel-exact at
-1:1 (IBM VGA 8x16, doubled to 32px for the entries), so the theme draws the
+1:1 (Cantrip 8x16, doubled to 32px for the entries), so the theme draws the
 static parts as pictures and leaves GRUB only the entries, the countdown and
 the scrollbar.
 
-    python3 grub-art.py OUT PALETTE.json IBM.ttf JACQUARD.ttf UNIFONT.otf LOCKUP.svg
+    python3 grub-art.py OUT PALETTE.json CANTRIP.ttf JACQUARD.ttf UNIFONT.otf LOCKUP.svg
 
 The title is the CakeOS lockup (assets/logo/, card and Jacquard wordmark,
 already on Jacquard's own pixel grid) at 3x, so it stays whole pixels.
@@ -22,14 +22,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from blobs import render as render_blobs  # noqa: E402
 from logo import load as load_logo, scale as scale_logo  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
-from pixel import Face, Type, double_frame, load_palette, mix, rgb, slice9  # noqa: E402
+from pixel import Cantrip, Face, Type, double_frame, load_palette, mix, rgb, slice9  # noqa: E402
 
-out, palette_path, ibm_path, jacquard_path, unifont_path, lockup_path = sys.argv[1:7]
+out, palette_path, cantrip_path, jacquard_path, unifont_path, lockup_path = sys.argv[1:7]
 c = load_palette(palette_path)
 os.makedirs(out, exist_ok=True)
 
-ibm = Type(Face(ibm_path, 16), Face(unifont_path, 16))
-ibm2 = Type(Face(ibm_path, 32), Face(unifont_path, 32))
+mono = Type(Cantrip(cantrip_path, 16), Face(unifont_path, 16))
+mono2 = Type(Cantrip(cantrip_path, 32), Face(unifont_path, 32))
 
 W = 640  # panel-width: the window
 ROW = 40  # one entry
@@ -65,19 +65,19 @@ d.rectangle([EDGE + PAD, foot_y, W - EDGE - PAD - 1, foot_y], fill=rgb(hairline)
 # the label notched into the top edge, like `fish: ~/about`
 label = "grub: ~/boot"
 nx = 24
-nw = int(ibm.width(label)) + 16
+nw = int(mono.width(label)) + 16
 d.rectangle([nx, 0, nx + nw - 1, 15], fill=rgb(c["surface"]))
-ibm.draw(win, nx + 8, 0, label, rgb(c["foam"]))
+mono.draw(win, nx + 8, 0, label, rgb(c["foam"]))
 
 
 def keyhint(img, x, y, key, text):
     """A keycap (1px hairline box) and what it does."""
-    kw = int(ibm.width(key)) + 8
+    kw = int(mono.width(key)) + 8
     d = ImageDraw.Draw(img)
     d.rectangle([x, y, x + kw - 1, y + 17], outline=rgb(muted_ink))
-    ibm.draw(img, x + 4, y + 1, key, rgb(c["subtle"]))
-    ibm.draw(img, x + kw + 8, y + 1, text, rgb(muted_ink))
-    return x + kw + 8 + int(ibm.width(text)) + 24
+    mono.draw(img, x + 4, y + 1, key, rgb(c["subtle"]))
+    mono.draw(img, x + kw + 8, y + 1, text, rgb(muted_ink))
+    return x + kw + 8 + int(mono.width(text)) + 24
 
 
 fx = EDGE + PAD
@@ -99,15 +99,15 @@ parts = [
     ("@", c["love"]), (" ", None), ("~/boot", c["foam"]), (" ", None),
     ("»", c["rose"]), (" ", None), ("./wake.sh", c["iris"]),
 ]
-pw = int(sum(ibm.width(t) for t, _ in parts))
+pw = int(sum(mono.width(t) for t, _ in parts))
 px_ = (W - pw) // 2
 for t, col in parts:
     if col:
-        ibm.draw(head, px_, 112, t, rgb(col), shadow=(1, 1, rgb(c["base"])))
-    px_ += int(ibm.width(t))
+        mono.draw(head, px_, 112, t, rgb(col), shadow=(1, 1, rgb(c["base"])))
+    px_ += int(mono.width(t))
 narr = "The computer hums. Choose how to wake it."
-ibm.draw(
-    head, (W - int(ibm.width(narr))) // 2, 136, narr, rgb(c["rose"]),
+mono.draw(
+    head, (W - int(mono.width(narr))) // 2, 136, narr, rgb(c["rose"]),
     shadow=(1, 1, rgb(c["base"])),
 )
 save(head, "header.png")
@@ -120,7 +120,7 @@ for name, piece in slice9(box, EDGE + PAD).items():
 # -- the selected row: an overlay band with a rose » in front
 SEL_L = 32
 w_ = Image.new("RGBA", (SEL_L, ROW), rgb(c["overlay"]))
-ibm2.draw(w_, 8, 4, "»", rgb(c["rose"]))
+mono2.draw(w_, 8, 4, "»", rgb(c["rose"]))
 save(w_, "select_w.png")
 save(Image.new("RGBA", (1, ROW), rgb(c["overlay"])), "select_c.png")
 save(Image.new("RGBA", (8, ROW), rgb(c["overlay"])), "select_e.png")
@@ -159,9 +159,9 @@ title-text: ""
 desktop-image: "background.png"
 desktop-image-scale-method: "crop"
 desktop-color: "{c['base']}"
-message-font: "IBM Regular 16"
+message-font: "Cantrip Regular 16"
 message-color: "{c['text']}"
-terminal-font: "IBM Regular 16"
+terminal-font: "Cantrip Regular 16"
 terminal-box: "terminal_box_*.png"
 terminal-left: "50%-{W // 2}"
 terminal-top: "10%"
@@ -174,8 +174,8 @@ terminal-border: "{EDGE + PAD}"
     top = {top}+{win_top + EDGE + PAD + 8}
     width = {INNER}
     height = {menu_h}
-    item_font = "IBM2x Regular 32"
-    selected_item_font = "IBM2x Regular 32"
+    item_font = "Cantrip2x Regular 32"
+    selected_item_font = "Cantrip2x Regular 32"
     item_color = "{c['text']}"
     selected_item_color = "{c['text']}"
     selected_item_pixmap_style = "select_*.png"
@@ -201,7 +201,7 @@ terminal-border: "{EDGE + PAD}"
     height = 16
     text = "booting in %d seconds"
     align = "right"
-    font = "IBM Regular 16"
+    font = "Cantrip Regular 16"
     color = "{muted_ink}"
 }}
 
@@ -212,7 +212,7 @@ terminal-border: "{EDGE + PAD}"
     width = {W}
     height = {BAR_H + 2 * BAR_PAD}
     show_text = false
-    font = "IBM Regular 16"
+    font = "Cantrip Regular 16"
     text_color = "{c['text']}"
     bar_style = "track_*.png"
     highlight_style = "bar_*.png"

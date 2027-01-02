@@ -1,7 +1,15 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 
 let
-  theme = import ../../theme { inherit pkgs; };
+  theme = import ../../theme {
+    inherit pkgs;
+    inherit (inputs) hecate;
+  };
   c = theme.haiiro;
   argb = colour: "#ff${lib.removePrefix "#" colour}";
   # What vesamenu.c32 prints over the splash: ink at 55%, the shell's `ink-muted`.
@@ -12,17 +20,24 @@ let
   # `MENU` geometry below has to agree with the numbers in that script.
   splash = pkgs.runCommand "cakeos-boot-splash.png" { nativeBuildInputs = [ theme.python ]; } ''
     python ${theme.art}/syslinux-art.py $out ${theme.haiiroJson} \
-      ${theme.fonts.ibm} ${theme.fonts.jacquard} ${theme.fonts.unifont} ${theme.lockupSvg}
+      ${theme.fonts.cantrip} ${theme.fonts.jacquard} ${theme.fonts.unifont} ${theme.lockupSvg}
   '';
 in
 {
   isoImage = {
     grubTheme = theme.grubTheme;
     splashImage = splash;
-    # vesamenu.c32 uses the VGA 8x16 font, which is IBM VGA already. It lays the
-    # menu out in 8x16 cells (rows start 8px down the screen); the window in the
-    # splash is drawn around where those cells land.
+    # vesamenu.c32 prints in the console's 8x16 font, which `FONT` makes Cantrip.
+    # It lays the menu out in 8x16 cells (rows start 8px down the screen); the
+    # window in the splash is drawn around where those cells land.
+    contents = [
+      {
+        source = "${theme.consoleFont}/share/consolefonts/haiiro-cp437.psf";
+        target = "/isolinux/cantrip.psf";
+      }
+    ];
     syslinuxTheme = ''
+      FONT cantrip.psf
       MENU TITLE${" "}
       MENU RESOLUTION 800 600
       MENU CLEAR
@@ -77,7 +92,7 @@ in
     c.text # bright white
   ];
 
-  # The console face: IBM VGA 8x16 with Latin Extended-A and the glyphs the
+  # The console face: Cantrip, with Latin Extended-A and the glyphs the
   # TUI draws (see theme/console-font.py). Replaces the ISO's Terminus.
   console.font = "${theme.consoleFont}/share/consolefonts/haiiro.psf";
 
