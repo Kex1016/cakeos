@@ -621,7 +621,7 @@ impl App {
                 ),
                 None,
                 (!model::hostname_valid(&a.hostname))
-                    .then_some("Letters, digits and dashes, starting with a letter or digit."),
+                    .then_some("Letters, digits and dashes, not starting or ending with a dash."),
             ),
             heading("you", false),
             field_with_note(
@@ -634,8 +634,9 @@ impl App {
                     Message::Username,
                 ),
                 None,
-                (!model::username_valid(&a.username))
-                    .then_some("Lowercase letters, digits, - and _, starting with a letter."),
+                (!model::username_valid(&a.username)).then_some(
+                    "Lowercase letters, digits, - and _, starting with a letter, and not a system name.",
+                ),
             ),
             field_with_note(
                 field(

@@ -123,7 +123,10 @@ class Answers(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             file = pathlib.Path(tmp) / "answers.json"
             file.write_text(json.dumps({**ANSWERS, **changed}))
-            env = dict(os.environ, FLAKE_URL=str(ROOT), LOG_FILE=f"{tmp}/log")
+            # A 500 GB disk, whatever this machine has.
+            program(pathlib.Path(tmp) / "lsblk", "#!/bin/sh\necho 500000000000\n")
+            env = dict(os.environ, FLAKE_URL=str(ROOT), LOG_FILE=f"{tmp}/log",
+                       PATH=f"{tmp}:{os.environ['PATH']}")
             return subprocess.run(["bash", str(BACKEND), "check", str(file)], env=env,
                                   capture_output=True, text=True, timeout=120)
 
@@ -143,8 +146,31 @@ class Answers(unittest.TestCase):
             "hostname": "box\nevil",
         }
         for key, value in cases.items():
-            with self.subTest(key):
-                self.assertNotEqual(self.check(**{key: value}).returncode, 0)
+            self.assert_refused(key, value)
+
+    def test_refuses_what_would_only_fail_after_the_erase(self):
+        for key, value in (
+            ("hostname", "box-"), ("hostname", "a" * 64),
+            ("username", "root"), ("username", "nobody"), ("username", "if"),
+            ("username", "messagebus"), ("username", "nixbld1"), ("username", "systemd-oom"),
+            ("swapSize", "0G"), ("swapSize", "99999G"), ("swapSize", "8"),
+            ("keyboardLayouts", []),
+            ("mainframe", {"enable": True, "device": "", "linkSsh": False}),
+        ):
+            self.assert_refused(key, value)
+
+    def test_takes_names_close_to_the_refused_ones(self):
+        for changed in ({"hostname": "a"}, {"hostname": "a" * 63}, {"username": "rooty"},
+                        {"username": "iffy"}, {"mainframe": {"enable": False, "device": ""}}):
+            with self.subTest(changed):
+                run = self.check(**changed)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def assert_refused(self, key, value):
+        with self.subTest(key, value=value):
+            run = self.check(**{key: value})
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn("Not something the system takes", run.stdout + run.stderr)
 
 
 if __name__ == "__main__":
