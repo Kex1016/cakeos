@@ -95,3 +95,21 @@ nix build -L --no-link --impure --expr "
     assert lib.assertMsg (lib.length tools == 2) \"remote mode's tools are not in the system\";
     tools"
 echo "::endgroup::"
+
+echo "::group::Prompt"
+# The prompt as this machine has it, against folders that would start programs through git. The
+# plain starship shows that each planted folder does start one.
+user=$(nix eval --raw --no-write-lock-file "path:$ws#nixosConfigurations.cakeos.config.cakeos.primaryUser")
+home="path:$ws#nixosConfigurations.cakeos.config.home-manager.users.$user"
+starship=$(nix build --no-link --print-out-paths --no-write-lock-file "$home.programs.starship.package")
+toml=$(nix build --no-link --print-out-paths --impure --expr "
+    let
+        flake = builtins.getFlake \"path:$ws\";
+        files = flake.nixosConfigurations.cakeos.config.home-manager.users.\"$user\".home.file;
+        name = builtins.head (builtins.filter (n: builtins.match \".*starship.toml\" n != null) (builtins.attrNames files));
+    in files.\${name}.source")
+plain=$(nix build --no-link --print-out-paths "$nixpkgs#starship")
+nix shell "$nixpkgs"#{git,python3} -c env \
+    STARSHIP="$starship/bin/starship" STARSHIP_TOML="$toml" PLAIN_STARSHIP="$plain/bin/starship" \
+    python3 tests/test_prompt.py
+echo "::endgroup::"

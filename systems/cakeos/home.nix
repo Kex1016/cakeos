@@ -14,6 +14,7 @@ in
     ../../modules/home/apps/affinity.nix
     ../../modules/home/editor/cakevim.nix
     ../../modules/home/shell/nushell.nix
+    ../../modules/home/shell/prompt.nix
     ../../modules/home/shell/ssh.nix
     ../../modules/home/xdg/userDirs.nix
     ../../modules/home/mainframe-links.nix
