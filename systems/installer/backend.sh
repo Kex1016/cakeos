@@ -4,6 +4,12 @@
 # the graphical installer only ask the questions.
 #
 #   cake-install-backend probe                 machine facts as JSON
+#   cake-install-backend online                succeeds when the internet is there
+#   cake-install-backend disks                 disks to install on, as JSON
+#   cake-install-backend desktops              desktops and their blurbs, as JSON
+#   cake-install-backend ram-gb                RAM in GiB
+#   cake-install-backend swap-default          the swap size to offer
+#   cake-install-backend check ANSWERS.json    is every answer one the system takes
 #   cake-install-backend timezones             one zone per line
 #   cake-install-backend mainframe USER DISK   a data disk to offer USER, if any
 #   cake-install-backend wifi-scan             one SSID per line
@@ -67,8 +73,7 @@ disks_json() {
 desktops_json() {
     local d desc
     # list.nix is plain builtins, so it evaluates offline and without fetching
-    # any flake input (going through the flake would fetch the private hecate
-    # inputs, which the ISO has no credentials for).
+    # any flake input (the ISO has no network until the user connects).
     nix eval --json --file "$FLAKE_URL/modules/desktops/list.nix" 2>/dev/null | jq -r '.[]' | while read -r d; do
         desc=$(nix eval --raw --impure \
             --expr "(import $FLAKE_URL/modules/desktops/$d/meta.nix).description" 2>/dev/null) || desc=""
@@ -241,6 +246,52 @@ fail() {
     exit 1
 }
 
+# What cakeos.* takes, read from the module that declares it, so there is no
+# second list to keep. The stand-in for `lib` is enough for that one file and
+# needs no nixpkgs, so this works on the ISO without a network.
+allowed_values() {
+    nix eval --json --impure --expr "
+        let
+          lib = {
+            mkOption = o: o;
+            types = { enum = v: { values = v; }; listOf = t: t; str = null; bool = null; };
+          };
+          o = (import $FLAKE_URL/modules/cakeos/install-options.nix { inherit lib; }).options.cakeos;
+        in
+        { kernel = o.kernel.type.values; groups = o.groups.type.values; hardware = o.hardware.type.values; }"
+}
+
+# Everything in $ANSWERS ends up in gen/<config>.nix as written, and a value
+# the system doesn't take would only show after the disk was erased.
+check_answers() {
+    local allowed desktops bad
+    allowed=$(allowed_values) || fail "Could not read the installer's options from $FLAKE_URL."
+    desktops=$(nix eval --json --file "$FLAKE_URL/modules/desktops/list.nix") \
+        || fail "Could not read the desktop list from $FLAKE_URL."
+    bad=$(jq -r --argjson ok "$allowed" --argjson desktops "$desktops" '
+        def text($re): type == "string" and test($re);
+        def one_of($list): . as $v | $list | index([$v]) != null;
+        def each_of($list): type == "array" and all(.[]; one_of($list));
+        [
+          (select(.desktop | one_of($desktops) | not) | "desktop"),
+          (select(.hostname | text("\\A[a-zA-Z0-9][a-zA-Z0-9-]{0,62}\\z") | not) | "hostname"),
+          (select(.username | text("\\A[a-z_][a-z0-9_-]{0,31}\\z") | not) | "username"),
+          (select(.swapSize | text("\\A[0-9]+[GM]\\z") | not) | "swap size"),
+          (select(.kernel // "latest" | one_of($ok.kernel) | not) | "kernel"),
+          (select(.groups // [] | each_of($ok.groups) | not) | "package groups"),
+          (select(.hardware // [] | each_of($ok.hardware) | not) | "hardware"),
+          (select(.timeZone // "UTC" | text("\\A[A-Za-z0-9_+/-]+\\z") | not) | "time zone"),
+          (select(.keyboardLayouts // ["us"]
+                  | type != "array" or any(.[]; text("\\A[A-Za-z0-9_+-]+\\z") | not)) | "keyboard layouts"),
+          (select(.autoLogin // false | type != "boolean") | "autologin"),
+          (select([.mainframe.enable // false, .mainframe.linkSsh // false, .tmpfs.tmp // false, .tmpfs.etc // false]
+                  | any(type != "boolean")) | "data disk or tmpfs choice"),
+          (select(.mainframe.device // "" | text("\\A(/dev/[A-Za-z0-9/_.:+-]+)?\\z") | not) | "data disk"),
+          (select((.userPassword // "") == "" or (.rootPassword // "") == "") | "passwords")
+        ] | join(", ")' <<< "$ANSWERS") || fail "The answers are not valid JSON."
+    [ -z "$bad" ] || fail "Not something the system takes: $bad."
+}
+
 cmd_install() {
     ANSWERS=$(cat "$1")
     # The answers carry plain-text passwords; they are hashed below and the
@@ -271,10 +322,7 @@ cmd_install() {
     etc_tmpfs=$(a '.tmpfs.etc // false')
 
     [ -b "$disk" ] || fail "$disk is not a block device."
-    [[ "$host" =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$ ]] || fail "Invalid hostname: $host"
-    [[ "$user" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || fail "Invalid username: $user"
-    [[ "$swap" =~ ^[0-9]+[GM]$ ]] || fail "Invalid swap size: $swap"
-    [ -n "$user_pass" ] && [ -n "$root_pass" ] || fail "Both passwords are required."
+    check_answers
     log "Installing: $(jq -c 'del(.userPassword, .rootPassword)' <<< "$ANSWERS")"
 
     local config="cakeos"
@@ -415,6 +463,12 @@ extra-trusted-public-keys = cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8Bkw
 
 case "${1:-}" in
     probe) cmd_probe ;;
+    online) online ;;
+    disks) disks_json ;;
+    desktops) desktops_json ;;
+    ram-gb) ram_gb ;;
+    swap-default) swap_default "$(ram_gb)" ;;
+    check) ANSWERS=$(cat "$2"); check_answers ;;
     timezones) cmd_timezones ;;
     mainframe) cmd_mainframe "${2:-}" "${3:-}" ;;
     wifi-scan) cmd_wifi_scan ;;

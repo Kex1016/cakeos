@@ -10,12 +10,15 @@ set -euo pipefail
 #  install-options.nix.
 # ─────────────────────────────────────────────────────────────
 
-LOG_FILE="/var/log/cake-installer.log"
-mkdir -p /var/log
+export LOG_FILE="${LOG_FILE:-/var/log/cake-installer.log}"
+mkdir -p "$(dirname "$LOG_FILE")"
 : > "$LOG_FILE"
 
 export TERM="${TERM:-linux}"
-FLAKE_URL="/etc/cakeos"
+export FLAKE_URL="${FLAKE_URL:-/etc/cakeos}"
+# Probing the machine and the install itself, shared with the graphical
+# installer: this script only asks the questions.
+BACKEND="${CAKEOS_INSTALLER_BACKEND:-/etc/cake-install-backend.sh}"
 
 # Palette. Kept to 256-colour indices so it degrades sanely on a bare VT.
 ACCENT=212 # pink
@@ -200,7 +203,7 @@ report_crash() {
 # The ISO's loginShellInit starts this script without `exec` and checks for
 # this sentinel, so leaving it behind means the next login lands on a shell
 # prompt instead of relaunching the installer. `cake-install` clears it.
-STOP_FLAG="/run/cakeos-installer-stopped"
+STOP_FLAG="${CAKEOS_INSTALLER_RUN:-/run}/cakeos-installer-stopped"
 
 leave_to_shell() {
     touch "$STOP_FLAG" 2>/dev/null || true
@@ -297,7 +300,7 @@ log "Installer started"
 
 # ── Network ──────────────────────────────────────────────────
 
-check_internet() { ping -q -c 2 -W 3 1.1.1.1 >/dev/null 2>&1; }
+check_internet() { "$BACKEND" online; }
 
 setup_wifi() {
     screen "Network"
@@ -308,23 +311,14 @@ setup_wifi() {
         return 0
     }
 
-    local device
-    device=$(iw dev | awk '$1=="Interface"{print $2}' | head -n 1)
-    if [ -z "$device" ]; then
-        warn "No WiFi adapter found. Plug in an Ethernet cable and restart."
-        return 1
-    fi
-
-    ip link set "$device" up || true
-
     local ssids=()
     mapfile -t ssids < <(
         gum spin --spinner dot --title "Scanning for networks..." --show-output -- \
-            iwlist "$device" scan 2>/dev/null | grep 'SSID' | awk -F '"' '{print $2}' | grep -v '^$' | sort -u
+            "$BACKEND" wifi-scan 2>/dev/null
     )
 
     if [ ${#ssids[@]} -eq 0 ]; then
-        warn "No networks found."
+        warn "No networks found. Plug in an Ethernet cable and restart."
         return 1
     fi
 
@@ -332,17 +326,13 @@ setup_wifi() {
     ssid=$(pick "Select a network" "${ssids[@]}") || return 1
     pass=$(secret "Password for $ssid") || return 1
 
-    wpa_passphrase "$ssid" "$pass" > /etc/wpa_supplicant.conf
-    wpa_supplicant -B -i "$device" -c /etc/wpa_supplicant.conf >> "$LOG_FILE" 2>&1
-
-    # shellcheck disable=SC2016  # the inner script must not expand out here
-    gum spin --spinner dot --title "Connecting to $ssid..." -- bash -c '
-        for _ in $(seq 1 15); do
-            ping -q -c 1 -W 2 1.1.1.1 >/dev/null 2>&1 && exit 0
-            sleep 1
-        done
-        exit 1
-    ' && { good "Connected."; sleep 1; return 0; }
+    note "Connecting to $ssid..."
+    # The password goes on stdin, never on a command line.
+    if printf '%s\n' "$pass" | "$BACKEND" wifi-connect "$ssid"; then
+        good "Connected."
+        sleep 1
+        return 0
+    fi
 
     warn "Could not connect. Check the password and try again."
     return 1
@@ -356,20 +346,12 @@ screen "Disk"
 
 DISK_LABELS=()
 DISK_PATHS=()
-while read -r path size model; do
+# The backend leaves out USB media (the installer stick) and disks under 50G.
+while IFS=$'\t' read -r path size model; do
     [ -n "$path" ] || continue
-    # Skip removable/USB media so we cannot nuke the installer stick.
-    if udevadm info --query=property --name="$path" 2>/dev/null | grep -q 'ID_BUS=usb'; then
-        continue
-    fi
-    # Anything under 50G is too small for a full install.
-    local_bytes=$(lsblk -bdno SIZE "$path" 2>/dev/null || echo 0)
-    if [ "$local_bytes" -lt $((50 * 1000 * 1000 * 1000)) ]; then
-        continue
-    fi
     DISK_PATHS+=("$path")
-    DISK_LABELS+=("$path  ·  $size  ·  ${model:-unknown model}")
-done < <(lsblk -dpno NAME,SIZE,MODEL | grep -Ev 'loop|/dev/sr|/dev/fd')
+    DISK_LABELS+=("$path  ·  $size  ·  $model")
+done < <("$BACKEND" disks | jq -r '.[] | [.path, .size, .model] | @tsv')
 
 [ ${#DISK_LABELS[@]} -gt 0 ] || die "No suitable disks found (need a non-USB disk of at least 50G)."
 
@@ -391,24 +373,17 @@ SELECTED_CONFIG="cakeos"
 screen "Desktop"
 
 # The desktops are discovered from the directories in modules/desktops/ (the
-# same list the flake exposes as cakeosDesktops). A new desktop shows up here
-# with no change to this script. list.nix is read directly rather than through
-# the flake: it is plain builtins, so it works offline and fetches no inputs.
-mapfile -t DESKTOPS < <(
-    gum spin --spinner dot --title "Reading available desktops from the flake..." --show-output -- \
-        nix eval --json --file "$FLAKE_URL/modules/desktops/list.nix" 2>/dev/null | jq -r '.[]'
-)
-[ ${#DESKTOPS[@]} -gt 0 ] || die "No desktop environments found in $FLAKE_URL/modules/desktops."
-
-# Each desktop's meta.nix carries the one-line blurb shown in the menu.
+# same list the flake exposes as cakeosDesktops), each with the one-line blurb
+# of its meta.nix. A new desktop shows up here with no change to this script.
 DESKTOP_LABELS=()
-for d in "${DESKTOPS[@]}"; do
-    desc=$(
-        nix eval --raw --impure \
-            --expr "(import $FLAKE_URL/modules/desktops/$d/meta.nix).description" 2>/dev/null
-    ) || desc=""
+while IFS=$'\t' read -r d desc; do
+    [ -n "$d" ] || continue
     DESKTOP_LABELS+=("$(printf '%-10s %s' "$d" "$desc")")
-done
+done < <(
+    gum spin --spinner dot --title "Reading available desktops from the flake..." --show-output -- \
+        "$BACKEND" desktops | jq -r '.[] | [.name, .description] | @tsv'
+)
+[ ${#DESKTOP_LABELS[@]} -gt 0 ] || die "No desktop environments found in $FLAKE_URL/modules/desktops."
 
 note "This decides the session, the default apps, and which extras"
 note "each package group installs later on."
@@ -438,7 +413,7 @@ while :; do
     warn "Passwords did not match, try again."
 done
 
-AUTOLOGIN=$(yesno "Log $USERNAME in automatically, skipping the GDM prompt?")
+AUTOLOGIN=$(yesno "Log $USERNAME in automatically, skipping the login screen?")
 
 # ── Data disk (Mainframe) ────────────────────────────────────
 #
@@ -448,17 +423,15 @@ AUTOLOGIN=$(yesno "Log $USERNAME in automatically, skipping the GDM prompt?")
 # `e2label /dev/sdX1 Large`) and does not pin the config to one machine's
 # UUID. `MAINFRAME_USER` / `MAINFRAME_LABEL` override the defaults.
 
-MAINFRAME_USER="${MAINFRAME_USER:-majo}"
-MAINFRAME_LABEL="${MAINFRAME_LABEL:-Large}"
+export MAINFRAME_USER="${MAINFRAME_USER:-majo}"
+export MAINFRAME_LABEL="${MAINFRAME_LABEL:-Large}"
 MAINFRAME=false
 MAINFRAME_SSH=false
 MAINFRAME_DEV=""
 
 if [ "$USERNAME" = "$MAINFRAME_USER" ]; then
     # Never offer the disk we are about to erase.
-    cand=$(lsblk -pno NAME,LABEL 2>/dev/null \
-        | awk -v l="$MAINFRAME_LABEL" '$2 == l { print $1 }' \
-        | grep -v "^${SELECTED_DISK}" | head -n1)
+    cand=$("$BACKEND" mainframe "$USERNAME" "$SELECTED_DISK")
 
     if [ -n "$cand" ]; then
         screen "Data disk"
@@ -488,17 +461,7 @@ fi
 
 screen "Localisation"
 
-# timedatectl needs a running systemd; fall back to the tzdata tree, which is
-# always present on the ISO.
-list_timezones() {
-    timedatectl list-timezones 2>/dev/null && return 0
-    # No systemd to ask, so read the tzdata tree directly. `|| true` because a
-    # grep that matches nothing would otherwise make this return 1.
-    find /etc/zoneinfo /usr/share/zoneinfo -type f -printf '%P\n' 2>/dev/null \
-        | grep -E '^[A-Z][A-Za-z_]+/' | sort -u || true
-}
-
-TIMEZONES=$(list_timezones)
+TIMEZONES=$("$BACKEND" timezones)
 [ -n "$TIMEZONES" ] || die "Could not enumerate time zones on this system."
 
 TIMEZONE=$(need gum filter --header "${INDENT}Time zone   (type to search, enter selects)" --height 12 --value "Europe/Budapest" \
@@ -554,23 +517,8 @@ mapfile -t HARDWARE < <(keywords_of "${HW_CHOICE[@]}")
 
 screen "System"
 
-RAM_KB=$(awk '/MemTotal/ { print $2 }' /proc/meminfo)
-RAM_MIB=$(( RAM_KB / 1024 ))
-# Round to the nearest GiB. MemTotal is always a little under the nominal
-# figure (firmware reservations), so plain truncation reports an 8 GiB machine
-# as 7 and a 16 GiB machine as 15 -- which used to push 16 GiB boxes down the
-# "small" branch and hand them more swap than a 32 GiB one.
-RAM_GB=$(( (RAM_MIB + 512) / 1024 ))
-(( RAM_GB < 1 )) && RAM_GB=1
-
-# Monotonic: 8G -> 16G, 16G -> 24G, anything larger stays at 24G.
-if (( RAM_GB <= 8 )); then
-    SWAP_DEFAULT="$(( RAM_GB * 2 ))G"
-elif (( RAM_GB <= 16 )); then
-    SWAP_DEFAULT="$(( RAM_GB + 8 ))G"
-else
-    SWAP_DEFAULT="24G"
-fi
+RAM_GB=$("$BACKEND" ram-gb)
+SWAP_DEFAULT=$("$BACKEND" swap-default)
 
 note "Detected ${RAM_GB}G of RAM."
 printf '\n'
@@ -625,7 +573,7 @@ screen "Installing"
 
 # The install itself is shared with the graphical installer. Passwords go
 # through the environment rather than jq's argv, which any process can read.
-ANSWERS_FILE=$(mktemp /run/cakeos-answers.XXXXXX)
+ANSWERS_FILE=$(mktemp "${CAKEOS_INSTALLER_RUN:-/run}/cakeos-answers.XXXXXX")
 USER_PASS="$USER_PASS" ROOT_PASS="$ROOT_PASS" jq -n \
     --arg disk "$SELECTED_DISK" \
     --arg desktop "$DESKTOP" \
@@ -653,7 +601,7 @@ add_list hardware "${HARDWARE[@]}"
 
 note "Building the system takes a while. Output is also in $LOG_FILE."
 printf '\n'
-if ! CAKE_INDENT="$INDENT" /etc/cake-install-backend.sh install "$ANSWERS_FILE"; then
+if ! CAKE_INDENT="$INDENT" "$BACKEND" install "$ANSWERS_FILE"; then
     die "The install failed. The error is above and in the crash report."
 fi
 
