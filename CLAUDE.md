@@ -21,8 +21,10 @@ the flake evaluate and build."
 ## Commands
 
 ```bash
-# Check the flake evaluates (fast sanity check, catches syntax/eval errors)
-nix flake check
+# Check the host evaluates (fast sanity check, catches syntax/eval errors). It needs
+# gen/cakeos.nix and gen/cakeos-hardware.nix, as CI's make_workspace writes them.
+# `nix flake check` can't pass: the universe and tarot aliases want gen/ files of their own.
+nix eval --raw .#nixosConfigurations.cakeos.config.system.build.toplevel.drvPath
 
 # Build a specific host's system closure without switching to it
 nix build .#nixosConfigurations.cakeos.config.system.build.toplevel
@@ -405,21 +407,21 @@ build/install-time tooling that must run before nushell is on the target.
   revision with the branch through the GitHub API (no root; an unknown revision lists recent
   commits) and is what hecate's shell polls; `apply --mode boot|switch` syncs and rebuilds
   without asking (root; the shell's updater runs it through `sudo -S`). With no subcommand it
-  is the old interactive flow. Every entry point first hands over to the latest updater, `nix run --refresh github:Kex1016/cakeos#update-cakeos` (the flake package, whose wrapper sets `CAKEOS_UPDATER_LATEST` so it doesn't hand over again), so where updates come from and how they're applied is always the newest CakeOS's call. Evaluating the flake fetches the private hecate inputs, which needs a GitHub token the user's Nix may lack, so a failed handover makes `check` carry on with the installed copy (`apply` still exits). Installs whose script predates that still sync their recorded branch, so retired branches (`feat/hecate`, `modularity`) are kept fast-forwarded to main: one sync brings the new script; the newest updater maps them to main (`RETIRED_BRANCHES`). A recorded branch that main already contains, or that is gone, is followed as main too.
+  is the old interactive flow. Every entry point first hands over to the latest updater, `nix run --refresh github:Kex1016/cakeos#update-cakeos` (the flake package, whose wrapper sets `CAKEOS_UPDATER_LATEST` so it doesn't hand over again), so where updates come from and how they're applied is always the newest CakeOS's call. Evaluating the flake fetches its inputs, which can fail, so a failed handover makes `check` carry on with the installed copy (`apply` still exits). Installs whose script predates that still sync their recorded branch, so retired branches (`feat/hecate`, `modularity`) are kept fast-forwarded to main: one sync brings the new script; the newest updater maps them to main (`RETIRED_BRANCHES`). A recorded branch that main already contains, or that is gone, is followed as main too.
   Tests: `python3 tests/test_update_cakeos.py` (needs nu, git and rsync).
 - `scripts/cakeos-wm` — switches an installed machine to another desktop, from any CakeOS
   version: it is also the flake package `cakeos-wm`, so an old install can
   `nix run 'github:Kex1016/cakeos#cakeos-wm'` (or `?ref=<branch>` with `--branch <branch>`). It clones the
-  latest `--branch` (default: the one `update-cakeos` tracks; `--no-update` keeps the installed
+  latest `--branch` (default: `main`, and it says so when the machine was on another; `--no-update` keeps the installed
   one) into a staging dir, copies `/etc/cakeos/gen/` in, writes
   `gen/overrides/desktop.nix` (`cakeos.desktop = lib.mkForce "<de>"`, imported by
   `systems/cakeos/configuration.nix` when present, so the installer's `gen/<config>.nix` is
   never edited) and builds as the user with the session still up. It checks the built system's
   `/etc/cakeos/desktop` really is the target (a branch without the override import would
-  silently build the old desktop), then rsyncs the staging dir into `/etc/cakeos` (old copy in
-  `/var/lib/cakeos-wm/previous`, `gen/` untouched apart from the override) and
-  `sudo systemd-run`s itself (unit `cakeos-wm-switch`, log in `/var/log/cakeos-wm.log`) because
-  the rest outlives the session: stop the display manager, terminate the user's graphical
+  silently build the old desktop), then `sudo systemd-run`s itself (unit `cakeos-wm-switch`, log
+  in `/var/log/cakeos-wm.log`) because the rest outlives the session: rsync the staging dir into
+  `/etc/cakeos` (old copy in `/var/lib/cakeos-wm/previous`, `gen/` untouched apart from the
+  override; nothing there changes unless the unit starts), stop the display manager, terminate the user's graphical
   sessions, stash the old desktop's `state.nix` paths into `~/.local/state/cakeos/desktops/<de>/`
   (dconf dirs dumped then reset, on a private `dbus-run-session`), `nix-env --set` +
   `switch-to-configuration switch`, restore the new desktop's stash, start the display manager.
@@ -514,7 +516,7 @@ A separate, non-desktop machine: a NixOS VM on Proxmox that runs the `cakeos` bi
 - `appliance/` is a Cargo workspace; `appliance/Cargo.lock` is committed. Never `cargo update`
   it for an unrelated change. A Nix build fails if a lock entry is missing, and gpui's git
   dependencies need `outputHashes` from `crates/haiiro-gpui/nix/git-hashes.nix`.
-- Checks: `nix flake check --no-build` evaluates the VM test. The VM test is
+- Checks: `nix eval .#checks.x86_64-linux.attic-appliance.drvPath` evaluates the VM test. The VM test is
   `checks.x86_64-linux.attic-appliance` (`systems/attic/test.nix`: Garage S3, three nodes, the
   appliance runs with the Litestream restore and the update path). Without `/dev/kvm`, build
   `.driver` and run `driver/bin/nixos-test-driver --output_directory <dir>` by hand; it takes
