@@ -289,8 +289,8 @@ import everything unconditionally and let the install-time choice decide.
   the next login from auto-starting it; `cake-install` clears the flag and relaunches, and a
   reboot clears it too since it lives on `/run`.
 - `theme.nix` builds the ISO look in haiiro from `theme/`: the GRUB menu (`theme/grub-theme.nix`,
-  shared with installed systems: a blobs still behind a haiiro window, IBM VGA entries, Jacquard title, Unifont as `unifont.pf2`
-  for the glyphs IBM VGA lacks), the 800x600 syslinux splash for BIOS boot, the console palette
+  shared with installed systems: a blobs still behind a haiiro window, Cantrip entries, Jacquard title, Unifont as `unifont.pf2`
+  for the glyphs Cantrip lacks), the 800x600 syslinux splash for BIOS boot, the console palette
   (Rosé Pine's terminal colours), a PSF2 console font (`theme.consoleFont`), and root's prompt.
   GRUB's PNG loader rejects palette PNGs, hence `png32:`/`png24:`.
 - `gui.nix` + `gui/` are the graphical installer, which is what tty1 starts: `cakeos-installer`,
