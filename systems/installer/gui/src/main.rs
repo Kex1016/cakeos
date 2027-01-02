@@ -59,8 +59,8 @@ pub enum Message {
     Probed(Result<backend::Probe, String>),
     Timezones(Vec<String>),
     MainframeAsk(u64),
-    /// The device the probe numbered `.0` found, empty when there is none.
-    Mainframe(u64, String),
+    /// The device and the kernel the probe numbered `.0` found, each empty when there is none.
+    Mainframe(u64, String, String),
     Scan,
     Scanned(Vec<String>),
     Ssid(String),
@@ -320,17 +320,19 @@ impl App {
                 if n == self.mainframe_asked {
                     return Task::perform(
                         backend::mainframe(self.paths.clone(), a.username.clone(), a.disk.clone()),
-                        move |device| Message::Mainframe(n, device),
+                        move |(device, kernel)| Message::Mainframe(n, device, kernel),
                     );
                 }
             }
-            Message::Mainframe(n, device) => {
+            Message::Mainframe(n, device, kernel) => {
                 // a slow probe must not overwrite the answer to a newer question
                 if n == self.mainframe_asked {
                     if device.is_empty() {
                         a.mainframe = false;
                     }
                     self.machine.mainframe_device = device;
+                    a.recognised(&self.machine.pc_kernel, &kernel);
+                    self.machine.pc_kernel = kernel;
                 }
             }
             Message::Scan => {
@@ -421,8 +423,9 @@ impl App {
             Message::Group(g, on) => a.groups = model::toggled(&a.groups, g, on),
             Message::Hardware(h, on) => a.hardware = model::toggled(&a.hardware, h, on),
             Message::Kernel(i) => {
-                if let Some(k) = model::KERNELS.get(i) {
-                    a.kernel = k.id.to_string();
+                if let Some((id, _)) = self.machine.kernels().get(i) {
+                    a.kernel = id.clone();
+                    a.kernel_by_hand = true;
                 }
             }
             Message::Swap(by) => {
@@ -568,11 +571,42 @@ mod tests {
         let (mut app, _) = App::new(0);
         // two questions asked, the second one the current one
         app.mainframe_asked = 2;
-        let _ = app.update(Message::Mainframe(2, "eth1".into()));
+        let _ = app.update(Message::Mainframe(2, "/dev/sdb1".into(), "cachyos-v3".into()));
         app.answers.mainframe = true;
         // the first question's answer, late: an empty one would also switch the mainframe off
-        let _ = app.update(Message::Mainframe(1, String::new()));
-        assert_eq!(app.machine.mainframe_device, "eth1");
+        let _ = app.update(Message::Mainframe(1, String::new(), String::new()));
+        assert_eq!(app.machine.mainframe_device, "/dev/sdb1");
         assert!(app.answers.mainframe);
+        assert_eq!(app.answers.kernel, "cachyos-v3");
+    }
+
+    #[test]
+    fn the_kernel_for_this_pc_is_picked_but_not_over_a_choice() {
+        let (mut app, _) = App::new(0);
+        let found = |app: &mut App, device: &str, kernel: &str| {
+            let _ = app.update(Message::Mainframe(0, device.into(), kernel.into()));
+        };
+        let ids = |app: &App| -> Vec<String> { app.machine.kernels().into_iter().map(|k| k.0).collect() };
+        // any other machine: not picked, not even listed
+        found(&mut app, "", "");
+        assert_eq!(app.answers.kernel, "latest");
+        assert_eq!(ids(&app), ["latest", "cachyos", "lts"]);
+        // this one
+        found(&mut app, "/dev/sdb1", "cachyos-v3");
+        assert_eq!(app.answers.kernel, "cachyos-v3");
+        assert_eq!(ids(&app), ["cachyos-v3", "latest", "cachyos", "lts"]);
+        // another user name after all
+        found(&mut app, "", "");
+        assert_eq!(app.answers.kernel, "latest");
+        // turned off by hand, which a later look must not undo
+        found(&mut app, "/dev/sdb1", "cachyos-v3");
+        let _ = app.update(Message::Kernel(2));
+        assert_eq!(app.answers.kernel, "cachyos");
+        found(&mut app, "/dev/sdb1", "cachyos-v3");
+        assert_eq!(app.answers.kernel, "cachyos");
+        // picked by hand, then no longer this PC: it can't stay, nothing lists it any more
+        let _ = app.update(Message::Kernel(0));
+        found(&mut app, "", "");
+        assert_eq!(app.answers.kernel, "latest");
     }
 }

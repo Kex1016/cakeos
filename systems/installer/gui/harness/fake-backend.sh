@@ -20,6 +20,7 @@ timezones)
         Europe/Budapest Europe/London Europe/Paris Europe/Vienna Pacific/Auckland
     ;;
 mainframe) [ "${2:-}" = majo ] && echo /dev/sda1 || true ;;
+kernel) [ "${2:-}" = majo ] && echo cachyos-v3 || true ;;
 wifi-scan) sleep 1; printf '%s\n' "cakes-5g" "cakes-guest" "neighbours" ;;
 wifi-connect) IFS= read -r _; sleep 1; echo "Could not connect to $2." >&2; exit 1 ;;
 install)

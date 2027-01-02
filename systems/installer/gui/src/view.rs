@@ -16,7 +16,7 @@ use haiiro_iced::{
     press, progress, scroll, seg, text, veil,
 };
 
-use crate::model::{self, GROUPS, HARDWARE, KERNELS, LAYOUTS, Phase, STAGES, STEPS, Step};
+use crate::model::{self, GROUPS, HARDWARE, LAYOUTS, Phase, STAGES, STEPS, Step};
 use crate::{App, Message, ZONE_ROW, ZONES_ID};
 
 type El<'a> = Element<'a, Message>;
@@ -888,8 +888,9 @@ impl App {
     fn system(&self) -> El<'_> {
         let a = &self.answers;
         let ram = self.machine.ram_gb;
-        let at = KERNELS.iter().position(|k| k.id == a.kernel).unwrap_or(0);
-        let left = vec![
+        let kernels = self.machine.kernels();
+        let at = kernels.iter().position(|k| k.0 == a.kernel).unwrap_or(0);
+        let mut left = vec![
             heading("swap", false),
             SettingRow::new("swap partition")
                 .first()
@@ -897,12 +898,19 @@ impl App {
                 .control(spin(a.swap_size.clone(), 4, Message::Swap))
                 .into(),
             heading("kernel", false),
-            SettingRow::new("kernel")
-                .first()
-                .description(format!("{}.", KERNELS[at].description))
-                .control(segmented(KERNELS.iter().map(|k| k.name), at, Message::Kernel))
-                .into(),
         ];
+        let row = SettingRow::new("kernel")
+            .first()
+            .description(format!("{}.", kernels[at].1));
+        // This PC's own kernel makes the choice too wide for a small screen to fit the words
+        // beside it, and they say why it is picked.
+        let below = kernels.len() > 3;
+        let choice = segmented(kernels.into_iter().map(|k| k.0), at, Message::Kernel);
+        if below {
+            left.extend([row.into(), choice]);
+        } else {
+            left.push(row.control(choice).into());
+        }
         let mut right = Vec::new();
         if ram > 16 {
             right.extend([

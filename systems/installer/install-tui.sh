@@ -524,10 +524,23 @@ note "Detected ${RAM_GB}G of RAM."
 printf '\n'
 SWAP_SIZE=$(need ask "Swap size" "$SWAP_DEFAULT")
 
-KERNEL=$(need pick "Kernel" \
-    "latest    newest mainline kernel" \
-    "cachyos   scheduler-patched, better desktop and game latency" \
-    "lts       long-term support, most conservative")
+KERNEL_CHOICES=(
+    "latest    newest mainline kernel"
+    "cachyos   scheduler-patched, better desktop and game latency"
+    "lts       long-term support, most conservative"
+)
+# Only the PC in modules/cakeos/mainframe-pc.json gets one of its own. It goes
+# first, which is what enter picks; the others stay below it.
+PC_KERNEL=$("$BACKEND" kernel "$USERNAME" "$SELECTED_DISK")
+if [ -n "$PC_KERNEL" ]; then
+    printf '\n'
+    note "This looks like the Mainframe PC, so the kernel made for it is"
+    note "listed first. Pick another one if it isn't."
+    printf '\n'
+    KERNEL_CHOICES=("$PC_KERNEL   made for this PC" "${KERNEL_CHOICES[@]}")
+fi
+log "Kernel made for this PC: ${PC_KERNEL:-none}"
+KERNEL=$(need pick "Kernel" "${KERNEL_CHOICES[@]}")
 KERNEL="${KERNEL%% *}"
 
 USE_RAMDISK=false

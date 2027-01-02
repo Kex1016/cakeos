@@ -12,6 +12,7 @@
 #   cake-install-backend check ANSWERS.json    is every answer one the system takes
 #   cake-install-backend timezones             one zone per line
 #   cake-install-backend mainframe USER DISK   a data disk to offer USER, if any
+#   cake-install-backend kernel USER DISK      the kernel made for this PC, if it is the one
 #   cake-install-backend wifi-scan             one SSID per line
 #   cake-install-backend wifi-connect SSID     password on stdin
 #   cake-install-backend install ANSWERS.json  erase, install, report progress
@@ -108,6 +109,23 @@ cmd_mainframe() {
     lsblk -pno NAME,LABEL 2>/dev/null \
         | awk -v l="${MAINFRAME_LABEL:-Large}" '$2 == l { print $1 }' \
         | grep -v "^${disk}" | head -n1 || true
+}
+
+# The kernel picked for the PC in mainframe-pc.json, or nothing. Board and
+# processor are model names that other people's machines share, so they only
+# count together with the account and the data disk above. Whatever can't be
+# read doesn't match.
+cmd_kernel() {
+    local pc="$FLAKE_URL/modules/cakeos/mainframe-pc.json" board cpu
+    [ -n "$(cmd_mainframe "$1" "$2")" ] || return 0
+    board=$(cat "${DMI_DIR:-/sys/class/dmi/id}/board_name" 2>/dev/null || true)
+    cpu=$(awk -F '[ \t]*:[ \t]*' '
+        $1 == "cpu family" && f == "" { f = $2 }
+        $1 == "model" && m == "" { m = $2 }
+        END { print f "/" m }' "${CPUINFO:-/proc/cpuinfo}" 2>/dev/null || true)
+    jq -r --arg board "$board" --arg cpu "$cpu" '
+        select(.board == $board and "\(.cpuFamily)/\(.cpuModel)" == $cpu) | .kernel // empty' "$pc" 2>/dev/null \
+        || log "kernel: could not read $pc"
 }
 
 cmd_wifi_scan() {
@@ -486,6 +504,7 @@ case "${1:-}" in
     check) ANSWERS=$(cat "$2"); check_answers ;;
     timezones) cmd_timezones ;;
     mainframe) cmd_mainframe "${2:-}" "${3:-}" ;;
+    kernel) cmd_kernel "${2:-}" "${3:-}" ;;
     wifi-scan) cmd_wifi_scan ;;
     wifi-connect) cmd_wifi_connect "${2:?SSID}" ;;
     install) cmd_install "${2:?answers file}" ;;
