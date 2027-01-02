@@ -7,10 +7,10 @@
 # built. A failed push fails the script unless PUSH_OPTIONAL is set. Writes
 # `pushed=true|false|cached` to $GITHUB_OUTPUT.
 #
-# Only the CachyOS kernel is built: it is the only kernel no upstream cache we can rely on has.
-# `latest` and `lts` come from cache.nixos.org, and everything else in the system is the same
-# whichever kernel is picked, so this one build covers every kernel choice apart from a few
-# seconds of per-machine kernel-modules and initrd linking.
+# Only the normal CachyOS kernel is built here. `latest` and `lts` come from cache.nixos.org, and
+# kernel.sh pushes `cachyos-v3`, which machines find in no other cache they ask. Everything else in
+# the system is the same whichever kernel is picked, so this one build covers it for all of them,
+# apart from a few seconds of per-machine kernel-modules and initrd linking.
 set -euo pipefail
 
 preset=$1
