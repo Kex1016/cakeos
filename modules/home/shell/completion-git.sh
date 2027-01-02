@@ -31,10 +31,12 @@ while (($#)); do
         -c)
             # This beats the settings below, so only what starship and gh set.
             case ${2-} in
-                core.fsmonitor= | core.fsmonitor=true | core.fsmonitor=false | log.ShowSignature=false) ;;
+                core.fsmonitor= | core.fsmonitor=false | log.ShowSignature=false) global+=("$1" "$2") ;;
+                # starship repeats a folder's "true", which starts git's file watcher: a
+                # process that outlives the prompt. Looking starts nothing.
+                core.fsmonitor=true) global+=("$1" core.fsmonitor=false) ;;
                 *) refuse "a setting on the command line" ;;
             esac
-            global+=("$1" "$2")
             shift 2
             ;;
         -*) refuse "an option before the command" ;;

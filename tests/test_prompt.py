@@ -193,6 +193,23 @@ class PlantedFolders(Case):
         self.config(repo, "core.fsmonitor", f"{self.evil} fsmonitor")
         self.quiet(repo)
 
+    def test_file_watcher(self):
+        # "true" starts git's own watcher, which stays behind after the prompt.
+        repo = self.repo()
+        self.config(repo, "core.fsmonitor", "true")
+        socket = repo / ".git/fsmonitor--daemon.ipc"
+
+        def stop():
+            subprocess.run(["git", "fsmonitor--daemon", "stop"], cwd=repo, env=self.env, capture_output=True)
+
+        self.addCleanup(stop)
+        self.prompt(PLAIN, "ours.toml", repo)
+        self.assertTrue(socket.exists(), "the watcher never started")
+        stop()
+        self.assertFalse(socket.exists())
+        self.prompt(STARSHIP, "ours.toml", repo)
+        self.assertFalse(socket.exists())
+
     def test_hooks(self):
         repo = self.repo()
         self.config(repo, "hook.tidy.command", f"{self.evil} hook")

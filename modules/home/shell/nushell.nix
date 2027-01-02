@@ -9,6 +9,19 @@ let
       FALSE=${pkgs.coreutils}/bin/false
     '' + builtins.readFile ./completion-git.sh;
   };
+  # The other programs it runs, each where a folder's settings don't reach it.
+  completionProgram = pkgs.writeShellApplication {
+    name = "cakeos-tab-program";
+    text = ''
+      UNSHARE=${pkgs.util-linux}/bin/unshare
+      GITDIR=${completionGit}/bin
+    '' + builtins.readFile ./completion-programs.sh;
+  };
+  programNames = [ "cargo" "rustc" "rustup" "npm" "nix" "nix-instantiate" ];
+  completionPrograms = pkgs.runCommand "cakeos-tab-programs" { } (lib.concatMapStrings (name: ''
+    mkdir -p $out/cakeos-tab-shims/${name}
+    ln -s ${lib.getExe completionProgram} $out/cakeos-tab-shims/${name}/${name}
+  '') programNames);
   # In front of the git that can be found, never added where there is none: a caller that gives
   # carapace an empty PATH, so that it starts nothing, keeps that.
   carapace = pkgs.symlinkJoin {
@@ -19,6 +32,9 @@ let
     postBuild = ''
       wrapProgram $out/bin/carapace --run ${lib.escapeShellArg ''
         if command -v git >/dev/null; then PATH=${completionGit}/bin:$PATH; fi
+        for program in ${toString programNames}; do
+          if command -v "$program" >/dev/null; then PATH=${completionPrograms}/cakeos-tab-shims/$program:$PATH; fi
+        done
       ''}
     '';
   };
@@ -31,7 +47,8 @@ in
 
   # Nushell has no completions for external commands on its own; carapace
   # fills the gap that fish's own completions used to cover.
-  # It answers for git by running it, in the folder being completed, hence the package.
+  # It answers for git, cargo, nix and others by running them, in the folder being completed,
+  # hence the package.
   programs.carapace = {
     enable = true;
     package = carapace;
