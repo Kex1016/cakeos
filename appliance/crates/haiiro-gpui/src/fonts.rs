@@ -1,15 +1,15 @@
 //! The fonts haiiro is set in, and how the kit finds them.
 //!
-//! The files are hecate's `haiiro-fonts` package (IBM VGA 8x16 with its 2x face as bold,
-//! Jacquard 24, GNU Unifont and Unifont Upper). They are not in this repository. [`load`] reads
-//! them from, in order:
+//! The files are hecate's `haiiro-fonts` package: Cantrip in regular, bold, italic and bold
+//! italic, Jacquard 24, GNU Unifont and Unifont Upper. They are not in this repository.
+//! [`load`] reads them from, in order:
 //!
 //! 1. `$HAIIRO_FONTS_DIR` at run time,
 //! 2. `HAIIRO_FONTS_DIR` as it was when the crate was built (the Nix build sets it to the
 //!    `haiiro-fonts` store path, so the binary finds its fonts by itself),
 //! 3. the system's fonts, which gpui already loads through fontconfig.
 //!
-//! Glyphs the VGA face lacks come from Unifont, which is drawn on the same 8x16 grid.
+//! Letters Cantrip lacks come from Unifont, which is drawn on the same 8x16 grid.
 
 use std::{
     borrow::Cow,
@@ -20,13 +20,13 @@ use std::{
 use gpui::{App, Font, FontFallbacks, FontWeight, font};
 
 /// The face everything is set in.
-pub const MONO: &str = "IBM VGA 8x16";
+pub const MONO: &str = "Cantrip";
 /// The blackletter display face, for one-word titles.
 pub const DISPLAY: &str = "Jacquard 24";
 /// The glyph fallback.
 pub const FALLBACK: [&str; 2] = ["Unifont", "Unifont Upper"];
 
-/// The mono stack: IBM VGA 8x16, Unifont, Unifont Upper.
+/// The mono stack: Cantrip, Unifont, Unifont Upper.
 pub fn mono() -> Font {
     Font {
         fallbacks: Some(FontFallbacks::from_fonts(
@@ -36,7 +36,8 @@ pub fn mono() -> Font {
     }
 }
 
-/// Bold: the family's weight 700, which is the double-width 2x face. Never synthesised.
+/// Bold: Cantrip's own cut, in the same cell as the regular face. Bold and italic are never
+/// synthesised.
 pub fn mono_bold() -> Font {
     Font {
         weight: FontWeight::BOLD,
@@ -44,7 +45,7 @@ pub fn mono_bold() -> Font {
     }
 }
 
-/// The display stack: Jacquard 24, IBM VGA 8x16, Unifont, Unifont Upper.
+/// The display stack: Jacquard 24, Cantrip, Unifont, Unifont Upper.
 pub fn display() -> Font {
     Font {
         fallbacks: Some(FontFallbacks::from_fonts(vec![

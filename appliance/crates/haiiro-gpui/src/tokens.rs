@@ -130,7 +130,7 @@ pub enum Role {
     /// 16px, everything.
     #[default]
     Body,
-    /// 32px: the VGA face at 2x. Big readouts, names.
+    /// 32px: Cantrip at 2x. Big readouts, names.
     Nav,
     /// 20px: a key stat's value.
     ValueLg,
@@ -178,7 +178,7 @@ impl Role {
         line_box(self.size())
     }
 
-    /// 1ch of the VGA face at this size.
+    /// 1ch of Cantrip at this size.
     pub fn ch(self) -> Pixels {
         px(self.size() / 2.)
     }
@@ -191,7 +191,7 @@ pub fn line_box(size: f32) -> Pixels {
 
 /// Line height of every style.
 pub const LINE_HEIGHT: f32 = 1.15;
-/// 1ch at the body size: the VGA face is 8 pixels wide.
+/// 1ch at the body size: Cantrip is 8 pixels wide.
 pub const CH: Pixels = px(8.);
 /// The body line box (16px at 1.15).
 pub const LINE: Pixels = px(18.);

@@ -24,7 +24,7 @@ pub trait HaiiroStyled: Styled + Sized {
         self.text_size(px(role.size())).line_height(role.line_box())
     }
 
-    /// The 2x face (the family's weight 700). It is twice as wide as the regular face.
+    /// Cantrip's bold cut (the family's weight 700), as wide as the regular face.
     fn bold(self) -> Self {
         self.font_weight(FontWeight::BOLD)
     }
@@ -138,7 +138,7 @@ pub fn rich(segs: impl IntoIterator<Item = impl Into<Seg>>) -> StyledText {
     StyledText::new(all).with_highlights(highlights)
 }
 
-/// How many cells of the VGA face a string takes. The face is fixed-width, so widths can be
+/// How many cells of Cantrip a string takes. The face is fixed-width, so widths can be
 /// worked out without measuring (wide Unifont glyphs count as one here; keep them out of
 /// aligned columns).
 pub fn cells(text: &str) -> usize {

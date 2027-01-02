@@ -10,7 +10,7 @@ It is a library plus one binary, `haiiro-gallery`, which shows every part in eve
 | Part | Type | Notes |
 | --- | --- | --- |
 | Tokens | `tokens::palette`, `Ink`, `Role`, `tokens::*` | Colours are generated from `theme/haiiro.nix` at build time. Type, space, borders and fixed sizes follow the design system's `tokens.json`. |
-| Fonts | `fonts` | IBM VGA 8x16 (its 2x face as bold), Jacquard 24, Unifont as fallback, read from hecate's `haiiro-fonts`. |
+| Fonts | `fonts` | Cantrip 8x16 in regular, bold, italic and bold italic, Jacquard 24, Unifont as fallback, read from hecate's `haiiro-fonts`. |
 | Text | `text`, `label`, `caption`, `rich`, `seg`, `HaiiroStyled` | Roles, inks, coloured segments, capitals with tracking. |
 | Window frame | `Frame`, `hint` | 5px double frame in pine, love, gold or foam, a label on the top edge, content, footer of key hints. |
 | Buttons | `InkButton`, `button_row` | Every ink, flat, on, disabled. |

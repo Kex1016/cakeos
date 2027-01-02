@@ -271,7 +271,7 @@ impl Gallery {
                 column()
                     .flex_1()
                     .child(
-                        group("type: IBM VGA 8x16").children(roles.map(|(name, role)| {
+                        group("type: Cantrip 8x16").children(roles.map(|(name, role)| {
                             div()
                                 .flex()
                                 .flex_row()
@@ -289,8 +289,23 @@ impl Gallery {
                                     .flex_row()
                                     .items_end()
                                     .gap(px(16.))
-                                    .child(div().w(px(120.)).child(caption("bold: the 2x face")))
-                                    .child(div().bold().child("ATTIC 2x")),
+                                    .child(div().w(px(120.)).child(caption("cuts")))
+                                    .child(div().child("attic"))
+                                    .child(div().bold().child("attic"))
+                                    .child(div().italic().child("attic"))
+                                    .child(div().bold().italic().child("attic")),
+                            )
+                            .child(
+                                div()
+                                    .flex()
+                                    .flex_row()
+                                    .items_end()
+                                    .gap(px(16.))
+                                    .child(div().w(px(120.)).child(caption("not in Cantrip")))
+                                    .child(div().child("λόγος Жук"))
+                                    .child(div().bold().child("λόγος Жук"))
+                                    .child(div().italic().child("λόγος Жук"))
+                                    .child(div().bold().italic().child("λόγος Жук")),
                             )
                             .child(
                                 div()

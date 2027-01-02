@@ -1,6 +1,6 @@
 //! haiiro as a gpui component kit, for the CakeOS Attic appliance's setup app and dashboard.
 //!
-//! haiiro is CakeOS's design system: Rosé Pine inks, the IBM VGA 8x16 face, square corners, a
+//! haiiro is CakeOS's design system: Rosé Pine inks, the Cantrip 8x16 face, square corners, a
 //! 5px double pine frame around every window, and no motion at rest. This crate is that system
 //! for [gpui]: the tokens (colours generated from `theme/haiiro.nix`), the fonts, and every
 //! part the two apps are built from.
