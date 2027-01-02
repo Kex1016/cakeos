@@ -210,6 +210,10 @@ import everything unconditionally and let the install-time choice decide.
 
 ### Remaining shared modules (`modules/`)
 
+- `modules/cakeos/personal.nix` — `cakeos.personal.enable`: the maintainer's root certificate,
+  open SSH, web, VNC and game ports, and the blocked `wacom` module. On by default so older installs
+  keep them; `backend.sh` writes `false` for a new install, so a reinstalled machine that needs them
+  sets it to `true` in `gen/<config>.nix` (or drops the line).
 - `modules/system/core/` — locale/keyboard, boot splash, fonts, low-level fixes
   - `grub.nix` is the installed system's boot loader: GRUB with `efiSupport`, wearing the ISO's
     haiiro theme (`theme.grubTheme`), so the boot menu matches the installer's. It boots BIOS and

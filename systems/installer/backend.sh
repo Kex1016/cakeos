@@ -408,6 +408,8 @@ $boot_efi
   cakeos = {
     desktop = "$desktop";
     primaryUser = "$user";
+    # The maintainer's certificate, open ports and blocked wacom driver.
+    personal.enable = false;
     autoLogin = $autologin;
 $mainframe
     kernel = "$kernel";
