@@ -1,8 +1,8 @@
-# git as Tab completion sees it. carapace answers for git by running it, and git obeys the folder
-# it runs in: an unpacked archive could start programs through its config, hooks, filters,
-# remotes or aliases. Pressing Tab is looking, so nothing of the folder's runs from here.
-# Only carapace gets this git (nushell.nix), and tests/test_completion.py plants each trap.
-# GIT and FALSE are set by nushell.nix.
+# git for the programs that look into a folder by themselves: Tab completion and the prompt. git
+# obeys the folder it runs in: an unpacked archive could start programs through its config,
+# hooks, filters, remotes or aliases. Looking is not running, so nothing of the folder's runs
+# from here. Never put it in front of the shell's own git.
+# GIT and FALSE are set by the Nix file that wraps it.
 
 # git's own options, up to the command: they say which repository is meant.
 global=()
@@ -127,6 +127,14 @@ case $command in
     "") exec "$GIT" "${global[@]}" ;;
     # A look inside a submodule is a second git, under the submodule's own config. There is
     # nothing to add from one that only has uncommitted changes.
-    status | diff) exec "$GIT" "${global[@]}" "$command" --ignore-submodules=dirty "$@" ;;
+    status | diff)
+        # The last word on submodules counts, so ours goes after the caller's options.
+        args=()
+        while (($#)) && [[ $1 != -- ]]; do
+            args+=("$1")
+            shift
+        done
+        exec "$GIT" "${global[@]}" "$command" "${args[@]}" --ignore-submodules=dirty "$@"
+        ;;
     *) exec "$GIT" "${global[@]}" "$command" "$@" ;;
 esac
