@@ -117,10 +117,8 @@ in
             User = "atticd";
             Group = "atticd";
             Restart = "on-failure";
-            # Comes back whenever its storage does, asking less often the longer it is gone.
-            RestartSec = 10;
-            RestartSteps = 5;
-            RestartMaxDelaySec = 300;
+            # Comes back whenever its storage does.
+            RestartSec = 30;
             MemoryDenyWriteExecute = true;
             PrivateUsers = true;
         };
@@ -155,9 +153,7 @@ in
             User = "atticd";
             Group = "atticd";
             Restart = "always";
-            RestartSec = 10;
-            RestartSteps = 5;
-            RestartMaxDelaySec = 300;
+            RestartSec = 30;
             PrivateUsers = true;
         };
     };
