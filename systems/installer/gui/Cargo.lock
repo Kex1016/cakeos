@@ -874,6 +874,7 @@ dependencies = [
  "notify",
  "serde_json",
  "unicode-segmentation",
+ "unicode-script",
  "unicode-width",
  "zeroize",
 ]
