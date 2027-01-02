@@ -23,10 +23,10 @@
 #      installer's gen/<config>.nix alone however old it is, and builds the new
 #      system as you, while your session is still up. A failed build changes
 #      nothing.
-#   3. Installs the staged CakeOS into /etc/cakeos (the old one is kept in
-#      /var/lib/cakeos-wm/previous) and hands over to a root service
-#      (systemd-run), since the rest outlives your session: it ends the
-#      graphical session and stops the display manager.
+#   3. Hands over to a root service (systemd-run), since the rest outlives
+#      your session: it installs the staged CakeOS into /etc/cakeos (the old
+#      one is kept in /var/lib/cakeos-wm/previous), ends the graphical session
+#      and stops the display manager.
 #   4. Stashes the old desktop's state into
 #      ~/.local/state/cakeos/desktops/<desktop>/: the files and folders listed
 #      in modules/desktops/<desktop>/state.nix and its dconf directories
@@ -60,6 +60,8 @@ const UNIT = "cakeos-wm-switch"
 const USER_LIST = ".config/cakeos/wm.toml"
 
 def flake [] { $env.CAKEOS_FLAKE? | default $FLAKE }
+def backup-dir [] { $env.CAKEOS_WM_BACKUP? | default $BACKUP }
+def log-file [] { $env.CAKEOS_WM_LOG? | default $LOG }
 
 # The flake package fills this in with its own CakeOS source (nix run); a copy
 # run straight from ~/.local/bin keeps the placeholder.
@@ -163,8 +165,17 @@ def target-caches [config: string] {
 def prepare-flake [branch: string, repo: string, update: bool] {
     let dir = $"(^mktemp -d -t cakeos-wm.XXXXXX | str trim)/flake"
     if $update {
+        let was = (try { open --raw $"(flake)/.cakeos-version" | from json | get branch } catch { null })
+        if $was != null and $was != $branch {
+            print $"==> This machine was on branch ($was); switching moves it to ($branch) \(--branch keeps ($was)\)"
+        }
         print $"==> Fetching the latest CakeOS \(($repo), branch ($branch)\)"
-        run-external (need git) "clone" "--quiet" "--depth" "1" "-b" $branch $repo $dir
+        try {
+            run-external (need git) "clone" "--quiet" "--depth" "1" "-b" $branch $repo $dir
+        } catch { |e|
+            rm -rf ($dir | path dirname)
+            error make --unspanned { msg: $"Fetching CakeOS failed: ($e.msg)" }
+        }
         # What update-cakeos's check compares against upstream.
         {
             repo: $repo
@@ -287,6 +298,15 @@ def user-config [] {
     }
 }
 
+# Whether moving `path` would move the stash along, or a part of it: the stash
+# folder itself, anything above it and anything inside it.
+def reaches-stash [path: string, home: string] {
+    let path = ($path | path expand --no-symlink | path split)
+    let stash = ($home | path join ".local/state/cakeos" | path expand --no-symlink | path split)
+    let n = ([($path | length) ($stash | length)] | math min)
+    ($path | first $n) == ($stash | first $n)
+}
+
 # One wm.toml entry as { path, mode, origin }, or null (with a warning) if unusable.
 def user-entry [e: any, origin: string] {
     let entry = if ($e | describe | str starts-with "string") {
@@ -303,6 +323,8 @@ def user-entry [e: any, origin: string] {
         "must be relative to $HOME"
     } else if ".." in ($p | split row "/") {
         "must stay inside $HOME"
+    } else if (reaches-stash ($env.HOME | path join $p) $env.HOME) {
+        "that is, or holds, the stash in .local/state/cakeos"
     } else if ($p | str starts-with ".config/dconf") {
         "dconf's database moves every desktop's settings at once; list dconf dirs in state.nix instead"
     } else if $entry.mode not-in [move copy] {
@@ -363,6 +385,11 @@ def "main stash" [
     print $"==> Stashing ($desktop) into ($root)(if $dry_run { '  (dry run)' } else { '' })"
     for e in $plan {
         for src in (expand $home $e.path) {
+            # A glob can still match a folder that holds the stash.
+            if (reaches-stash $src $home) {
+                print $"   !! skipping ($src | path relative-to $home): it holds the stash"
+                continue
+            }
             let rel = ($src | path relative-to $home)
             stash-path $src ($root | path join "home" $rel) $displaced $home $dry_run ($e.mode == "copy")
         }
@@ -417,6 +444,22 @@ def "main restore" [
 
 # --- switching ------------------------------------------------------------
 
+# Drop the staged copy and the link that keeps its built system alive.
+def discard [staged: string] {
+    rm -rf ($staged | path dirname)
+    rm -f ((state-root) | path join ".system")
+}
+
+# `switch-to`, leaving nothing behind when it fails.
+def switch-or-discard [target: string, installed: string, staged: string, branch: string, yes: bool] {
+    try {
+        switch-to $target $installed $staged $branch $yes
+    } catch { |e|
+        discard $staged
+        error make --unspanned { msg: $e.msg }
+    }
+}
+
 def "main list" [] {
     let all = (desktops)
     let running = (running-desktop ($all | get name))
@@ -428,7 +471,7 @@ def "main list" [] {
 }
 
 def "main log" [] {
-    if ($LOG | path exists) { open --raw $LOG } else { print "No switch has been logged yet." }
+    if ((log-file) | path exists) { open --raw (log-file) } else { print "No switch has been logged yet." }
 }
 
 def check-user [] {
@@ -447,7 +490,7 @@ def "main switch" [
 ] {
     check-user
     let staged = (prepare-flake $branch $repo (not $no_update))
-    switch-to $target (flake) $staged $branch $yes
+    switch-or-discard $target (flake) $staged $branch $yes
 }
 
 # `installed` is the live CakeOS (/etc/cakeos) the staged copy replaces; pass it
@@ -462,6 +505,7 @@ def switch-to [target: string, installed: string, staged: string, branch: string
     let config = (gen-file $staged | path basename | str replace --regex '\.nix$' "")
     if $target == $from {
         print $"==> ($target) is already running. \(update-cakeos updates CakeOS itself.\)"
+        discard $staged
         return
     }
 
@@ -500,6 +544,7 @@ def switch-to [target: string, installed: string, staged: string, branch: string
     } catch { "" })
     if ($built | str trim) == "" {
         print "!!! Build failed (see above); nothing was changed."
+        discard $staged
         exit 1
     }
     let system = ($built | lines | last)
@@ -508,6 +553,7 @@ def switch-to [target: string, installed: string, staged: string, branch: string
     if $got != $target {
         print $"!!! That CakeOS \(branch ($branch)\) doesn't support choosing the desktop this way"
         print "    (it built a different desktop). Try a newer --branch. Nothing was changed."
+        discard $staged
         exit 1
     }
 
@@ -518,6 +564,7 @@ def switch-to [target: string, installed: string, staged: string, branch: string
         let answer = (input "    Continue? [y/N]: ")
         if $answer !~ '(?i)^y' {
             print "==> Cancelled; nothing was changed."
+            discard $staged
             return
         }
     }
@@ -525,22 +572,17 @@ def switch-to [target: string, installed: string, staged: string, branch: string
     if ($installed | path expand) == ($staged | path expand) {
         error make { msg: "internal error: the staged CakeOS and the installed one are the same directory" }
     }
-    print $"==> Installing the new CakeOS into ($installed) \(the old one stays in ($BACKUP)\)"
-    ^sudo mkdir -p ($BACKUP | path dirname)
-    ^sudo $rsync -a --delete $"($installed)/" $"($BACKUP)/"
-    ^sudo $rsync -a --delete --chown=root:root --exclude=.git --exclude=gen/ $"($staged)/" $"($installed)/"
-    ^sudo install -D -m 644 $override ($installed | path join $OVERRIDE)
-    rm -rf ($staged | path dirname)
-
     let script = ($env.CURRENT_FILE | path expand)
     print $"==> Handing over to root \(follow along with `journalctl -fu ($UNIT)`, or `cakeos-wm log` afterwards\)."
     let user = (^id -un | str trim)
+    # /etc/cakeos is only touched by that service: if it doesn't start (a sudo
+    # prompt given up on, an earlier unit still there), nothing has changed.
     (^sudo systemd-run $"--unit=($UNIT)" --collect --quiet
         "--setenv=PATH=/run/wrappers/bin:/run/current-system/sw/bin"
         $"--setenv=CAKEOS_FLAKE=($installed)"
         $nu.current-exe $script "apply"
         "--user" $user "--from" $from "--to" $target "--system" $system
-        "--dconf" $dconf "--dbus-run" $dbus_run "--rsync" $rsync)
+        "--dconf" $dconf "--dbus-run" $dbus_run "--rsync" $rsync "--staged" $staged)
 }
 
 # Run a subcommand of this script as the user, on a private D-Bus for dconf.
@@ -567,7 +609,7 @@ def graphical-sessions [user: string] {
 
 def log [msg: string] {
     print $msg
-    $"($msg)\n" | save --append $LOG
+    $"($msg)\n" | save --append (log-file)
 }
 
 # Internal: the root half of `switch`, run by systemd-run.
@@ -579,12 +621,30 @@ def "main apply" [
     --dconf: string
     --dbus-run: string
     --rsync: string
+    --staged: string # the CakeOS to install, with its gen/overrides/desktop.nix
 ] {
-    $"\n=== (date now | format date '%F %T') switching ($from) -> ($to)\n" | save --append $LOG
+    $"\n=== (date now | format date '%F %T') switching ($from) -> ($to)\n" | save --append (log-file)
     let profile = "/nix/var/nix/profiles/system"
     let old_system = (^readlink -f /run/current-system | str trim)
 
+    # The old copy is saved first: nothing is restored from a backup that an
+    # earlier switch left.
+    let installed = (flake)
+    let backup = (backup-dir)
+    try {
+        mkdir ($backup | path dirname)
+        ^$rsync -a --delete $"($installed)/" $"($backup)/"
+    } catch { |e|
+        # Nothing has changed yet, and there is nothing to roll back to.
+        log $"!!! The backup in ($backup) could not be written: ($e.msg). Still on ($from)."
+        rm -rf ($staged | path dirname)
+        error make --unspanned { msg: "backup failed" }
+    }
+
     let switched = try {
+        log $"==> Installing the new CakeOS into ($installed) \(the old one stays in ($backup)\)"
+        ^$rsync -a --delete --chown=root:root --exclude=.git --exclude=gen/ $"($staged)/" $"($installed)/"
+        ^install -D -m 644 ($staged | path join $OVERRIDE) ($installed | path join $OVERRIDE)
         log "==> Ending the graphical session"
         # Stopped, it stays stopped through activation (NixOS doesn't restart
         # the display manager on switch), so no login starts before the restore.
@@ -615,7 +675,7 @@ def "main apply" [
     } catch { |e|
         log $"!!! ($e.msg)"
         log $"!!! Rolling back to ($from)."
-        do -i { ^$rsync -a --delete $"($BACKUP)/" $"(flake)/" }
+        do -i { ^$rsync -a --delete $"($backup)/" $"($installed)/" }
         if (^readlink -f $profile | str trim) == $system {
             do -i { ^nix-env -p $profile --set $old_system }
         }
@@ -633,6 +693,7 @@ def "main apply" [
         if $restored.exit_code != 0 { log $"!!! restoring ($back) failed: ($restored.stderr)" }
     }
 
+    rm -rf ($staged | path dirname)
     do -i { rm $"(^getent passwd $user | split row ':' | get 5)/.local/state/cakeos/desktops/.system" }
     log "==> Starting the display manager"
     ^systemctl start display-manager.service
@@ -654,10 +715,11 @@ def main [
     let choices = ($all | where name != $running)
     if ($choices | is-empty) {
         print "Only one desktop is available."
+        discard $staged
         return
     }
     print $"Running: ($running)"
     let pick = ($choices | each { |d| $"($d.name)  —  ($d.description)" } | input list "Switch to:")
-    if ($pick | is-empty) { return }
-    switch-to ($pick | split row "  —  " | first) $installed $staged $branch false
+    if ($pick | is-empty) { discard $staged; return }
+    switch-or-discard ($pick | split row "  —  " | first) $installed $staged $branch false
 }

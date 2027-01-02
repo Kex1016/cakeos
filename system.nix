@@ -8,18 +8,15 @@
     ./modules/cakeos/stream.nix
     ./modules/cakeos/affinity.nix
     ./modules/cakeos/input-method.nix
+    ./modules/cakeos/personal.nix
   ];
 
   # The boot loader (GRUB, BIOS and UEFI) is modules/system/core/grub.nix.
-  boot.blacklistedKernelModules = [ "wacom" ]; # on my terms, bitch
 
-  security.pki.certificateFiles = [
-    ./home_root.crt
-  ];
-
-  # Nushell is the default login shell; `environment.shells` in
-  # modules/system/gnome/wm.nix lists it so GDM will show the user.
+  # Nushell is the default login shell. It is listed in /etc/shells too: GDM (through
+  # AccountsService) shows no account whose shell isn't there.
   users.defaultUserShell = pkgs.nushell;
+  environment.shells = [ pkgs.nushell ];
 
   # NixOS defaults EDITOR to nano; the user's nvim (CakeVim) is set for every shell,
   # login screen session and root, whichever shell they run.
@@ -42,35 +39,6 @@
         from = 1714;
         to = 1764;
       }
-      {
-        from = 7777;
-        to = 7779;
-      }
-      {
-        from = 27031;
-        to = 27036;
-      }
-    ];
-    allowedTCPPorts = [
-      22
-      80
-      443
-      # START games
-      5900
-      27960
-      27015
-      7777
-      # END games
-      3000 # usually my web testing port
-    ];
-    allowedUDPPorts = [
-      # START games
-      27960
-      27900
-      27015
-      27036
-      # END games
-      3000 # usually my web testing port
     ];
   };
 
@@ -120,16 +88,6 @@
 
   services.flatpak.enable = true;
 
-  # AppImage fix
-  boot.binfmt.registrations.appimage = {
-    wrapInterpreterInShell = false;
-    interpreter = "${pkgs.appimage-run}/bin/appimage-run";
-    recognitionType = "magic";
-    offset = 0;
-    mask = ''\xff\xff\xff\xff\x00\x00\x00\x00\xff\xff\xff'';
-    magicOrExtension = ''\x7fELF....AI\x02'';
-  };
-
   programs.nix-ld.enable = true;
 
   nix.settings.auto-optimise-store = true;
@@ -151,7 +109,8 @@
     "flakes"
   ];
   
-  # The GitHub token for the private hecate inputs. Flakes are fetched by the nix
+  # A GitHub token for `nix` calls, where the machine has one (private flake inputs,
+  # a higher API limit). Flakes are fetched by the nix
   # client, not the daemon, and an unreadable `!include` is skipped silently, so a
   # root-only file leaves every non-root `nix` call (the update check) anonymous.
   nix.extraOptions = ''

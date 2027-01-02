@@ -117,7 +117,8 @@ in
             User = "atticd";
             Group = "atticd";
             Restart = "on-failure";
-            RestartSec = 10;
+            # Comes back whenever its storage does.
+            RestartSec = 30;
             MemoryDenyWriteExecute = true;
             PrivateUsers = true;
         };
@@ -152,7 +153,7 @@ in
             User = "atticd";
             Group = "atticd";
             Restart = "always";
-            RestartSec = 10;
+            RestartSec = 30;
             PrivateUsers = true;
         };
     };

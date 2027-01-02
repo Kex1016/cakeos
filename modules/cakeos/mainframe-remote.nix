@@ -257,7 +257,8 @@ in
             serviceConfig = {
                 ExecStart = "${sd}/bin/systemd-inhibit --what=sleep --mode=block --who=cakeos-remote '--why=remote mode decides when to sleep' ${pkgs.coreutils}/bin/sleep infinity";
                 Restart = "on-failure";
-                RestartSec = 10;
+                # A refusal that lasts is still shown, once a minute.
+                RestartSec = 60;
             };
         };
 

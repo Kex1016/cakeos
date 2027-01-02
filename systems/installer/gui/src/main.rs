@@ -289,6 +289,7 @@ impl App {
                 self.machine.probing = false;
                 match result {
                     Ok(p) => {
+                        self.machine.probe_error.clear();
                         self.machine.online = p.online;
                         self.machine.has_wifi = p.wifi;
                         self.machine.ram_gb = p.ram_gb;
@@ -308,7 +309,10 @@ impl App {
                         }
                         return Task::batch(tasks);
                     }
-                    Err(e) => eprintln!("{e}"),
+                    Err(e) => {
+                        eprintln!("{e}");
+                        self.machine.probe_error = e;
+                    }
                 }
             }
             Message::Timezones(zones) => self.machine.timezones = zones,

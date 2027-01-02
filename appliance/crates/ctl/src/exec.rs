@@ -177,7 +177,13 @@ pub fn run(cfg: &Config, cmd: &Cmd) -> Result<Output, ExecError> {
             Ok(None) if start.elapsed() >= cmd.timeout => {
                 let _ = child.kill();
                 let _ = child.wait();
-                break None;
+                // What the command started may still hold the pipes (a grandchild, or a unit
+                // started by `systemd-run --pipe`): that keeps the reader threads, not the
+                // caller.
+                return Err(ExecError::Timeout {
+                    program,
+                    secs: cmd.timeout.as_secs(),
+                });
             }
             Ok(None) => thread::sleep(Duration::from_millis(20)),
             Err(_) => break child.wait().ok(),
@@ -272,6 +278,21 @@ mod tests {
         )
         .unwrap_err();
         assert!(matches!(e, ExecError::Timeout { .. }));
+    }
+
+    #[test]
+    fn a_timeout_does_not_wait_for_what_the_command_left_behind() {
+        let start = Instant::now();
+        let e = run(
+            &cfg(),
+            &Cmd::new("sh")
+                .args(["-c", "sleep 6 & sleep 60"])
+                .timeout(Duration::from_millis(300)),
+        )
+        .unwrap_err();
+        assert!(matches!(e, ExecError::Timeout { .. }));
+        let took = start.elapsed();
+        assert!(took < Duration::from_secs(3), "{took:?}");
     }
 
     #[test]

@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# run.sh [lock]: the tests no desktop preset runs, with <lock> (flake.lock) deciding the
+# versions. Remote mode, streaming, the wake server, cakeos-wm and the installers are only
+# built on the machines that turn them on, so an update could break them unseen.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+lock=${1:-flake.lock}
+rev=$(jq -r '.nodes[.nodes.root.inputs.nixpkgs].locked.rev' "$lock")
+nixpkgs="github:NixOS/nixpkgs/$rev"
+nixpkgs=${NIXPKGS_REF:-$nixpkgs}
+nix() { command nix --extra-experimental-features "nix-command flakes" "$@"; }
+
+echo "::group::Script tests"
+nix shell "$nixpkgs"#{nushell,git,rsync,python3} -c bash -euc '
+    python3 tests/test_update_cakeos.py
+    python3 tests/test_cakeos_wm.py
+    python3 tests/test_installer.py
+    python3 -I -m unittest discover -s modules/cakeos/remote -p test_root.py
+    nu modules/cakeos/remote/test_remote.nu
+'
+echo "::endgroup::"
+
+# shellcheck source=../flake-update/workspace.sh
+. .github/flake-update/workspace.sh
+ws=$(mktemp -d)
+trap 'rm -rf "$ws"' EXIT
+make_workspace "$ws" hecate "$lock"
+# Every opt-in part of the Mainframe PC on top of the hecate preset.
+mv "$ws/gen/cakeos.nix" "$ws/gen/preset.nix"
+cat > "$ws/gen/cakeos.nix" <<'NIX'
+{ ... }:
+{
+    imports = [ ./preset.nix ];
+    cakeos.mainframe.enable = true;
+    cakeos.inputMethod.fcitx5.enable = true;
+}
+NIX
+
+echo "::group::Wake server and cakeos-wm"
+nix build -L --no-link --no-write-lock-file "path:$ws#wake-mainframe.tests.script" "path:$ws#cakeos-wm"
+echo "::endgroup::"
+
+echo "::group::Wake server module"
+module() {
+    nix eval --impure --raw --expr "
+        let flake = builtins.getFlake \"path:$ws\"; in
+        (import $ws/modules/server/tests/module.nix { nixpkgs = flake.inputs.nixpkgs.outPath; case = \"$1\"; })
+            .system.build.toplevel.drvPath"
+}
+for case in remote minimal disabled; do
+    module "$case" > /dev/null
+done
+for case in no-ssh-user bad-mac no-tailscale; do
+    if module "$case" > /dev/null 2>&1; then
+        echo "::error::wake-mainframe's module took the broken case $case"
+        exit 1
+    fi
+done
+echo "::endgroup::"
+
+echo "::group::Personal settings"
+# On unless switched off (installs from before the switch keep them), gone when it is off.
+# The KDE Connect ports stay either way.
+personal() {
+    nix eval --json --no-write-lock-file "path:$ws#nixosConfigurations.cakeos" --apply "h:
+        let c = (h.extendModules { modules = [ {
+            cakeos.personal.enable = $1;
+            # The tablet choice blocks the wacom module by itself.
+            cakeos.hardware = h.pkgs.lib.mkForce [ ];
+        } ]; }).config; in
+        [
+            (builtins.any (f: baseNameOf (toString f) == \"home_root.crt\") c.security.pki.certificateFiles)
+            (builtins.elem 22 c.networking.firewall.allowedTCPPorts)
+            (builtins.elem \"wacom\" c.boot.blacklistedKernelModules)
+            (builtins.any (r: r.from == 1714) c.networking.firewall.allowedTCPPortRanges)
+        ]"
+}
+[ "$(personal true)" = "[true,true,true,true]" ]
+[ "$(personal false)" = "[false,false,false,true]" ]
+[ "$(nix eval --json --no-write-lock-file "path:$ws#nixosConfigurations.cakeos.config.cakeos.personal.enable")" = true ]
+echo "::endgroup::"
+
+echo "::group::Mainframe, remote mode and streaming"
+# The whole system evaluates, and the parts with build-time checks (nu-check, flake8) build.
+nix eval --raw --no-write-lock-file "path:$ws#nixosConfigurations.cakeos.config.system.build.toplevel.drvPath"
+echo
+nix build -L --no-link --impure --expr "
+    let
+        flake = builtins.getFlake \"path:$ws\";
+        host = flake.nixosConfigurations.cakeos;
+        lib = host.pkgs.lib;
+        tools = lib.filter (p: lib.elem (lib.getName p) [ \"cakeos-remote\" \"cakeos-remote-root\" ])
+            host.config.environment.systemPackages;
+    in
+    assert lib.assertMsg (lib.length tools == 2) \"remote mode's tools are not in the system\";
+    tools"
+echo "::endgroup::"

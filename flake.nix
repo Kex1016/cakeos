@@ -2,13 +2,6 @@
   description = "The main OS flake for CakeOS.";
 
   inputs = {
-    # Utils
-    systems.url = "github:nix-systems/x86_64-linux";
-    flake-utils = {
-      url = "github:numtide/flake-utils";
-      inputs.systems.follows = "systems";
-    };
-
     # OS
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -73,7 +66,6 @@
     {
       self,
       nixpkgs,
-      flake-utils,
       ...
     }@inputs:
     let

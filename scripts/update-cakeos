@@ -33,8 +33,8 @@ const LATEST = "github:Kex1016/cakeos#update-cakeos"
 
 #
 # With --fallback, a handover that fails carries on with this copy instead of exiting.
-# `check` runs as the user, and evaluating the flake fetches the private hecate inputs,
-# which needs a GitHub token that user's Nix may not have (root's may).
+# `check` runs as the user, and evaluating the flake fetches its inputs, which can fail:
+# no network, or GitHub's request limit for a Nix without a token.
 def --wrapped run-latest [--fallback, ...args: string] {
     if ($env.CAKEOS_UPDATER_LATEST? | is-not-empty) {
         return
@@ -47,7 +47,7 @@ def --wrapped run-latest [--fallback, ...args: string] {
             exit $result.exit_code
         }
         print --stderr $result.stderr
-        print --stderr "!!! Could not run the latest updater (no GitHub token for the private inputs?); using the installed one."
+        print --stderr "!!! Could not run the latest updater (no network, or GitHub turned the request down?); using the installed one."
         return
     }
     let code = try {
