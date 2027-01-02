@@ -85,7 +85,7 @@ pub enum Message {
     HuQwerty(bool),
     Group(&'static str, bool),
     Hardware(&'static str, bool),
-    Kernel(usize),
+    Kernel(String),
     Swap(i32),
     TmpfsTmp(bool),
     TmpfsEtc(bool),
@@ -422,9 +422,10 @@ impl App {
             Message::HuQwerty(v) => a.hu_qwerty = v,
             Message::Group(g, on) => a.groups = model::toggled(&a.groups, g, on),
             Message::Hardware(h, on) => a.hardware = model::toggled(&a.hardware, h, on),
-            Message::Kernel(i) => {
-                if let Some((id, _)) = self.machine.kernels().get(i) {
-                    a.kernel = id.clone();
+            // The name and not the row: the list grows when this PC is recognised.
+            Message::Kernel(id) => {
+                if self.machine.kernels().iter().any(|k| k.0 == id) {
+                    a.kernel = id;
                     a.kernel_by_hand = true;
                 }
             }
@@ -600,13 +601,16 @@ mod tests {
         assert_eq!(app.answers.kernel, "latest");
         // turned off by hand, which a later look must not undo
         found(&mut app, "/dev/sdb1", "cachyos-v3");
-        let _ = app.update(Message::Kernel(2));
+        let _ = app.update(Message::Kernel("cachyos".into()));
         assert_eq!(app.answers.kernel, "cachyos");
         found(&mut app, "/dev/sdb1", "cachyos-v3");
         assert_eq!(app.answers.kernel, "cachyos");
         // picked by hand, then no longer this PC: it can't stay, nothing lists it any more
-        let _ = app.update(Message::Kernel(0));
+        let _ = app.update(Message::Kernel("cachyos-v3".into()));
         found(&mut app, "", "");
+        assert_eq!(app.answers.kernel, "latest");
+        // a click on a row that went away just before
+        let _ = app.update(Message::Kernel("cachyos-v3".into()));
         assert_eq!(app.answers.kernel, "latest");
     }
 }

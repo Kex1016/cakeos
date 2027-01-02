@@ -905,7 +905,8 @@ impl App {
         // This PC's own kernel makes the choice too wide for a small screen to fit the words
         // beside it, and they say why it is picked.
         let below = kernels.len() > 3;
-        let choice = segmented(kernels.into_iter().map(|k| k.0), at, Message::Kernel);
+        let ids: Vec<String> = kernels.into_iter().map(|k| k.0).collect();
+        let choice = segmented(ids.clone(), at, move |i| Message::Kernel(ids[i].clone()));
         if below {
             left.extend([row.into(), choice]);
         } else {
