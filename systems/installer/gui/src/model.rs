@@ -398,6 +398,7 @@ impl Answers {
             format!("  desktop = {};", s(&self.desktop)),
             format!("  primaryUser = {};", s(&self.username)),
             format!("  autoLogin = {};", self.auto_login),
+            "  personal.enable = false;".into(),
         ];
         if self.mainframe {
             lines.push("  mainframe.enable = true;".into());
@@ -528,6 +529,12 @@ mod tests {
             a.swap_size = s.into();
             assert_eq!(a.swap_valid(), ok, "{s}");
         }
+    }
+
+    #[test]
+    fn a_new_install_has_no_personal_settings() {
+        let lines = Answers::default().nix(None, 8);
+        assert!(lines.contains(&"  personal.enable = false;".to_string()));
     }
 
     #[test]

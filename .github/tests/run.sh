@@ -58,6 +58,28 @@ for case in no-ssh-user bad-mac no-tailscale; do
 done
 echo "::endgroup::"
 
+echo "::group::Personal settings"
+# On unless switched off (installs from before the switch keep them), gone when it is off.
+# The KDE Connect ports stay either way.
+personal() {
+    nix eval --json --no-write-lock-file "path:$ws#nixosConfigurations.cakeos" --apply "h:
+        let c = (h.extendModules { modules = [ {
+            cakeos.personal.enable = $1;
+            # The tablet choice blocks the wacom module by itself.
+            cakeos.hardware = h.pkgs.lib.mkForce [ ];
+        } ]; }).config; in
+        [
+            (builtins.any (f: baseNameOf (toString f) == \"home_root.crt\") c.security.pki.certificateFiles)
+            (builtins.elem 22 c.networking.firewall.allowedTCPPorts)
+            (builtins.elem \"wacom\" c.boot.blacklistedKernelModules)
+            (builtins.any (r: r.from == 1714) c.networking.firewall.allowedTCPPortRanges)
+        ]"
+}
+[ "$(personal true)" = "[true,true,true,true]" ]
+[ "$(personal false)" = "[false,false,false,true]" ]
+[ "$(nix eval --json --no-write-lock-file "path:$ws#nixosConfigurations.cakeos.config.cakeos.personal.enable")" = true ]
+echo "::endgroup::"
+
 echo "::group::Mainframe, remote mode and streaming"
 # The whole system evaluates, and the parts with build-time checks (nu-check, flake8) build.
 nix eval --raw --no-write-lock-file "path:$ws#nixosConfigurations.cakeos.config.system.build.toplevel.drvPath"
