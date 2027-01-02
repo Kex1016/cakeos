@@ -18,8 +18,10 @@ name: Update flake inputs
 #   installer  builds the graphical installer (and runs its tests) with the same lock and
 #              pushes it: it copies hecate's haiiro-iced kit, so a kit change can break it, and
 #              only the release would otherwise build it.
-#   commit     commits the new lock once every desktop is built and pushed and the installer
-#              builds (and the affinity job is done, whether or not it succeeded).
+#   tests      runs what no preset does (.github/tests/run.sh) against the same lock.
+#   commit     commits the new lock once every desktop is built and pushed, the installer
+#              builds and the tests pass (and the affinity job is done, whether or not it
+#              succeeded).
 #   appliance  builds the Attic appliance system from main (the lock commit included), pushes
 #              it and publishes appliance.json for the appliance's updater (see
 #              .github/appliance/ and docs/plans/attic-appliance.md).
@@ -77,7 +79,7 @@ jobs:
       presets: ${{ steps.base.outputs.presets }}
     steps:
       - name: Checkout main
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
 
@@ -90,7 +92,7 @@ jobs:
           echo "presets=$(list_presets | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
         with:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}
@@ -104,7 +106,7 @@ jobs:
 
       - name: Hand the new lock on
         if: steps.update.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: flake-update
           path: update-out/
@@ -125,13 +127,13 @@ jobs:
         preset: ${{ fromJSON(needs.update.outputs.presets) }}
     steps:
       - name: Checkout the base commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.update.outputs.base }}
 
       - name: Fetch the new lock
         if: needs.update.outputs.changed == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: flake-update
           path: update-out
@@ -162,7 +164,7 @@ jobs:
           echo "keys=$keys" >> "$GITHUB_OUTPUT"
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
         with:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}
@@ -193,13 +195,13 @@ jobs:
     timeout-minutes: 340
     steps:
       - name: Checkout the base commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.update.outputs.base }}
 
       - name: Fetch the new lock
         if: needs.update.outputs.changed == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: flake-update
           path: update-out
@@ -227,7 +229,7 @@ jobs:
           echo "keys=$keys" >> "$GITHUB_OUTPUT"
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
         with:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}
@@ -257,13 +259,13 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Checkout the base commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.update.outputs.base }}
 
       - name: Fetch the new lock
         if: needs.update.outputs.changed == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: flake-update
           path: update-out
@@ -275,7 +277,7 @@ jobs:
           echo "keys=$(jq -r '.publicKey // empty' modules/cakeos/cakeos-cache.json)" >> "$GITHUB_OUTPUT"
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
         with:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}
@@ -302,20 +304,62 @@ jobs:
             && "$attic/bin/attic" push "ci:$ATTIC_CACHE" "$(readlink -f result-installer)" \
             || echo "::warning title=Cache push failed::the installer was built but not pushed."
 
+  tests:
+    # What no desktop preset runs (.github/tests/run.sh): remote mode, streaming, the wake
+    # server, cakeos-wm, the updater and the installers. It holds the lock back like a desktop.
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.base != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout the base commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.update.outputs.base }}
+
+      - name: Fetch the new lock
+        if: needs.update.outputs.changed == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: flake-update
+          path: update-out
+
+      - name: Work out the substituters
+        id: subs
+        run: |
+          echo "subs=$(jq -r 'select(.publicKey != null) | .url' modules/cakeos/cakeos-cache.json)" >> "$GITHUB_OUTPUT"
+          echo "keys=$(jq -r '.publicKey // empty' modules/cakeos/cakeos-cache.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+            accept-flake-config = false
+            extra-substituters = ${{ steps.subs.outputs.subs }}
+            extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
+            fallback = true
+
+      - name: Run the tests
+        run: |
+          lock=flake.lock
+          if [ -f update-out/flake.lock ]; then lock=update-out/flake.lock; fi
+          bash .github/tests/run.sh "$lock"
+
   commit:
-    needs: [update, desktops, affinity, installer]
-    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' && needs.desktops.result == 'success' && needs.installer.result == 'success' }}
+    needs: [update, desktops, affinity, installer, tests]
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' && needs.desktops.result == 'success' && needs.installer.result == 'success' && needs.tests.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - name: Checkout main
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
 
       - name: Fetch the new lock
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: flake-update
           path: update-out
@@ -337,7 +381,7 @@ jobs:
       RELEASE_TAG: attic-appliance
     steps:
       - name: Checkout main
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
 
@@ -351,7 +395,7 @@ jobs:
           df -h /
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
         with:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}

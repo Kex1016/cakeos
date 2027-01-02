@@ -128,7 +128,7 @@ in
           '';
           ExecStop = "/run/wrappers/bin/fusermount3 -u ${lib.escapeShellArg cfg.rclone.mountPoint}";
           Restart = "on-failure";
-          RestartSec = 30;
+          RestartSec = 60;
         };
         Install.WantedBy = [ "default.target" ];
       };

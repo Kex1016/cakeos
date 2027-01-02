@@ -65,16 +65,10 @@ in
     "cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0="
   ];
 
-  services.flatpak.enable = true;
   programs.appimage = {
     enable = true;
     binfmt = true;
   };
-
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
 
   # Only for `system.build.vm` (build-vm.sh), never a real install. Sized here
   # rather than with QEMU's -m: the virtiofs-shared store needs its memory

@@ -141,6 +141,24 @@ pub struct Machine {
     pub desktops: Vec<Desktop>,
     pub timezones: Vec<String>,
     pub mainframe_device: String,
+    /// Why the probe could not look at the machine, empty when it could.
+    pub probe_error: String,
+}
+
+impl Machine {
+    /// What the disk step says when it has no disk to offer. A probe that failed knows nothing
+    /// about the disks, and must not say that none fits.
+    pub fn no_disks(&self) -> String {
+        if self.probe_error.is_empty() {
+            "No disk fits. CakeOS needs a disk of at least 50 GB that is not a USB drive.".into()
+        } else {
+            format!(
+                "Couldn't look at this machine's disks. Look again, or use the text installer \
+                 from the first step. The error: {}",
+                self.probe_error
+            )
+        }
+    }
 }
 
 impl Default for Machine {
@@ -154,6 +172,7 @@ impl Default for Machine {
             desktops: Vec::new(),
             timezones: Vec::new(),
             mainframe_device: String::new(),
+            probe_error: String::new(),
         }
     }
 }
@@ -220,19 +239,65 @@ impl Default for Answers {
     }
 }
 
-/// `^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$`
+/// `^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$`, as NixOS has it.
 pub fn hostname_valid(s: &str) -> bool {
     let mut chars = s.chars();
     chars.next().is_some_and(|c| c.is_ascii_alphanumeric())
         && s.len() <= 63
+        && !s.ends_with('-')
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
 
-/// `^[a-z_][a-z0-9_-]{0,31}$`
+/// System accounts and Nix keywords: `TAKEN_NAMES` in backend.sh.
+fn username_taken(s: &str) -> bool {
+    const TAKEN: &[&str] = &[
+        "root",
+        "nobody",
+        "messagebus",
+        "sshd",
+        "daemon",
+        "avahi",
+        "colord",
+        "cups",
+        "flatpak",
+        "fwupd-refresh",
+        "gdm",
+        "gdm-greeter",
+        "geoclue",
+        "gnome-remote-desktop",
+        "greeter",
+        "nm-iodine",
+        "nm-openvpn",
+        "nscd",
+        "polkituser",
+        "rpc",
+        "rtkit",
+        "sddm",
+        "wpa_supplicant",
+        "nixbld",
+        "if",
+        "then",
+        "else",
+        "assert",
+        "with",
+        "let",
+        "in",
+        "rec",
+        "inherit",
+    ];
+    let numbered = |prefix: &str| {
+        s.strip_prefix(prefix)
+            .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+    };
+    TAKEN.contains(&s) || s.starts_with("systemd-") || numbered("nixbld") || numbered("gdm-greeter-")
+}
+
+/// `^[a-z_][a-z0-9_-]{0,31}$`, and not taken.
 pub fn username_valid(s: &str) -> bool {
     let mut chars = s.chars();
     chars.next().is_some_and(|c| c.is_ascii_lowercase() || c == '_')
         && s.len() <= 32
+        && !username_taken(s)
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
 }
 
@@ -424,13 +489,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_failed_probe_is_not_an_empty_machine() {
+        let mut machine = Machine::default();
+        assert!(machine.no_disks().starts_with("No disk fits"));
+        machine.probe_error = "probe failed: boom".into();
+        assert!(!machine.no_disks().contains("No disk fits"));
+        assert!(machine.no_disks().contains("boom"));
+    }
+
+    #[test]
     fn names() {
         assert!(hostname_valid("cakeos"));
         assert!(hostname_valid("9-lives"));
         assert!(!hostname_valid("-x"));
         assert!(!hostname_valid(""));
         assert!(!hostname_valid(&"a".repeat(64)));
+        assert!(!hostname_valid("box-"));
         assert!(username_valid("_majo-2"));
+        assert!(username_valid("rooty"));
+        for taken in ["root", "nobody", "if", "messagebus", "nixbld1", "systemd-oom"] {
+            assert!(!username_valid(taken), "{taken}");
+        }
         assert!(!username_valid("Majo"));
         assert!(!username_valid("2x"));
         assert!(!username_valid(&"a".repeat(33)));

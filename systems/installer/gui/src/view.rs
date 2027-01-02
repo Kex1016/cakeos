@@ -413,6 +413,8 @@ impl App {
                 .first()
                 .description(if m.probing {
                     "Looking for a way out."
+                } else if !m.probe_error.is_empty() {
+                    "Couldn't look at this machine. Look again, or use the text installer below."
                 } else if m.online {
                     "Connected. The binary cache is reachable."
                 } else if m.has_wifi {
@@ -526,10 +528,7 @@ impl App {
         if m.probing {
             lines.push(line("Looking for disks…", Ink::Subtle));
         } else if m.disks.is_empty() {
-            lines.push(line(
-                "No disk fits. CakeOS needs a disk of at least 50 GB that is not a USB drive.",
-                Ink::Love,
-            ));
+            lines.push(line(m.no_disks(), Ink::Love));
             lines.push(buttons(vec![
                 InkButton::new("look again")
                     .ink(Ink::C1)
@@ -622,7 +621,7 @@ impl App {
                 ),
                 None,
                 (!model::hostname_valid(&a.hostname))
-                    .then_some("Letters, digits and dashes, starting with a letter or digit."),
+                    .then_some("Letters, digits and dashes, not starting or ending with a dash."),
             ),
             heading("you", false),
             field_with_note(
@@ -635,8 +634,9 @@ impl App {
                     Message::Username,
                 ),
                 None,
-                (!model::username_valid(&a.username))
-                    .then_some("Lowercase letters, digits, - and _, starting with a letter."),
+                (!model::username_valid(&a.username)).then_some(
+                    "Lowercase letters, digits, - and _, starting with a letter, and not a system name.",
+                ),
             ),
             field_with_note(
                 field(
