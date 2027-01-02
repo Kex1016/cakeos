@@ -60,6 +60,8 @@ lib.mkIf cfg.kiosk.enable {
         serviceConfig = {
             Restart = "always";
             RestartSec = 2;
+            RestartSteps = 5;
+            RestartMaxDelaySec = 60;
         };
     };
 
