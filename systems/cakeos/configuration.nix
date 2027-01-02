@@ -48,6 +48,7 @@ in
     {
       latest = pkgs.linuxPackages_latest;
       cachyos = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
+      cachyos-v3 = pkgs.cachyosKernels.linuxPackages-cachyos-latest-x86_64-v3;
       lts = pkgs.linuxPackages;
     }
     .${config.cakeos.kernel};
@@ -57,7 +58,9 @@ in
   # query. Pull it in only when that kernel was actually chosen, and only until
   # CakeOS's own cache serves it (servesCachyosKernel in
   # modules/cakeos/cakeos-cache.json): CI pushes the kernel there, so machines
-  # no longer need this mirror.
+  # no longer need this mirror. It has no x86-64-v3 kernel, so `cachyos-v3`
+  # never asks it: that one only comes from CakeOS's cache
+  # (.github/cache/kernel.sh).
   nix.settings.extra-substituters = lib.mkIf xinuxNeeded [
     "https://cache.xinux.uz"
   ];

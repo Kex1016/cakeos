@@ -201,7 +201,8 @@ The installer never edits module lists. It writes a `cakeos.*` block into `gen/c
 - `cakeos.desktop` — declared in `modules/desktops/default.nix` from the discovered list
 - `cakeos.groups` — `gaming`, `creative`, `development`, `office`, `communication`, `media`, `flatpak`
 - `cakeos.hardware` — `tablet`, `airpods`, `vpn`
-- `cakeos.kernel` — `cachyos` or `default`
+- `cakeos.kernel`: `latest`, `cachyos`, `cachyos-v3` (the same CachyOS kernel built for x86-64-v3; the
+  installers don't offer it, set it in `gen/<config>.nix`) or `lts`
 - `cakeos.virtualMachine` — `none`, `vmware` or `qemu`: detected, never asked
 - `cakeos.primaryUser`, `cakeos.autoLogin`, `cakeos.timeZone`, `cakeos.keyboardLayouts`
 
@@ -465,12 +466,14 @@ build/install-time tooling that must run before nushell is on the target.
   `tryEval` can't catch. If it still fails, the script checks the system's `drvPath` instead
   and reports that preset without details.
   Before that, `kernel-gate.sh` holds back `nix-cachyos-kernel` for the run when the new
-  CachyOS kernel is in neither lantian's cache nor xinux's (a kernel nobody has is a
+  CachyOS kernel, normal or v3, is in neither lantian's cache nor xinux's (a kernel nobody has is a
   multi-hour compile). `update.sh` doesn't commit: it hands the lock to the `desktops` job,
   one runner per preset, which builds the system with `cakeos.kernel = "cachyos"` and pushes
   it to the Attic cache (`.github/cache/build.sh`; `unfree.nix` + `push-list.py` leave out
   non-redistributable packages and what only they bring in). `desktops` runs on every
   trigger, lock change or not, and skips a preset whose system is already in the cache. The
+  `kernel` job copies the v3 kernel, which no preset picks, from lantian's cache to ours
+  (`.github/cache/kernel.sh`) and holds the lock back like a desktop. The
   `affinity` job builds Affinity's patched Wine (no preset turns Affinity on) and pushes an
   allowlist of its free parts; Affinity itself and every Wine prefix layer (Microsoft
   runtimes inside) stay out. The `commit` job waits for it without needing it to pass. The
