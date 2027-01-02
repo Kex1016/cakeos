@@ -13,13 +13,15 @@ name: Update flake inputs
 #              from the new lock when there is one, else from main's, and pushes it to the
 #              cache (.github/cache/). Runs on every trigger, so a push that changes the
 #              configuration without touching the lock is cached too.
+#   kernel     fetches the x86-64-v3 CachyOS kernel (cakeos.kernel = "cachyos-v3"), which no
+#              preset picks, and pushes it to the cache (.github/cache/kernel.sh).
 #   affinity   builds Affinity's patched Wine (cakeos.affinity.enable, which no preset turns on)
 #              and pushes the redistributable parts (.github/cache/affinity.sh).
 #   installer  builds the graphical installer (and runs its tests) with the same lock and
 #              pushes it: it copies hecate's haiiro-iced kit, so a kit change can break it, and
 #              only the release would otherwise build it.
 #   tests      runs what no preset does (.github/tests/run.sh) against the same lock.
-#   commit     commits the new lock once every desktop is built and pushed, the installer
+#   commit     commits the new lock once every desktop and the v3 kernel are pushed, the installer
 #              builds and the tests pass (and the affinity job is done, whether or not it
 #              succeeded).
 #   appliance  builds the Attic appliance system from main (the lock commit included), pushes
@@ -185,6 +187,64 @@ jobs:
           if [ -f update-out/flake.lock ]; then lock=update-out/flake.lock; fi
           bash .github/cache/build.sh "${{ matrix.preset }}" "$lock"
 
+  kernel:
+    # The x86-64-v3 CachyOS kernel (cakeos.kernel = "cachyos-v3"), which no preset picks.
+    # Upstream's cache has it built and machines don't read that cache, so this fetches it and
+    # pushes it to ours (.github/cache/kernel.sh). The commit waits for it like for a desktop:
+    # without it in the cache, a machine that picked it would compile a kernel.
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.base != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Checkout the base commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.update.outputs.base }}
+
+      - name: Fetch the new lock
+        if: needs.update.outputs.changed == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: flake-update
+          path: update-out
+
+      # Only lantian's cache has this kernel; the xinux mirror doesn't carry it.
+      - name: Work out the substituters
+        id: subs
+        run: |
+          subs="https://cache.lantian.pub/lantian"
+          keys="lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+          key=$(jq -r '.publicKey // empty' modules/cakeos/cakeos-cache.json)
+          if [ -n "$key" ]; then
+            subs="$(jq -r .url modules/cakeos/cakeos-cache.json) $subs"
+            keys="$key $keys"
+          fi
+          echo "subs=$subs" >> "$GITHUB_OUTPUT"
+          echo "keys=$keys" >> "$GITHUB_OUTPUT"
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+            accept-flake-config = false
+            extra-substituters = ${{ steps.subs.outputs.subs }}
+            extra-trusted-public-keys = ${{ steps.subs.outputs.keys }}
+            min-free = 2147483648
+            max-free = 8589934592
+            # A cache that fails to serve a path is not a reason to fail: build it.
+            fallback = true
+
+      - name: Fetch and push the kernel
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
+          PUSH_OPTIONAL: ${{ inputs.commit_without_cache == true && '1' || '' }}
+        run: |
+          lock=flake.lock
+          if [ -f update-out/flake.lock ]; then lock=update-out/flake.lock; fi
+          bash .github/cache/kernel.sh cachyos-v3 "$lock"
+
   affinity:
     # Affinity's patched Wine (cakeos.affinity.enable), which no preset installs and upstream's
     # cache only has for upstream's own nixpkgs (.github/cache/affinity.sh). The commit waits
@@ -347,8 +407,8 @@ jobs:
           bash .github/tests/run.sh "$lock"
 
   commit:
-    needs: [update, desktops, affinity, installer, tests]
-    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' && needs.desktops.result == 'success' && needs.installer.result == 'success' && needs.tests.result == 'success' }}
+    needs: [update, desktops, kernel, affinity, installer, tests]
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' && needs.desktops.result == 'success' && needs.kernel.result == 'success' && needs.installer.result == 'success' && needs.tests.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -44,16 +44,20 @@
       type = lib.types.enum [
         "latest"
         "cachyos"
+        "cachyos-v3"
         "lts"
       ];
       default = "latest";
       description = ''
         Which kernel to boot.
 
-        - `latest`  newest mainline (pkgs.linuxPackages_latest)
-        - `cachyos` scheduler-patched build; comes from CakeOS's cache (or
-                    cache.xinux.uz until it serves the kernel)
-        - `lts`     long-term support (pkgs.linuxPackages), most conservative
+        - `latest`     newest mainline (pkgs.linuxPackages_latest)
+        - `cachyos`    scheduler-patched build; comes from CakeOS's cache (or
+                       cache.xinux.uz until it serves the kernel)
+        - `cachyos-v3` the same kernel built for x86-64-v3 processors (AVX2:
+                       Intel since Haswell, AMD since Excavator and Ryzen). It
+                       does not start on an older one. Comes from CakeOS's cache
+        - `lts`        long-term support (pkgs.linuxPackages), most conservative
 
         The mapping lives in systems/cakeos/configuration.nix.
       '';
