@@ -4,8 +4,12 @@
 #
 # `haiiro` is the haiiro design system's Rosé Pine palette, with `blobs` for the
 # background and `fonts` for the bitmap faces. The text face, Cantrip, is hecate's,
-# so the flake input comes in as `hecate`.
-{ pkgs, hecate }:
+# so what draws text takes the flake input as `hecate`; the logo and the palette
+# need no more than `pkgs`.
+{
+  pkgs,
+  hecate ? throw "theme: pass `hecate = inputs.hecate` to draw text in Cantrip",
+}:
 let
   haiiro = import ./haiiro.nix;
 
