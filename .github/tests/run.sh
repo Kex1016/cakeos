@@ -48,6 +48,16 @@ ours=$(nix build --print-out-paths --no-link --no-write-lock-file \
 plain=$(nix build --print-out-paths --no-link "$nixpkgs#carapace")
 nix shell "$nixpkgs"#{git,gnumake,python3} -c env CARAPACE="$ours/bin/carapace" \
     PLAIN_CARAPACE="$plain/bin/carapace" python3 tests/test_completion.py
+# The other programs Tab runs are shut in with namespaces. GitHub's Ubuntu refuses those to
+# programs it has no profile for; CakeOS doesn't.
+if [[ -n ${GITHUB_ACTIONS-} ]]; then
+    sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+fi
+cargo=$(nix build --print-out-paths --no-link "$nixpkgs#cargo^out")
+rustc=$(nix build --print-out-paths --no-link "$nixpkgs#rustc^out")
+nix shell "$nixpkgs"#{git,gcc,nodejs,python3,rustup} -c env CARAPACE="$ours/bin/carapace" \
+    PLAIN_CARAPACE="$plain/bin/carapace" REAL_CARGO="$cargo/bin/cargo" REAL_RUSTC="$rustc/bin/rustc" \
+    python3 tests/test_tab_programs.py
 echo "::endgroup::"
 
 echo "::group::Wake server module"
