@@ -1,5 +1,28 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
+let
+  # The git that carapace runs, which starts nothing a folder brings along.
+  completionGit = pkgs.writeShellApplication {
+    name = "git";
+    text = ''
+      GIT=${pkgs.git}/bin/git
+      FALSE=${pkgs.coreutils}/bin/false
+    '' + builtins.readFile ./completion-git.sh;
+  };
+  # In front of the git that can be found, never added where there is none: a caller that gives
+  # carapace an empty PATH, so that it starts nothing, keeps that.
+  carapace = pkgs.symlinkJoin {
+    name = "carapace-${pkgs.carapace.version}";
+    inherit (pkgs.carapace) version meta;
+    paths = [ pkgs.carapace ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/carapace --run ${lib.escapeShellArg ''
+        if command -v git >/dev/null; then PATH=${completionGit}/bin:$PATH; fi
+      ''}
+    '';
+  };
+in
 {
   programs.starship = {
     enable = true;
@@ -8,8 +31,10 @@
 
   # Nushell has no completions for external commands on its own; carapace
   # fills the gap that fish's own completions used to cover.
+  # It answers for git by running it, in the folder being completed, hence the package.
   programs.carapace = {
     enable = true;
+    package = carapace;
     enableNushellIntegration = true;
   };
 

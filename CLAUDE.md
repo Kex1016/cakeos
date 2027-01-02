@@ -238,7 +238,13 @@ import everything unconditionally and let the install-time choice decide.
   flake-update `affinity` job builds it and pushes it to Attic (`.github/cache/affinity.sh`)
 - `modules/home/shell/` — nushell + ssh. Nushell is the default login shell
   (`users.defaultUserShell` in `system.nix`, listed in `environment.shells` so the display
-  manager lists the user)
+  manager lists the user). carapace completes external commands, and for git it runs git in the
+  folder being completed, so CakeOS' carapace has its own git in front (`completion-git.sh`): no
+  config program, hook, filter, connection setting or alias of more than one word of a folder runs
+  on Tab, and only the commands and options carapace, gh and starship pass get through: a name from
+  a folder that starts with a dash is not taken for an option. A new one they start passing has to
+  be added to the script's list, or its completions come up empty.
+  `tests/test_completion.py` plants each one. `make` targets still come from running the Makefile
 - `modules/cakeos/mainframe.nix` / `mainframe-remote.nix` — both gated on `cakeos.mainframe.enable`.
   `cakeos.mainframe.wakeOnLan.{enable,interfaces}` arms Wake on LAN on the wired NIC (udev rule,
   NetworkManager `wake-on-lan`, re-arm before suspend). Remote mode (`cakeos.mainframe.remote.*`):
